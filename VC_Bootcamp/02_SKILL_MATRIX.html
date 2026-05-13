@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skill Matrix v2 · 10 навыков × 3 уровня</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f8fafc; color: #1e293b; line-height: 1.6;
+    padding: 40px 20px 80px;
+  }
+  .container { max-width: 1280px; margin: 0 auto; }
+
+  .header { text-align: center; margin-bottom: 40px; }
+  .header h1 { font-size: 2rem; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+  .header .subtitle { color: #4f46e5; font-size: 1rem; font-weight: 500; }
+  .header .meta { font-size: 0.82rem; color: #94a3b8; margin-top: 6px; }
+
+  section { margin-bottom: 56px; }
+  .section-title {
+    font-size: 1.05rem; font-weight: 600; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: #cbd5e1; }
+
+  /* Levels intro */
+  .levels-intro { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+  .level-card {
+    background: #ffffff; border-radius: 12px; padding: 18px 20px;
+    border: 1px solid #cbd5e1;
+  }
+  .level-name { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+  .level-card.l1 { border-top: 3px solid #4338ca; }
+  .level-card.l1 .level-name { color: #4f46e5; }
+  .level-card.l2 { border-top: 3px solid #f59e0b; }
+  .level-card.l2 .level-name { color: #b45309; }
+  .level-card.l3 { border-top: 3px solid #22c55e; }
+  .level-card.l3 .level-name { color: #15803d; }
+  .level-tag { font-size: 0.74rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .level-desc { font-size: 0.86rem; color: #334155; line-height: 1.55; margin-bottom: 8px; }
+  .level-verb { font-size: 0.78rem; color: #94a3b8; font-style: italic; }
+
+  /* Heatmap */
+  .heatmap-wrap { overflow-x: auto; }
+  .heatmap {
+    width: 100%; border-collapse: collapse;
+    font-size: 0.84rem;
+  }
+  .heatmap th {
+    padding: 10px 12px; text-align: center;
+    font-size: 0.74rem; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    font-weight: 600;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .heatmap th.skill-col { text-align: left; }
+  .heatmap td {
+    padding: 10px 12px; text-align: center;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .heatmap td.skill-name {
+    text-align: left; color: #1e293b; font-weight: 600;
+  }
+  .heatmap td.skill-name .skill-id { font-size: 0.72rem; color: #94a3b8; font-family: monospace; margin-right: 8px; }
+  .cell-l1 { background: #c7d2fe; color: #4f46e5; font-weight: 600; }
+  .cell-l2 { background: #fef3c7aa; color: #b45309; font-weight: 600; }
+  .cell-l3 { background: #dcfce7aa; color: #15803d; font-weight: 600; }
+  .cell-l12 { background: linear-gradient(90deg, #c7d2fe 0%, #fde68a 100%); color: #b45309; font-weight: 600; }
+  .cell-l23 { background: linear-gradient(90deg, #fde68a 0%, #bbf7d0 100%); color: #15803d; font-weight: 600; }
+  .cell-empty { color: #94a3b8; }
+
+  /* Skill detail card */
+  .skill-card {
+    background: #f1f5f9; border: 1px solid #e2e8f0;
+    border-radius: 12px; padding: 24px;
+    margin-bottom: 16px;
+  }
+  .skill-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 16px; padding-bottom: 14px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .skill-head-left { flex: 1; }
+  .skill-id-badge {
+    display: inline-block;
+    background: #ede9fe; color: #4f46e5;
+    border-radius: 6px; padding: 3px 8px;
+    font-size: 0.74rem; font-weight: 700;
+    margin-right: 10px; vertical-align: middle;
+    font-family: monospace;
+  }
+  .skill-name { font-size: 1.15rem; font-weight: 700; color: #0f172a; display: inline-block; vertical-align: middle; }
+  .skill-essence { font-size: 0.86rem; color: #94a3b8; margin-top: 8px; line-height: 1.5; }
+
+  .skill-meta { display: flex; gap: 16px; flex-shrink: 0; }
+  .skill-meta-item { text-align: right; }
+  .skill-meta-label { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; }
+  .skill-meta-value { font-size: 0.86rem; color: #334155; font-weight: 600; }
+
+  .skill-levels { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .lvl {
+    background: #ffffff; border-radius: 8px; padding: 14px 16px;
+    font-size: 0.82rem;
+  }
+  .lvl.l1 { border-left: 3px solid #4338ca; }
+  .lvl.l2 { border-left: 3px solid #f59e0b; }
+  .lvl.l3 { border-left: 3px solid #22c55e; }
+  .lvl-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .lvl.l1 .lvl-label { color: #4f46e5; }
+  .lvl.l2 .lvl-label { color: #b45309; }
+  .lvl.l3 .lvl-label { color: #15803d; }
+  .lvl-desc { color: #334155; margin-bottom: 8px; line-height: 1.55; }
+  .lvl-evidence { color: #94a3b8; font-size: 0.78rem; line-height: 1.5; padding-top: 8px; border-top: 1px solid #e2e8f0; }
+  .lvl-evidence-label { font-size: 0.68rem; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+
+  /* Progression */
+  .progression-table {
+    width: 100%; border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+  .progression-table th {
+    padding: 10px 12px; text-align: left;
+    font-size: 0.74rem; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .progression-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+  }
+  .progression-table tr:last-child td { border-bottom: none; }
+  .week-tag { background: #ede9fe; color: #4f46e5; border-radius: 5px; padding: 2px 7px; font-size: 0.74rem; font-weight: 700; font-family: monospace; }
+  .week-tag.win { background: #dcfce7; color: #15803d; }
+
+  /* Outcome targets */
+  .outcomes {
+    background: linear-gradient(135deg, #f5f3ff 0%, #f0fdf4 100%);
+    border: 1px solid #4338ca;
+    border-radius: 12px; padding: 22px 24px;
+  }
+  .outcomes h3 { font-size: 1rem; color: #0f172a; margin-bottom: 12px; }
+  .outcomes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .outcome-card { background: rgba(255, 255, 255, 0.7); border-radius: 8px; padding: 14px 16px; }
+  .outcome-num { font-size: 1.6rem; font-weight: 700; color: #4f46e5; line-height: 1; }
+  .outcome-text { font-size: 0.84rem; color: #4338ca; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Skill Matrix v2</h1>
+    <div class="subtitle">10 навыков × 3 уровня · под программу 6 недель в Claude Code</div>
+    <div class="meta">2026-04-27 · Phase 1 of regeneration</div>
+  </div>
+
+  <!-- Levels intro -->
+  <section>
+    <div class="section-title">Уровни компетенций (как читать матрицу)</div>
+    <div class="levels-intro">
+      <div class="level-card l1">
+        <div class="level-tag">L1</div>
+        <div class="level-name">Awareness</div>
+        <div class="level-desc">Понимает концепцию, ориентируется в инструменте, может объяснить своими словами</div>
+        <div class="level-verb">знает · различает · называет</div>
+      </div>
+      <div class="level-card l2">
+        <div class="level-tag">L2</div>
+        <div class="level-name">Application</div>
+        <div class="level-desc">Применяет по шаблону / инструкции на собственной задаче. Может воспроизвести</div>
+        <div class="level-verb">собирает · подключает · запускает</div>
+      </div>
+      <div class="level-card l3">
+        <div class="level-tag">L3</div>
+        <div class="level-name">Adaptation</div>
+        <div class="level-desc">Адаптирует под свой контекст без шаблона. Принимает обоснованные решения</div>
+        <div class="level-verb">проектирует · оптимизирует · комбинирует</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Heatmap -->
+  <section>
+    <div class="section-title">Карта · 10 навыков × 6 недель</div>
+    <div class="heatmap-wrap">
+      <table class="heatmap">
+        <thead>
+          <tr>
+            <th class="skill-col">Навык</th>
+            <th>W1</th><th>W2</th><th>W3</th><th>W4</th><th>W5</th><th>W6</th>
+            <th>Цель к концу курса</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="skill-name"><span class="skill-id">S01</span>AI Mindset & Prompting</td>
+            <td class="cell-l12">L1→L2</td><td class="cell-l2">L2</td><td class="cell-l2">L2</td><td class="cell-l2">L2</td><td class="cell-l23">L2→L3</td><td class="cell-l3">L3</td>
+            <td>L3</td>
+          </tr>
+          <tr>
+            <td class="skill-name"><span class="skill-id">S02</span>Claude Ecosystem Navigation</td>
+            <td class="cell-l12">L1→L2</td><td class="cell-l2">L2</td><td class="cell-empty">·</td><td class="cell-empty">·</td><td class="cell-empty">·</td><td class="cell-l23">L2→L3</td>
+            <td>L2-L3</td>
+          </tr>
+          <tr>
+            <td class="skill-name"><span class="skill-id">S03</span>Vibe Coding в CC</td>
+            <td class="cell-empty">·</td><td class="cell-l12">L1→L2</td><td class="cell-l2">L2</td><td class="cell-l2">L2</td><td class="cell-l23">L2→L3</td><td class="cell-l3">L3</td>
+            <td>L3</td>
+          </tr>
+          <tr>
+            <td class="skill-name"><span class="skill-id">S04</span>Context Engineering</td>
+            <td class="cell-empty">·</td><td class="cell-l1">L1</td><td class="cell-l12">L1→L2</td><td class="cell-l2">L2</td><td class="cell-l2">L2</td><td class="cell-l23">L2→L3</td>
+            <td>L2-L3</td>
+          </tr>
+          <tr>
+            <td class="skill-name"><span class="skill-id">S05</span>CC Skills & Commands</td>
+            <td class="cell-empty">·</td><td class="cell-empty">·</td><td class="cell-l12">L1→L2</td><td class="cell-l2">L2</td><td class="cell-l2">L2</td><td class="cell-l23">L2→L3</td>
+            <td>L2-L3</td>
+          </tr>
+          <tr>
+            <td class="skill-name"><span class="skill-id">S06</span>MCP & External Integrations</td>
+            <td class="cell-empty">·</td><td class="cell-empty">·</td><td class="cell-l1">L1</td><td class="cell-l12">L1→L2</td><td class="cell-l2">L2</td><td class="cell-l2">L2</td>
+            <td>L2</td>
+          </tr>
+          <tr>
+            <td class="skill-name"><span class="skill-id">S07</span>RAG & Knowledge Bases</td>
+            <td class="cell-empty">·</td><td class="cell-empty">·</td><td class="cell-empty">·</td><td class="cell-l12">L1→L2</td><td class="cell-l2">L2</td><td class="cell-l2">L2</td>
+            <td>L2</td>
+          </tr>
+          <tr>
+            <td class="skill-name"><span class="skill-id">S08</span>Domain Application</td>
+            <td class="cell-empty">·</td><td class="cell-empty">·</td><td class="cell-empty">·</td><td class="cell-empty">·</td><td class="cell-l12">L1→L2</td><td class="cell-l23">L2→L3</td>
+            <td>L2-L3</td>
+          </tr>
+          <tr>
+            <td class="skill-name"><span class="skill-id">S09</span>Production Safety</td>
+            <td class="cell-empty">·</td><td class="cell-empty">·</td><td class="cell-empty">·</td><td class="cell-l1">L1</td><td class="cell-empty">·</td><td class="cell-l12">L1→L2</td>
+            <td>L2</td>
+          </tr>
+          <tr>
+            <td class="skill-name"><span class="skill-id">S10</span>Multi-agent (обзорно)</td>
+            <td class="cell-empty">·</td><td class="cell-empty">·</td><td class="cell-empty">·</td><td class="cell-empty">·</td><td class="cell-empty">·</td><td class="cell-l1">L1</td>
+            <td>L1</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Detailed cards -->
+  <section>
+    <div class="section-title">Детально по каждому навыку</div>
+
+    <div class="skill-card">
+      <div class="skill-head">
+        <div class="skill-head-left">
+          <span class="skill-id-badge">S01</span>
+          <span class="skill-name">AI Mindset & Prompting</span>
+          <div class="skill-essence">Стратегическое мышление "что я могу делегировать AI" + умение писать промпты по структурной формуле. База, которая используется во всех неделях.</div>
+        </div>
+        <div class="skill-meta">
+          <div class="skill-meta-item"><div class="skill-meta-label">Недели</div><div class="skill-meta-value">W1 → ongoing</div></div>
+          <div class="skill-meta-item"><div class="skill-meta-label">HW</div><div class="skill-meta-value">HW1, HW3</div></div>
+        </div>
+      </div>
+      <div class="skill-levels">
+        <div class="lvl l1">
+          <div class="lvl-label">L1 · Awareness</div>
+          <div class="lvl-desc">Понимает 3 эры LLM (Chat → Vibe Coding → General Agents), знает формулу <em>Stage + Task + Rules</em>, ориентируется в выборе модели (Opus / Sonnet / Extended Thinking).</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            Объясняет своими словами, зачем структура промпта; на бумаге делит свою задачу на Stage/Task/Rules.
+          </div>
+        </div>
+        <div class="lvl l2">
+          <div class="lvl-label">L2 · Application</div>
+          <div class="lvl-desc">Пишет рабочие промпты по формуле под свои задачи. Выбирает модель осознанно. Имеет список 5 рутин для делегирования.</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            HW1: рабочая Cowork-автоматизация с промптом по формуле.
+          </div>
+        </div>
+        <div class="lvl l3">
+          <div class="lvl-label">L3 · Adaptation</div>
+          <div class="lvl-desc">Итерирует промпты по принципу "что хорошо + что починить". Конвертирует одноразовые промпты в переиспользуемые Skills.</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            HW3: W1-промпт превращён в Skill. Использует ≥3 раза/неделю в реальной работе.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-head">
+        <div class="skill-head-left">
+          <span class="skill-id-badge">S02</span>
+          <span class="skill-name">Claude Ecosystem Navigation</span>
+          <div class="skill-essence">Понимание трёхуровневой иерархии Claude (Chat / Cowork / Code) и осознанный выбор уровня под задачу.</div>
+        </div>
+        <div class="skill-meta">
+          <div class="skill-meta-item"><div class="skill-meta-label">Недели</div><div class="skill-meta-value">W1, W2, W6</div></div>
+          <div class="skill-meta-item"><div class="skill-meta-label">HW</div><div class="skill-meta-value">HW1, HW6</div></div>
+        </div>
+      </div>
+      <div class="skill-levels">
+        <div class="lvl l1">
+          <div class="lvl-label">L1 · Awareness</div>
+          <div class="lvl-desc">Различает Chat / Cowork / Code. Понимает, что Cowork — это среда, где AI делает действия, а не отвечает текстом.</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            На карточке "вот задача — какой уровень?" отвечает с обоснованием.
+          </div>
+        </div>
+        <div class="lvl l2">
+          <div class="lvl-label">L2 · Application</div>
+          <div class="lvl-desc">Развернул Cowork и Claude Code. Использует Projects для персистентного контекста. Запускает автоматизации в Cowork без кода.</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            HW1: работающая Cowork-автоматизация. Имеет хотя бы 1 Project.
+          </div>
+        </div>
+        <div class="lvl l3">
+          <div class="lvl-label">L3 · Adaptation</div>
+          <div class="lvl-desc">Свободно переключается между уровнями. Знает, когда апгрейдить Cowork-задачу до CC, и когда наоборот понизить до Chat.</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            На демо-дне: рассказывает, почему конкретный модуль решения — на этом уровне, а не на другом.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-head">
+        <div class="skill-head-left">
+          <span class="skill-id-badge">S03</span>
+          <span class="skill-name">Vibe Coding в Claude Code</span>
+          <div class="skill-essence">Итеративная разработка с CC по 3 vibe-принципам. Сборка mini-apps от первой версии до деплоя.</div>
+        </div>
+        <div class="skill-meta">
+          <div class="skill-meta-item"><div class="skill-meta-label">Недели</div><div class="skill-meta-value">W2 → W6</div></div>
+          <div class="skill-meta-item"><div class="skill-meta-label">HW</div><div class="skill-meta-value">HW2, HW5, HW6</div></div>
+        </div>
+      </div>
+      <div class="skill-levels">
+        <div class="lvl l1">
+          <div class="lvl-label">L1 · Awareness</div>
+          <div class="lvl-desc">Установил CC, понимает базовые команды. Знает 3 принципа: первый результат — старт; "хорошо + починить"; новая фича — новый чат.</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            "Здравствуй мир" — простой Python-скрипт собран на Вт-сессии.
+          </div>
+        </div>
+        <div class="lvl l2">
+          <div class="lvl-label">L2 · Application</div>
+          <div class="lvl-desc">Применяет 3 принципа в работе. Делает git commit перед агент-сессией. Собирает и деплоит mini-app.</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            HW2: <strong>задеплоенный mini-app</strong> по живой ссылке. Win moment.
+          </div>
+        </div>
+        <div class="lvl l3">
+          <div class="lvl-label">L3 · Adaptation</div>
+          <div class="lvl-desc">Использует параллельные варианты вместо линейной итерации. Добавляет фичи к существующим проектам. Откатывается через git, когда нужно.</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            HW5/HW6: проект развивается итерациями, есть несколько коммитов с понятной историей.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-head">
+        <div class="skill-head-left">
+          <span class="skill-id-badge">S04</span>
+          <span class="skill-name">Context Engineering</span>
+          <div class="skill-essence">Управление контекстом — главный навык эпохи агентов. Big Three (Context · Model · Prompt) + R&D подход (Reduce + Delegate).</div>
+        </div>
+        <div class="skill-meta">
+          <div class="skill-meta-item"><div class="skill-meta-label">Недели</div><div class="skill-meta-value">W3 → W6</div></div>
+          <div class="skill-meta-item"><div class="skill-meta-label">HW</div><div class="skill-meta-value">HW3</div></div>
+        </div>
+      </div>
+      <div class="skill-levels">
+        <div class="lvl l1">
+          <div class="lvl-label">L1 · Awareness</div>
+          <div class="lvl-desc">Знает Big Three, понимает иерархию CLAUDE.md (global / project / session), различает context priming и autoload.</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            Может объяснить, почему контекст-окно ограничено и что туда не стоит грузить.
+          </div>
+        </div>
+        <div class="lvl l2">
+          <div class="lvl-label">L2 · Application</div>
+          <div class="lvl-desc">Собрал "личную ОС" в CLAUDE.md из 5 разделов (идентичность, проекты, правила, never-do, активные задачи). Делает MCP audit.</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            HW3: рабочий CLAUDE.md по шаблону. MCP audit пройден.
+          </div>
+        </div>
+        <div class="lvl l3">
+          <div class="lvl-label">L3 · Adaptation</div>
+          <div class="lvl-desc">Управляет контекстом осознанно: добавляет в CLAUDE.md только то, что нужно всегда; остальное — через context priming. Контролирует размер окна.</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            На демо: показывает, как за 5 недель CLAUDE.md эволюционировал.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-head">
+        <div class="skill-head-left">
+          <span class="skill-id-badge">S05</span>
+          <span class="skill-name">CC Skills & Commands</span>
+          <div class="skill-essence">Четыре примитива CC (Skill / MCP / Slash command / Subagent) и осознанный выбор каждого под задачу — ключ к автоматизации повторяющихся процессов.</div>
+        </div>
+        <div class="skill-meta">
+          <div class="skill-meta-item"><div class="skill-meta-label">Недели</div><div class="skill-meta-value">W3 → W6</div></div>
+          <div class="skill-meta-item"><div class="skill-meta-label">HW</div><div class="skill-meta-value">HW3</div></div>
+        </div>
+      </div>
+      <div class="skill-levels">
+        <div class="lvl l1">
+          <div class="lvl-label">L1 · Awareness</div>
+          <div class="lvl-desc">Различает 4 примитива по 4-квадрантной карте. Понимает правило "одно действие → command, набор → skill". Понимает "prompt is the primitive".</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            На задаче выбирает правильный примитив с обоснованием.
+          </div>
+        </div>
+        <div class="lvl l2">
+          <div class="lvl-label">L2 · Application</div>
+          <div class="lvl-desc">Написал ≥1 slash command + ≥1 Skill (объединяющий 2-3 commands). Использует их в работе.</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            HW3: 2 рабочих Skill в репо, вызываются и дают результат.
+          </div>
+        </div>
+        <div class="lvl l3">
+          <div class="lvl-label">L3 · Adaptation</div>
+          <div class="lvl-desc">Создаёт несколько Skills под рабочие процессы. Понимает cons (reliability при цепочках). Не плодит Skills там, где достаточно command.</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            На демо: показывает 3+ Skills, объясняет, почему именно Skill, а не command.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-head">
+        <div class="skill-head-left">
+          <span class="skill-id-badge">S06</span>
+          <span class="skill-name">MCP & External Integrations</span>
+          <div class="skill-essence">MCP как "пачка инструментов в одном клиенте" — способ подключить агента к внешним сервисам без N отдельных интеграций.</div>
+        </div>
+        <div class="skill-meta">
+          <div class="skill-meta-item"><div class="skill-meta-label">Недели</div><div class="skill-meta-value">W4 → W6</div></div>
+          <div class="skill-meta-item"><div class="skill-meta-label">HW</div><div class="skill-meta-value">HW4, HW5</div></div>
+        </div>
+      </div>
+      <div class="skill-levels">
+        <div class="lvl l1">
+          <div class="lvl-label">L1 · Awareness</div>
+          <div class="lvl-desc">Понимает MCP как абстракцию "пачки инструментов". Знает основные MCP под нашу аудиторию: Brave Search, Firecrawl, Notion.</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            Объясняет, зачем MCP, на примере "1 MCP вместо 20 интеграций".
+          </div>
+        </div>
+        <div class="lvl l2">
+          <div class="lvl-label">L2 · Application</div>
+          <div class="lvl-desc">Подключил ≥1 MCP к своему агенту. Делает запросы. Понимает разницу read-only vs write MCP.</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            HW4: рабочий MCP в проекте, агент делает запросы через него.
+          </div>
+        </div>
+        <div class="lvl l3">
+          <div class="lvl-label">L3 · Adaptation</div>
+          <div class="lvl-desc">Подбирает MCP под задачу. Регулярно делает MCP audit (отключает ненужные). Не превышает 3-4 одновременно подключённых для одной задачи.</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            На демо: показывает, какие MCP нужны проекту и почему именно эти.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-head">
+        <div class="skill-head-left">
+          <span class="skill-id-badge">S07</span>
+          <span class="skill-name">RAG & Knowledge Bases</span>
+          <div class="skill-essence">Подключение базы знаний к агенту. RAG для не-разработчиков: "память на 1000 PDF" вместо разовой загрузки в контекст.</div>
+        </div>
+        <div class="skill-meta">
+          <div class="skill-meta-item"><div class="skill-meta-label">Недели</div><div class="skill-meta-value">W4 → W6</div></div>
+          <div class="skill-meta-item"><div class="skill-meta-label">HW</div><div class="skill-meta-value">HW4, HW5</div></div>
+        </div>
+      </div>
+      <div class="skill-levels">
+        <div class="lvl l1">
+          <div class="lvl-label">L1 · Awareness</div>
+          <div class="lvl-desc">Понимает разницу: контекст = "несколько файлов в окне", RAG = "база, в которой агент ищет". Знает, когда нужно (1000+ документов).</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            Объясняет, нужен ли RAG для его кейса (или достаточно контекста).
+          </div>
+        </div>
+        <div class="lvl l2">
+          <div class="lvl-label">L2 · Application</div>
+          <div class="lvl-desc">Подключил базу знаний к агенту (Notion / Drive / vector store). Делает retrieval-запросы и получает релевантные ответы.</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            HW4: агент отвечает на вопросы по своим документам в видео-демо.
+          </div>
+        </div>
+        <div class="lvl l3">
+          <div class="lvl-label">L3 · Adaptation</div>
+          <div class="lvl-desc">Разделяет базу по типам данных. Понимает chunking. Оптимизирует retrieval-quality (на пальцах, без deep ML).</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            <em>Out of scope для большинства, но достижимо для технически продвинутых участников.</em>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-head">
+        <div class="skill-head-left">
+          <span class="skill-id-badge">S08</span>
+          <span class="skill-name">Domain Application</span>
+          <div class="skill-essence">Интеграция CC-навыков в свою доменную зону (маркетинг / продажи / продукт / аналитика). Перенос с учебной задачи на реальную работу.</div>
+        </div>
+        <div class="skill-meta">
+          <div class="skill-meta-item"><div class="skill-meta-label">Недели</div><div class="skill-meta-value">W5 → W6</div></div>
+          <div class="skill-meta-item"><div class="skill-meta-label">HW</div><div class="skill-meta-value">HW5, HW6</div></div>
+        </div>
+      </div>
+      <div class="skill-levels">
+        <div class="lvl l1">
+          <div class="lvl-label">L1 · Awareness</div>
+          <div class="lvl-desc">Знает 4 доменные зоны. Может выбрать свою. Понимает 2-3 типовых кейса в каждой.</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            На W5 Вт-сессии: выбрал кейс из показанных, объяснил почему.
+          </div>
+        </div>
+        <div class="lvl l2">
+          <div class="lvl-label">L2 · Application</div>
+          <div class="lvl-desc">Развернул 1 кейс в своей зоне на собственных данных (не учебных). Кейс даёт видимый результат.</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            HW5: рабочий кейс на собственных данных. Есть результат (отчёт / контент / лиды).
+          </div>
+        </div>
+        <div class="lvl l3">
+          <div class="lvl-label">L3 · Adaptation</div>
+          <div class="lvl-desc">Адаптирует показанные кейсы под свою специфику. Комбинирует элементы из разных кейсов в один pipeline.</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            На демо: проект — это не копия учебного кейса, а адаптация под бизнес-задачу.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-head">
+        <div class="skill-head-left">
+          <span class="skill-id-badge">S09</span>
+          <span class="skill-name">Production Safety</span>
+          <div class="skill-essence">Делать агента предсказуемым и безопасным перед production-использованием. Security audit + готовые хуки.</div>
+        </div>
+        <div class="skill-meta">
+          <div class="skill-meta-item"><div class="skill-meta-label">Недели</div><div class="skill-meta-value">W4, W6</div></div>
+          <div class="skill-meta-item"><div class="skill-meta-label">HW</div><div class="skill-meta-value">HW6</div></div>
+        </div>
+      </div>
+      <div class="skill-levels">
+        <div class="lvl l1">
+          <div class="lvl-label">L1 · Awareness</div>
+          <div class="lvl-desc">Знает 4 вопроса security audit (что видит, что может, какие API, что при ошибке). Различает 3 уровня доверия (read-only / soft / hard writes).</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            Может прогнать аудит на чужом примере и сказать, что не так.
+          </div>
+        </div>
+        <div class="lvl l2">
+          <div class="lvl-label">L2 · Application</div>
+          <div class="lvl-desc">Прогнал security audit на своём агенте. Поставил 2 готовых хука (guard.py + log.py) в .claude/. Понимает, что они делают.</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            HW6: 2 хука работают, audit пройден.
+          </div>
+        </div>
+        <div class="lvl l3">
+          <div class="lvl-label">L3 · Adaptation</div>
+          <div class="lvl-desc">Адаптирует хуки под свои задачи (свои блокировки, свои логи). Понимает trade-off "удобство vs защита".</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            <em>Out of scope для большинства — оставляем как продвинутую цель.</em>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-head">
+        <div class="skill-head-left">
+          <span class="skill-id-badge">S10</span>
+          <span class="skill-name">Multi-agent (обзорно)</span>
+          <div class="skill-essence">Понимание паттернов "когда одного агента мало". Только обзорный уровень — для большинства L2/L3 не нужны в первой когорте.</div>
+        </div>
+        <div class="skill-meta">
+          <div class="skill-meta-item"><div class="skill-meta-label">Недели</div><div class="skill-meta-value">W6</div></div>
+          <div class="skill-meta-item"><div class="skill-meta-label">HW</div><div class="skill-meta-value">— (только pre-watch)</div></div>
+        </div>
+      </div>
+      <div class="skill-levels">
+        <div class="lvl l1">
+          <div class="lvl-label">L1 · Awareness</div>
+          <div class="lvl-desc">Различает Subagents (не общаются) vs Agent Teams (общаются). Понимает иерархию Orchestrator → Team Leads → Specialists. Знает, когда такая структура нужна.</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            На задаче "вам нужен один агент или несколько?" отвечает с обоснованием.
+          </div>
+        </div>
+        <div class="lvl l2">
+          <div class="lvl-label">L2 · Application <em>(опционально)</em></div>
+          <div class="lvl-desc">Out of scope для большинства. Кому интересно — материалы для самостоятельного погружения.</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            <em>—</em>
+          </div>
+        </div>
+        <div class="lvl l3">
+          <div class="lvl-label">L3 · Adaptation <em>(опционально)</em></div>
+          <div class="lvl-desc">Out of scope. Эта тема — для следующего уровня программы (advanced).</div>
+          <div class="lvl-evidence">
+            <div class="lvl-evidence-label">Evidence</div>
+            <em>—</em>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Progression -->
+  <section>
+    <div class="section-title">Типичная прогрессия участника по неделям</div>
+    <table class="progression-table">
+      <thead>
+        <tr>
+          <th>Неделя</th>
+          <th>Фокус</th>
+          <th>Активные навыки</th>
+          <th>Достижение к концу</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="week-tag">W1</span></td>
+          <td>AI mindset + первая Cowork-автоматизация</td>
+          <td>S01 L1→L2, S02 L1→L2</td>
+          <td>1 рабочая Cowork-автоматизация</td>
+        </tr>
+        <tr>
+          <td><span class="week-tag win">W2</span></td>
+          <td>Vibe coding, mini-app, win moment</td>
+          <td>S02 L2, S03 L1→L2, S04 L1</td>
+          <td>Задеплоенный mini-app по живой ссылке</td>
+        </tr>
+        <tr>
+          <td><span class="week-tag">W3</span></td>
+          <td>Личная ОС в CLAUDE.md + первые Skills</td>
+          <td>S04 L1→L2, S05 L1→L2, S06 L1</td>
+          <td>CLAUDE.md (5 разделов) + 2 Skills</td>
+        </tr>
+        <tr>
+          <td><span class="week-tag">W4</span></td>
+          <td>MCP + RAG + n8n обзорно</td>
+          <td>S06 L1→L2, S07 L1→L2, S09 L1</td>
+          <td>Агент с MCP + базой знаний</td>
+        </tr>
+        <tr>
+          <td><span class="week-tag">W5</span></td>
+          <td>Доменный кейс на собственных данных</td>
+          <td>S08 L1→L2, S03/S05/S06/S07 L2</td>
+          <td>1 рабочий кейс в доменной зоне</td>
+        </tr>
+        <tr>
+          <td><span class="week-tag">W6</span></td>
+          <td>Security + multi-agent (обзор) + демо</td>
+          <td>S09 L1→L2, S10 L1, S01-S08 L2→L3</td>
+          <td>Защищённый проект + публичное демо</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Outcome targets -->
+  <section>
+    <div class="section-title">Целевые исходы по навыкам · к концу курса</div>
+    <div class="outcomes">
+      <h3>Что значит "успешно прошёл курс" — в терминах навыков</h3>
+      <div class="outcomes-grid">
+        <div class="outcome-card">
+          <div class="outcome-num">L3</div>
+          <div class="outcome-text">в 3+ навыках (рекомендуется: S01 Prompting, S03 Vibe Coding, S08 Domain Application)</div>
+        </div>
+        <div class="outcome-card">
+          <div class="outcome-num">L2</div>
+          <div class="outcome-text">в 5+ навыках (S02, S04, S05, S06, S07, S09 — те, что в активной работе)</div>
+        </div>
+        <div class="outcome-card">
+          <div class="outcome-num">L1</div>
+          <div class="outcome-text">минимум по всем 10 навыкам (включая S10 multi-agent — обзорно)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

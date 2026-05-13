@@ -1,0 +1,67 @@
+asset_id,type,title,week,session,skill_tags,format,location_link,owner,evergreen_or_volatile,priority,notes
+R1.1,short_roll,Формула промпта Anthropic: Stage + Task + Rules,1,1,S01,video_3-4min,—,production_team,evergreen,P0,To record · base on 0vZ_UVLhSQQ
+R1.2,short_roll,Какую модель выбрать: Opus / Sonnet / Extended Thinking,1,2,S01,video_4min,—,production_team,evergreen,P0,To record · base on 0vZ_UVLhSQQ
+R1.3,short_roll,Три уровня Claude: Chat / Cowork / Code,1,1,S02,video_5min,—,production_team,evergreen,P0,To record · base on _5xDx_lL9fQ
+R1.4,short_roll,Что я могу делегировать сегодня — упражнение,1,1,S01,video_3min,—,production_team,evergreen,P1,To record · mindset block
+R2.1,short_roll,3 принципа vibe coding,2,4,S03,video_5min,—,production_team,evergreen,P0,To record · base on 3289vhOUdKA
+R2.2,short_roll,CC vs Cursor vs Codex: что когда,2,3,S02,video_5min,—,production_team,semi_stable,P1,To record · обзор инструментов
+R2.3,short_roll,CLAUDE.md в первый день: 5 строк,2,4,S04,video_4min,—,production_team,evergreen,P0,To record · превью W3
+R2.4,short_roll,git как страховка: 1 команда перед сессией,2,3,S03,video_3min,—,production_team,evergreen,P1,To record · best practice
+R2.5,short_roll,3 варианта одной страницы параллельно,2,4,S03,video_5min,—,production_team,evergreen,P1,To record · base on YJ3Z9XhlF5w
+R3.1,short_roll,Big Three: Context · Model · Prompt,3,5,S04,video_4min,—,production_team,evergreen,P0,To record · base on Kf5-HWJPTIE
+R3.2,short_roll,Карта решений: Skill / MCP / Command / Subagent,3,6,S05,video_5-6min,—,production_team,evergreen,P0,To record · base on kFpLzCVLA20 — главный takeaway
+R3.3,short_roll,MCP audit: убираем лишнее,3,5,S04,video_3min,—,production_team,evergreen,P1,To record · base on Kf5-HWJPTIE
+R3.4,short_roll,Личная ОС в CLAUDE.md: 5 разделов,3,5,S04,video_5min,—,production_team,evergreen,P0,To record · авторский шаблон
+R3.5,short_roll,Первый Skill за 5 минут,3,6,S05,video_5min,—,production_team,evergreen,P0,To record · base on kFpLzCVLA20
+R3.6,short_roll,Slash command vs Skill: одно правило,3,6,S05,video_3min,—,production_team,evergreen,P1,To record · base on kFpLzCVLA20
+R4.1,short_roll,MCP за 5 минут: Brave Search в CC,4,7,S06,video_5min,—,production_team,semi_stable,P0,To record · base on 5nA14JLCWfU · UI может меняться
+R4.2,short_roll,RAG для не-разработчиков,4,7,S07,video_5min,—,production_team,evergreen,P0,To record · gap-fix vs VA
+R4.3,short_roll,3 уровня доверия к агенту,4,8,S09,video_4min,—,production_team,evergreen,P0,To record · base on IpcYLLlJI4U
+R4.4,short_roll,n8n vs CC: когда что,4,8,S06,video_5min,—,production_team,evergreen,P1,To record · мост к старому буткемпу
+R4.5,short_roll,Шаблон ресёрч-агента (Email Research),4,7,S06,video_6min,—,production_team,semi_stable,P0,To record · base on 5nA14JLCWfU
+R5.1,short_roll,Контент-фабрика: 4 поста за час,5,9,S08,video_7-8min,—,production_team,semi_stable,P0,To record · база — материалы старого буткемпа
+R5.2,short_roll,SEO-агент: разбор кейса,5,9,S08,video_8-10min,—,production_team,semi_stable,P0,To record · база — SEO-агент пример старого буткемпа
+R5.3,short_roll,Cold outreach: персонализация на 5 фактах,5,9,S08,video_7min,—,production_team,evergreen,P0,To record · идея VA Кожемякин · реализация на CC
+R5.4,short_roll,CRM-агент: автоматизация follow-up,5,9,S08,video_6min,—,production_team,semi_stable,P1,To record · авторский
+R5.5,short_roll,Прототип сайта за 30 минут в CC,5,10,S03|S08,video_10min,—,production_team,evergreen,P0,To record · авторский
+R5.6,short_roll,Дашборд из CSV: первый отчёт,5,10,S08,video_7min,—,production_team,semi_stable,P1,To record · авторский · Streamlit
+R5.7,short_roll,Аналитика звонков: транскрипты в инсайты,5,10,S08,video_8min,—,production_team,semi_stable,P1,To record · база — старый буткемп
+R5.8,short_roll,Когда нужен Midjourney / Runway / HeyGen,5,9,S08,video_5min,—,production_team,semi_stable,P2,To record · обзор внешних · UI меняется
+R6.1,short_roll,Security audit агента за 5 минут,6,11,S09,video_5min,—,production_team,evergreen,P0,To record · base on INGOC6-LLv0
+R6.2,short_roll,2 готовых хука: copy-paste в .claude/,6,11,S09,video_5min,—,production_team,evergreen,P0,To record · base on J5B9UGTuNoM упрощено
+R6.3,short_roll,Subagents vs Agent Teams: одна разница,6,11,S10,video_5min,—,production_team,evergreen,P1,To record · base on -1K_ZWDKpU0
+R6.4,short_roll,Иерархия агентов = корпоративная,6,11,S10,video_4min,—,production_team,evergreen,P1,To record · base on M30gp1315Y4
+R6.5,short_roll,Структура питча на демо: 4 слайда,6,12,—,video_3min,—,production_team,evergreen,P0,To record · авторский
+YT1,external_yt,Anthropic: Getting started with Claude.ai,1,1,S01,video_5min,https://www.youtube.com/watch?v=0vZ_UVLhSQQ,Anthropic,evergreen,P0,Pre-watch · whole 5min
+YT2,external_yt,Riley Brown: Claude is Taking Over (clip 0-7min),1,1,S02,video_clip,https://www.youtube.com/watch?v=_5xDx_lL9fQ,Riley Brown,semi_stable,P0,Pre-watch · only first 7 min
+YT3,external_yt,Volo Builds: Cursor Tutorial (clip 0-10min),2,3,S03,video_clip,https://www.youtube.com/watch?v=3289vhOUdKA,Volo Builds,semi_stable,P0,Pre-watch · 3 vibe principles
+YT4,external_yt,AI Jason: Claude Designer (clip on 3 variants),2,4,S03,video_clip,https://www.youtube.com/watch?v=YJ3Z9XhlF5w,AI Jason,semi_stable,P1,Pre-watch · parallel variants idea
+YT5,external_yt,IndyDevDan: Elite Context Engineering (clip B2/B3/I2),3,5,S04,video_clip,https://www.youtube.com/watch?v=Kf5-HWJPTIE,IndyDevDan,evergreen,P0,Pre-watch · min 0-17
+YT6,external_yt,IndyDevDan: Agent Skills (clip 4 квадранта),3,6,S05,video_clip,https://www.youtube.com/watch?v=kFpLzCVLA20,IndyDevDan,evergreen,P0,Pre-watch · 4-quadrant map
+YT7,external_yt,Nick Saraev: Firecrawl MCP + n8n (whole 10min),4,7,S06,video_full,https://www.youtube.com/watch?v=5nA14JLCWfU,Nick Saraev,semi_stable,P0,Pre-watch · MCP-bundler concept + Email Research
+YT8,external_yt,Stephen G. Pope: Popebot (clip 0-10min),4,8,S09,video_clip,https://www.youtube.com/watch?v=IpcYLLlJI4U,Stephen G. Pope,evergreen,P1,Pre-watch · 3 trust levels
+YT9,external_yt,Anthropic: Project Glasswing (clip 0-2min),6,11,S09,video_clip,https://www.youtube.com/watch?v=INGOC6-LLv0,Anthropic,evergreen,P0,Pre-watch · security tone-set
+YT10,external_yt,IndyDevDan: CC Hooks (clip guard+log),6,11,S09,video_clip,https://www.youtube.com/watch?v=J5B9UGTuNoM,IndyDevDan,semi_stable,P0,Pre-watch · 2 hooks concept
+YT11,external_yt,Cole Medin: Agent Teams (clip 9-15min),6,11,S10,video_clip,https://www.youtube.com/watch?v=-1K_ZWDKpU0,Cole Medin,evergreen,P1,Pre-watch · Subagents vs Teams
+YT12,external_yt,IndyDevDan: One Agent Not Enough (clip иерархия),6,11,S10,video_clip,https://www.youtube.com/watch?v=M30gp1315Y4,IndyDevDan,evergreen,P1,Pre-watch · 3-tier hierarchy
+TPL1,template,CLAUDE.md шаблон 5 разделов,3,5,S04,markdown,—,production_team,evergreen,P0,Создать в W3 · отдаём студентам
+TPL2,template,SKILL.md scaffold,3,6,S05,markdown,—,production_team,evergreen,P0,Создать в W3 · отдаём студентам
+TPL3,template,guard.py — security hook,6,11,S09,python,—,production_team,evergreen,P0,Готовый скрипт для копипаста
+TPL4,template,log.py — observability hook,6,11,S09,python,—,production_team,evergreen,P0,Готовый скрипт для копипаста
+TPL5,template,settings.json для CC Hooks,6,11,S09,json,—,production_team,evergreen,P0,Конфигурация подключения
+TPL6,template,Email Research системный промпт,4,7,S06,markdown,—,production_team,semi_stable,P0,Шаблон ресёрч-агента
+TPL7,template,Peer Review feedback form,3+5,—,—,markdown,—,production_team,evergreen,P0,Шаблон обмена feedback
+TPL8,template,Питч на демо · 4 слайда,6,12,—,markdown|pdf,—,production_team,evergreen,P0,Шаблон финальной защиты
+TPL9,template,Security audit чек-лист (4 вопроса),6,11,S09,markdown|pdf,—,production_team,evergreen,P0,Распечатка для участников
+LEG1,legacy_carryover,SEO-агент пример (Cluster + Анализ ключевых слов),5,9,S08,xlsx|video,intake/AI Agents Bootcamp Materials/.../SEO Агент,старый буткемп,semi_stable,P1,Используем как opt-in ресурс в W5
+LEG2,legacy_carryover,Reels generator + TrendwatchAI,5,9,S08,xlsx,intake/.../Reels generator,старый буткемп,volatile,P2,Контент-фабрика material для W5
+LEG3,legacy_carryover,Аналитика звонков transcripts,5,10,S08,xlsx|video,intake/.../Аналитика звонков,старый буткемп,semi_stable,P1,Аналитика звонков demo для W5
+LEG4,legacy_carryover,Hiring Scorecard / AI Recruiter,5,9,S08,xlsx,intake/.../HiringScore Cards Examples,старый буткемп,semi_stable,P2,Опциональный кейс для HR-направления
+LEG5,legacy_carryover,n8n полный курс (8 недель),4,8,S06,various,intake/AI Agents Bootcamp Materials/,старый буткемп,volatile,P2,Опциональный self-study ресурс для энтузиастов n8n
+DOC1,doc,Программа курса · ТЗ,All,—,—,html,VC_Bootcamp/01_PROGRAM.html,team,evergreen,P0,Annotated curriculum
+DOC2,doc,Skill Matrix v2,All,—,All,html,VC_Bootcamp/02_SKILL_MATRIX.html,team,evergreen,P0,10 skills x 3 levels
+DOC3,doc,Assignments + рубрики,All,—,All,html,VC_Bootcamp/03_ASSIGNMENTS.html,team,evergreen,P0,6 HW + capstone
+DOC4,doc,Engagement Playbook + календарь,All,—,—,html,VC_Bootcamp/04_ENGAGEMENT.html,team,evergreen,P0,5 mechanics + cohort calendar
+DOC5,doc,Interactivity (gamification),All,—,—,html,VC_Bootcamp/05_INTERACTIVITY.html,team,semi_stable,P1,Points / badges / quests
+DOC6,doc,Gap analysis vs Vibe Academy,—,—,—,html,docs/current/14_GAP_ANALYSIS_VibeAcademy.html,team,semi_stable,P2,Positioning reference
+DOC7,doc,Methodology audit v2,—,—,—,html,docs/current/16_V2_METHODOLOGY_AUDIT.html,team,evergreen,P1,Pedagogy framework reference

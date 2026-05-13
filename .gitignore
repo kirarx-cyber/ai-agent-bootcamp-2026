@@ -1,0 +1,26 @@
+# Heavy / generated directories
+intake/
+active/
+tmp/
+
+# OS
+.DS_Store
+
+# Secrets
+.env
+.env.*
+
+# Large media (video sources)
+*.mp4
+*.mov
+*.avi
+*.mkv
+
+# Vercel
+.vercel/
+
+# Node
+node_modules/
+
+# Backup dirs
+_dark_backup/

@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Engagement Playbook v2 · 5 механик + календарь когорты</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f8fafc; color: #1e293b; line-height: 1.6;
+    padding: 40px 20px 80px;
+  }
+  .container { max-width: 1280px; margin: 0 auto; }
+
+  .header { text-align: center; margin-bottom: 40px; }
+  .header h1 { font-size: 2rem; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+  .header .subtitle { color: #4f46e5; font-size: 1rem; font-weight: 500; }
+  .header .meta { font-size: 0.82rem; color: #94a3b8; margin-top: 6px; }
+
+  section { margin-bottom: 56px; }
+  .section-title {
+    font-size: 1.05rem; font-weight: 600; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: #cbd5e1; }
+
+  /* Stats banner */
+  .completion-banner {
+    background: linear-gradient(135deg, #f5f3ff 0%, #f0fdf4 100%);
+    border: 1px solid #c7d2fe; border-radius: 12px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+  }
+  .completion-banner h3 { font-size: 1rem; color: #0f172a; margin-bottom: 14px; }
+  .completion-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .cb-card {
+    background: rgba(255, 255, 255, 0.7); border-radius: 8px; padding: 14px 16px;
+  }
+  .cb-num { font-size: 1.4rem; font-weight: 700; color: #4f46e5; line-height: 1; }
+  .cb-text { font-size: 0.84rem; color: #4338ca; margin-top: 4px; }
+  .cb-label { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+
+  /* Mechanic card */
+  .mech-card {
+    background: #f1f5f9; border: 1px solid #e2e8f0;
+    border-radius: 12px; padding: 24px;
+    margin-bottom: 16px;
+  }
+  .mech-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 16px; padding-bottom: 14px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .mech-num {
+    background: #ede9fe; color: #4f46e5;
+    border-radius: 50%; width: 32px; height: 32px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.9rem;
+    margin-right: 12px;
+  }
+  .mech-title { font-size: 1.15rem; font-weight: 700; color: #0f172a; display: inline-block; vertical-align: middle; }
+  .mech-essence { font-size: 0.86rem; color: #94a3b8; margin-top: 8px; line-height: 1.55; }
+  .mech-meta { font-size: 0.74rem; color: #94a3b8; }
+
+  .block-label {
+    font-size: 0.74rem; color: #94a3b8; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 10px; margin-top: 18px;
+  }
+
+  .info-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  .info-table th {
+    padding: 9px 12px; text-align: left;
+    font-size: 0.7rem; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f1f5f9;
+  }
+  .info-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+  }
+  .info-table tr:last-child td { border-bottom: none; }
+
+  /* Pitch structure */
+  .pitch-structure { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .pitch-box {
+    background: #ffffff; border-radius: 8px; padding: 12px;
+    text-align: center; border-top: 3px solid #4338ca;
+  }
+  .pitch-box .min { font-size: 0.86rem; color: #4f46e5; font-weight: 700; }
+  .pitch-box .what { font-size: 0.78rem; color: #334155; margin-top: 4px; line-height: 1.4; }
+
+  /* Calendar */
+  .calendar-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  .calendar-table th {
+    padding: 10px 12px; text-align: left;
+    font-size: 0.7rem; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    font-weight: 600;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .calendar-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+  .cal-week-cell {
+    background: #f1f5f9;
+    color: #0f172a; font-weight: 700;
+  }
+  .cal-week-num { font-size: 0.7rem; color: #4f46e5; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 2px; }
+  .cal-event {
+    font-size: 0.82rem; color: #334155;
+    padding: 3px 0;
+  }
+  .cal-event-tag {
+    display: inline-block;
+    border-radius: 4px; padding: 1px 6px;
+    font-size: 0.7rem; font-weight: 600;
+    margin-right: 6px;
+  }
+  .tag-live { background: #ede9fe; color: #4f46e5; }
+  .tag-oh { background: #fef3c7; color: #b45309; }
+  .tag-hw { background: #dcfce7; color: #15803d; }
+  .tag-pr { background: #fef3c7; color: #b45309; }
+  .tag-demo { background: #ede9fe; color: #4338ca; }
+  .tag-checkin { background: #ffffff; color: #94a3b8; border: 1px solid #cbd5e1; }
+
+  /* Re-engagement protocol */
+  .re-engagement-flow {
+    background: #ffffff; border-radius: 10px; padding: 18px;
+    margin-bottom: 16px;
+  }
+  .flow-step {
+    display: grid; grid-template-columns: 80px 80px 1fr;
+    gap: 12px; padding: 8px 0;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 0.84rem;
+  }
+  .flow-step:last-child { border-bottom: none; }
+  .flow-trigger { color: #b91c1c; font-weight: 600; }
+  .flow-time { color: #94a3b8; font-family: monospace; font-size: 0.78rem; }
+  .flow-action { color: #334155; }
+
+  /* Cert tiers */
+  .cert-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .cert-card {
+    background: #ffffff; border-radius: 10px; padding: 18px 20px;
+  }
+  .cert-card.std { border-top: 3px solid #818cf8; }
+  .cert-card.dist { border-top: 3px solid #f59e0b; }
+  .cert-card.top { border-top: 3px solid #22c55e; }
+  .cert-name { font-size: 1rem; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+  .cert-req { font-size: 0.82rem; color: #94a3b8; line-height: 1.55; }
+  .cert-req strong { color: #334155; }
+
+  /* Metrics */
+  .metric-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  .metric-table th {
+    padding: 9px 12px; text-align: left;
+    font-size: 0.7rem; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .metric-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+  }
+  .metric-table .target { color: #15803d; font-weight: 600; }
+
+  /* Group composition */
+  .triple-card {
+    background: #ffffff; border-radius: 10px; padding: 18px;
+    margin-bottom: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Engagement Playbook v2</h1>
+    <div class="subtitle">5 механик удержания + календарь когорты от 12 мая 2026</div>
+    <div class="meta">2026-04-27 · Phase 3 of regeneration</div>
+  </div>
+
+  <!-- Why -->
+  <section>
+    <div class="completion-banner">
+      <h3>Зачем нужны структурные механики (контекст)</h3>
+      <div class="completion-grid">
+        <div class="cb-card">
+          <div class="cb-label">Cohort-based premium</div>
+          <div class="cb-num">85–96%</div>
+          <div class="cb-text">Maven, JHU benchmarks</div>
+        </div>
+        <div class="cb-card">
+          <div class="cb-label">Hybrid (cohort + async)</div>
+          <div class="cb-num">75–85%</div>
+          <div class="cb-text">Industry average</div>
+        </div>
+        <div class="cb-card">
+          <div class="cb-label">Self-paced MOOC</div>
+          <div class="cb-num">3–15%</div>
+          <div class="cb-text">Coursera, Udemy</div>
+        </div>
+      </div>
+      <div style="margin-top: 14px; font-size: 0.86rem; color: #4338ca; line-height: 1.5;">
+        Наша цель: <strong style="color: #15803d;">80%+ completion в когорте.</strong> 5 механик ниже — то, что отделяет 85% от 15%. Опираемся на 11_PEDAGOGY (5 паттернов провала + митигации).
+      </div>
+    </div>
+  </section>
+
+  <!-- Mechanic 1 — Demo Day -->
+  <section>
+    <div class="section-title">5 механик удержания</div>
+
+    <div class="mech-card">
+      <div class="mech-head">
+        <div>
+          <span class="mech-num">1</span>
+          <span class="mech-title">Demo Day</span>
+          <div class="mech-essence">Финальное публичное мероприятие на Чт W6. Каждый защищает свой проект + получает обратную связь от когорты и приглашённых гостей.</div>
+        </div>
+        <div class="mech-meta">W6 · 120 мин</div>
+      </div>
+
+      <div class="block-label">Формат</div>
+      <table class="info-table">
+        <tbody>
+          <tr><td><strong>Когда</strong></td><td>Чт W6 (последний день курса)</td></tr>
+          <tr><td><strong>Длительность</strong></td><td>120 мин</td></tr>
+          <tr><td><strong>На участника</strong></td><td>5 мин презентация + 3 мин Q&A</td></tr>
+          <tr><td><strong>Формат</strong></td><td>Live (Zoom/Meet) + запись для архива</td></tr>
+          <tr><td><strong>Аудитория</strong></td><td>Когорта + 2-3 приглашённых гостя (alumni / партнёры / эксперты)</td></tr>
+        </tbody>
+      </table>
+
+      <div class="block-label">Структура питча (5 минут)</div>
+      <div class="pitch-structure">
+        <div class="pitch-box"><div class="min">1 мин</div><div class="what">Задача: что болит в реальной работе</div></div>
+        <div class="pitch-box"><div class="min">1 мин</div><div class="what">Решение: архитектура — MCP, RAG, Skills</div></div>
+        <div class="pitch-box"><div class="min">2 мин</div><div class="what">Демо: живой прогон агента</div></div>
+        <div class="pitch-box"><div class="min">30 сек</div><div class="what">Результат: что измеримо изменилось</div></div>
+        <div class="pitch-box"><div class="min">30 сек</div><div class="what">План на 30 дней</div></div>
+      </div>
+
+      <div class="block-label">Критерии оценки</div>
+      <table class="info-table">
+        <thead>
+          <tr><th>Критерий</th><th>Вес</th><th>Описание</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Problem-Solution Fit</td><td>25%</td><td>Насколько агент решает реальную задачу</td></tr>
+          <tr><td>Техническая реализация</td><td>25%</td><td>Архитектура, best practices</td></tr>
+          <tr><td>Безопасность</td><td>20%</td><td>Audit + хуки</td></tr>
+          <tr><td>Демо-качество</td><td>15%</td><td>Работает ли в реальном времени</td></tr>
+          <tr><td>Презентация и Q&A</td><td>15%</td><td>Тайминг, ясность, ответы на вопросы</td></tr>
+        </tbody>
+      </table>
+
+      <div class="block-label">Чек-лист организатора</div>
+      <ul style="list-style: none; padding-left: 0;">
+        <li style="padding: 4px 0; font-size: 0.84rem; color: #334155;">☐ Создать расписание выступлений (по доменным зонам)</li>
+        <li style="padding: 4px 0; font-size: 0.84rem; color: #334155;">☐ Подготовить Zoom + записи + пины спикеров</li>
+        <li style="padding: 4px 0; font-size: 0.84rem; color: #334155;">☐ Пригласить 2-3 гостей (alumni, эксперты)</li>
+        <li style="padding: 4px 0; font-size: 0.84rem; color: #334155;">☐ Подготовить feedback-формы</li>
+        <li style="padding: 4px 0; font-size: 0.84rem; color: #334155;">☐ Подготовить сертификаты к раздаче</li>
+        <li style="padding: 4px 0; font-size: 0.84rem; color: #334155;">☐ Настроить голосование когорты (best demo / best UX / most ambitious)</li>
+      </ul>
+    </div>
+
+    <!-- Mechanic 2 — Peer Review -->
+    <div class="mech-card">
+      <div class="mech-head">
+        <div>
+          <span class="mech-num">2</span>
+          <span class="mech-title">Peer Review (доменные тройки)</span>
+          <div class="mech-essence">Фиксированные тройки на 6 недель, формируются после W1 по доменной зоне. Каждый получает 2 review на каждое peer-HW. Митигация изоляции (паттерн провала #4).</div>
+        </div>
+        <div class="mech-meta">W3 + W5</div>
+      </div>
+
+      <div class="block-label">Формат</div>
+      <table class="info-table">
+        <tbody>
+          <tr><td><strong>Когда</strong></td><td>HW3 (W3) и HW5 (W5)</td></tr>
+          <tr><td><strong>Кто review</strong></td><td>2 участника из своей доменной тройки</td></tr>
+          <tr><td><strong>Срок</strong></td><td>3 дня после дедлайна сдачи</td></tr>
+          <tr><td><strong>Структура</strong></td><td>Шаблон с 5 секциями (см. 03_ASSIGNMENTS)</td></tr>
+        </tbody>
+      </table>
+
+      <div class="block-label">Состав троек (формирование)</div>
+      <div class="triple-card">
+        <div style="font-size: 0.86rem; color: #334155; line-height: 1.6;">
+          После W1 куратор формирует тройки <strong style="color: #0f172a;">по доменной зоне</strong> (маркетологи к маркетологам, продажники к продажникам). Это даёт более глубокий и применимый feedback. Тройка — фиксированная на все 6 недель.
+        </div>
+        <div style="margin-top: 12px; font-size: 0.78rem; color: #94a3b8; line-height: 1.5;">
+          Если когорта 24 чел: 8 троек. Если 30 чел: 10 троек. Тройки именованные ("Marketing-1", "Sales-2") для удобства.
+        </div>
+      </div>
+
+      <div class="block-label">Правила peer review</div>
+      <ol style="padding-left: 20px; font-size: 0.86rem; color: #334155; line-height: 1.7;">
+        <li><strong>Конструктивность</strong> — критика actionable, не "просто плохо"</li>
+        <li><strong>Конкретность</strong> — ссылки на код / файлы / шаги, не абстракции</li>
+        <li><strong>Баланс</strong> — минимум 3 плюса, минимум 2 минуса</li>
+        <li><strong>Уважение</strong> — профессиональный тон</li>
+        <li><strong>Тайминг</strong> — 30-45 мин на один review</li>
+      </ol>
+    </div>
+
+    <!-- Mechanic 3 — Weekly Milestones + Re-engagement -->
+    <div class="mech-card">
+      <div class="mech-head">
+        <div>
+          <span class="mech-num">3</span>
+          <span class="mech-title">Weekly Milestones + Re-engagement</span>
+          <div class="mech-essence">Чёткая структура дедлайнов + протокол реагирования куратора при пропусках. Митигация паттерна #5 (нет re-engagement).</div>
+        </div>
+        <div class="mech-meta">Все 6 недель</div>
+      </div>
+
+      <div class="block-label">Ритм недели</div>
+      <table class="info-table">
+        <thead>
+          <tr><th>День</th><th>Активность</th><th>Дедлайн</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Пн</strong></td><td>Pre-watch на неделю открыт + материалы в LMS</td><td>—</td></tr>
+          <tr><td><strong>Вт 19:00</strong></td><td>Live Лайв 1 (90 мин)</td><td>—</td></tr>
+          <tr><td><strong>Ср</strong></td><td>Async-практика + Office Hours</td><td>—</td></tr>
+          <tr><td><strong>Чт 19:00</strong></td><td>Live Лайв 2 (90 мин)</td><td>—</td></tr>
+          <tr><td><strong>Пт-Сб</strong></td><td>Самостоятельная работа над HW</td><td>—</td></tr>
+          <tr><td><strong>Вс 23:59</strong></td><td>Дедлайн HW</td><td><strong style="color: #b91c1c;">HARD</strong></td></tr>
+        </tbody>
+      </table>
+
+      <div class="block-label">Re-engagement протокол</div>
+      <div class="re-engagement-flow">
+        <div class="flow-step">
+          <div class="flow-trigger">Триггер</div>
+          <div class="flow-time">Время</div>
+          <div class="flow-action">Действие куратора</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-trigger">Пропуск 1 live</div>
+          <div class="flow-time">+24ч</div>
+          <div class="flow-action">Личное сообщение в Telegram + ссылка на запись + чек "всё ли ок"</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-trigger">Не активен 3 дня</div>
+          <div class="flow-time">+72ч</div>
+          <div class="flow-action">Звонок 5 мин: что блокирует, нужна ли помощь</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-trigger">HW не сдан до 24ч после дедлайна</div>
+          <div class="flow-time">+24ч</div>
+          <div class="flow-action">Сообщение с напоминанием late policy + предложение помощи</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-trigger">Пропуск 2 live подряд</div>
+          <div class="flow-time">сразу</div>
+          <div class="flow-action">Зум 1-на-1 с куратором, обсуждение возврата</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mechanic 4 — Office Hours -->
+    <div class="mech-card">
+      <div class="mech-head">
+        <div>
+          <span class="mech-num">4</span>
+          <span class="mech-title">Office Hours</span>
+          <div class="mech-essence">Еженедельная опциональная сессия для вопросов, разбора сложных кейсов, networking. Создаёт чувство присутствия и низкий порог обращения за помощью.</div>
+        </div>
+        <div class="mech-meta">5 сессий за курс</div>
+      </div>
+
+      <div class="block-label">Формат</div>
+      <table class="info-table">
+        <tbody>
+          <tr><td><strong>Когда</strong></td><td>Среда 19:00 (между Вт и Чт лайвами)</td></tr>
+          <tr><td><strong>Длительность</strong></td><td>60 мин</td></tr>
+          <tr><td><strong>Обязательность</strong></td><td>Опционально (но трекается участие → +pts в gamification)</td></tr>
+          <tr><td><strong>Записи</strong></td><td>Да, доступны в архиве LMS</td></tr>
+        </tbody>
+      </table>
+
+      <div class="block-label">Структура сессии</div>
+      <table class="info-table">
+        <thead>
+          <tr><th>Время</th><th>Блок</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0–5 мин</td><td>Приветствие, анонсы, что обсудим</td></tr>
+          <tr><td>5–15 мин</td><td>Q&A из Telegram-чата (приоритет вопросам с upvotes)</td></tr>
+          <tr><td>15–35 мин</td><td>Разбор 1-2 сложных кейсов из ДЗ (live screen-share)</td></tr>
+          <tr><td>35–50 мин</td><td>AMA — открытый формат вопросов</td></tr>
+          <tr><td>50–60 мин</td><td>Превью следующей недели + networking</td></tr>
+        </tbody>
+      </table>
+
+      <div class="block-label">Расписание Office Hours по неделям</div>
+      <table class="info-table">
+        <thead>
+          <tr><th>Неделя</th><th>Дата</th><th>Фокус</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>W1</td><td>Ср 13.05</td><td>Setup, первые промпты, Cowork</td></tr>
+          <tr><td>W2</td><td>Ср 20.05</td><td>CC установка, git, деплой</td></tr>
+          <tr><td>W3</td><td>Ср 27.05</td><td>CLAUDE.md, Skills</td></tr>
+          <tr><td>W4</td><td>Ср 03.06</td><td>MCP, RAG, базы знаний</td></tr>
+          <tr><td>W5</td><td>Ср 10.06</td><td>Доменные кейсы, разбор</td></tr>
+          <tr><td>W6</td><td>—</td><td>Замена: Demo Day prep individual sessions</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mechanic 5 — Certificate + 30-day check-in -->
+    <div class="mech-card">
+      <div class="mech-head">
+        <div>
+          <span class="mech-num">5</span>
+          <span class="mech-title">Certificate + 30-day Check-in</span>
+          <div class="mech-essence">Сертификат о прохождении + поведенческое измерение через 30 дней (Kirkpatrick L3). Сертификат — мотивация к завершению. Check-in — реальная метрика behavior change.</div>
+        </div>
+        <div class="mech-meta">W6 + 30 дней после</div>
+      </div>
+
+      <div class="block-label">Требования для сертификата</div>
+      <table class="info-table">
+        <tbody>
+          <tr><td><strong>Assignments сданы</strong></td><td>5 из 6 (HW6 обязательно)</td></tr>
+          <tr><td><strong>Demo Day</strong></td><td>Защита капстона на Чт W6</td></tr>
+          <tr><td><strong>Live attendance</strong></td><td>≥70% (≥9 из 12 сессий)</td></tr>
+          <tr><td><strong>Peer Review</strong></td><td>Дано минимум 4 review (по 2 в HW3 и HW5)</td></tr>
+          <tr><td><strong>Средняя оценка</strong></td><td>60%+</td></tr>
+        </tbody>
+      </table>
+
+      <div class="block-label">Варианты сертификата</div>
+      <div class="cert-grid">
+        <div class="cert-card std">
+          <div class="cert-name">Standard</div>
+          <div class="cert-req">5/6 HW · 60%+ · защита проекта</div>
+        </div>
+        <div class="cert-card dist">
+          <div class="cert-name">With Distinction</div>
+          <div class="cert-req">6/6 HW · 80%+ · все peer reviews даны вовремя</div>
+        </div>
+        <div class="cert-card top">
+          <div class="cert-name">Top Performer</div>
+          <div class="cert-req">Топ-10% по голосованию когорты + по оценке тренеров</div>
+        </div>
+      </div>
+
+      <div class="block-label">30-day Check-in (L3 поведенческое измерение)</div>
+      <table class="info-table">
+        <tbody>
+          <tr><td><strong>Когда</strong></td><td>Через 30 дней после Demo Day (~18 июля 2026)</td></tr>
+          <tr><td><strong>Формат</strong></td><td>Опрос в LMS (5 мин)</td></tr>
+          <tr><td><strong>Целевая метрика</strong></td><td><strong style="color: #15803d;">70%+ участников запускают агента ≥5 раз/неделю</strong></td></tr>
+          <tr><td><strong>Вопросы</strong></td><td>Сколько раз/неделю запускаешь? Что изменилось в работе? Что добавил/убрал? Что бы посоветовал следующей когорте?</td></tr>
+          <tr><td><strong>Взамен</strong></td><td>Lifetime Discord access + invite в alumni-канал</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Calendar -->
+  <section>
+    <div class="section-title">Календарь когорты · 12 мая → 18 июня 2026</div>
+    <table class="calendar-table">
+      <thead>
+        <tr>
+          <th>Неделя</th>
+          <th>Понедельник</th>
+          <th>Вторник 19:00</th>
+          <th>Среда 19:00</th>
+          <th>Четверг 19:00</th>
+          <th>Воскресенье 23:59</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="cal-week-cell"><div class="cal-week-num">W1</div>11–17 мая</td>
+          <td><div class="cal-event">Pre-watch open</div></td>
+          <td><div class="cal-event"><span class="cal-event-tag tag-live">LIVE</span>Лайв 1: AI Mindset</div></td>
+          <td><div class="cal-event"><span class="cal-event-tag tag-oh">OH</span>Office Hours #1</div></td>
+          <td><div class="cal-event"><span class="cal-event-tag tag-live">LIVE</span>Лайв 2: Cowork</div></td>
+          <td><div class="cal-event"><span class="cal-event-tag tag-hw">HW1</span>Cowork-автоматизация</div></td>
+        </tr>
+        <tr>
+          <td class="cal-week-cell"><div class="cal-week-num">W2 · WIN</div>18–24 мая</td>
+          <td><div class="cal-event">Pre-watch open</div></td>
+          <td><div class="cal-event"><span class="cal-event-tag tag-live">LIVE</span>Лайв 3: CC + IDE</div></td>
+          <td><div class="cal-event"><span class="cal-event-tag tag-oh">OH</span>Office Hours #2</div></td>
+          <td><div class="cal-event"><span class="cal-event-tag tag-live">LIVE</span>Лайв 4: Vibe coding</div></td>
+          <td><div class="cal-event"><span class="cal-event-tag tag-hw">HW2 · WIN</span>Mini-app + share</div></td>
+        </tr>
+        <tr>
+          <td class="cal-week-cell"><div class="cal-week-num">W3 · PR</div>25–31 мая</td>
+          <td><div class="cal-event">Pre-watch open</div></td>
+          <td><div class="cal-event"><span class="cal-event-tag tag-live">LIVE</span>Лайв 5: Context Eng</div></td>
+          <td><div class="cal-event"><span class="cal-event-tag tag-oh">OH</span>Office Hours #3</div></td>
+          <td><div class="cal-event"><span class="cal-event-tag tag-live">LIVE</span>Лайв 6: Skills + Commands</div></td>
+          <td><div class="cal-event"><span class="cal-event-tag tag-hw">HW3</span>Личная ОС + Skills<br><span class="cal-event-tag tag-pr">PR #1</span>До 03.06</div></td>
+        </tr>
+        <tr>
+          <td class="cal-week-cell"><div class="cal-week-num">W4</div>1–7 июня</td>
+          <td><div class="cal-event">Pre-watch open</div></td>
+          <td><div class="cal-event"><span class="cal-event-tag tag-live">LIVE</span>Лайв 7: MCP + RAG</div></td>
+          <td><div class="cal-event"><span class="cal-event-tag tag-oh">OH</span>Office Hours #4</div></td>
+          <td><div class="cal-event"><span class="cal-event-tag tag-live">LIVE</span>Лайв 8: 24/7 + n8n</div></td>
+          <td><div class="cal-event"><span class="cal-event-tag tag-hw">HW4</span>Ресёрч-агент с MCP+RAG</div></td>
+        </tr>
+        <tr>
+          <td class="cal-week-cell"><div class="cal-week-num">W5 · PR</div>8–14 июня</td>
+          <td><div class="cal-event">Pre-watch open</div></td>
+          <td><div class="cal-event"><span class="cal-event-tag tag-live">LIVE</span>Лайв 9: Маркетинг + Sales</div></td>
+          <td><div class="cal-event"><span class="cal-event-tag tag-oh">OH</span>Office Hours #5</div></td>
+          <td><div class="cal-event"><span class="cal-event-tag tag-live">LIVE</span>Лайв 10: Продукт + Аналитика</div></td>
+          <td><div class="cal-event"><span class="cal-event-tag tag-hw">HW5</span>Доменный кейс<br><span class="cal-event-tag tag-pr">PR #2</span>До 17.06</div></td>
+        </tr>
+        <tr>
+          <td class="cal-week-cell"><div class="cal-week-num">W6 · DEMO</div>15–18 июня</td>
+          <td><div class="cal-event">Финал prep</div></td>
+          <td><div class="cal-event"><span class="cal-event-tag tag-live">LIVE</span>Лайв 11: Production + Multi-agent</div></td>
+          <td><div class="cal-event"><span class="cal-event-tag tag-oh">OH</span>Demo prep 1-on-1</div></td>
+          <td><div class="cal-event"><span class="cal-event-tag tag-demo">DEMO</span>Demo Day · 120 мин</div></td>
+          <td><div class="cal-event">—</div></td>
+        </tr>
+        <tr>
+          <td class="cal-week-cell"><div class="cal-week-num">+30 дней</div>~18 июля</td>
+          <td colspan="5">
+            <div class="cal-event"><span class="cal-event-tag tag-checkin">CHECK-IN</span>30-day check-in: опрос в LMS · 5 мин · цель 70%+ запускают агента ≥5 раз/нед</div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Metrics -->
+  <section>
+    <div class="section-title">Метрики успеха когорты</div>
+    <table class="metric-table">
+      <thead>
+        <tr><th>Метрика</th><th>Target</th><th>Источник</th><th>Уровень Kirkpatrick</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Completion Rate</td>
+          <td class="target">80%+</td>
+          <td>Завершили 5+ HW + участвовали в Demo Day</td>
+          <td>L1 — Reaction</td>
+        </tr>
+        <tr>
+          <td>Live Attendance</td>
+          <td class="target">70%+</td>
+          <td>Средняя посещаемость 12 live-сессий</td>
+          <td>L1</td>
+        </tr>
+        <tr>
+          <td>HW Submission</td>
+          <td class="target">90%+</td>
+          <td>% сданных вовремя</td>
+          <td>L2 — Learning</td>
+        </tr>
+        <tr>
+          <td>Peer Review</td>
+          <td class="target">85%+</td>
+          <td>% завершённых review (4 на участника)</td>
+          <td>L2</td>
+        </tr>
+        <tr>
+          <td>Demo Day Participation</td>
+          <td class="target">90%+</td>
+          <td>% защитившихся</td>
+          <td>L2</td>
+        </tr>
+        <tr>
+          <td>NPS</td>
+          <td class="target">50+</td>
+          <td>Опрос после курса</td>
+          <td>L1</td>
+        </tr>
+        <tr>
+          <td><strong>30-day Active Use</strong></td>
+          <td class="target">70%+</td>
+          <td><strong>Запускают агента ≥5 раз/нед на 30-й день</strong></td>
+          <td><strong>L3 — Behavior</strong></td>
+        </tr>
+        <tr>
+          <td>Referral Rate</td>
+          <td class="target">20%+</td>
+          <td>Сколько привели в следующую когорту</td>
+          <td>L4 — Results</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Launch checklist -->
+  <section>
+    <div class="section-title">Чек-лист запуска когорты</div>
+    <table class="info-table">
+      <thead><tr><th>Когда</th><th>Действие</th></tr></thead>
+      <tbody>
+        <tr><td>T-2 нед (28 апр)</td><td>Telegram-канал когорты создан, welcome email готов, LMS настроен</td></tr>
+        <tr><td>T-2 нед</td><td>Расписание Office Hours зафиксировано, гости на Demo Day приглашены</td></tr>
+        <tr><td>T-1 нед (5 мая)</td><td>Pre-course materials отправлены, проверен доступ к Cowork у всех</td></tr>
+        <tr><td>T-0 (12 мая)</td><td>Kickoff session на Лайв 1, тройки формируются после W1</td></tr>
+        <tr><td>W1 конец</td><td>Welcome survey собран, тройки сформированы по доменам</td></tr>
+        <tr><td>W3 (mid)</td><td>Mid-course check-in survey, анализ dropout risk, outreach к "тихим"</td></tr>
+        <tr><td>W6 prep</td><td>Demo Day logistics, сертификаты готовы, гости подтверждены</td></tr>
+        <tr><td>+30 дней</td><td>30-day check-in запущен, alumni-канал активирован</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Context Catalog · 106 техник из 14 авторов по неделям</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f8fafc; color: #1e293b;
+    line-height: 1.6; padding: 30px 20px 80px;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+
+  .header { margin-bottom: 24px; }
+  .header h1 { font-size: 1.6rem; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+  .header .lead { font-size: 0.9rem; color: #64748b; max-width: 800px; line-height: 1.6; }
+  .header .meta { font-size: 0.78rem; color: #94a3b8; margin-top: 6px; }
+
+  /* Stats bar */
+  .stats {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    margin: 16px 0 20px;
+  }
+  .stat-chip {
+    background: #ffffff; border: 1px solid #e2e8f0;
+    border-radius: 8px; padding: 8px 14px;
+    font-size: 0.82rem;
+  }
+  .stat-chip strong { color: #4f46e5; font-weight: 700; }
+
+  /* Filter bar (sticky) */
+  .filters {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    position: sticky; top: 10px; z-index: 10;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+  }
+  .filter-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+  .filter-row:last-child { margin-bottom: 0; }
+  .filter-label {
+    font-size: 0.7rem; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    font-weight: 700; min-width: 70px;
+  }
+  .filter-btn {
+    background: #f1f5f9; color: #64748b;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px; padding: 4px 12px;
+    font-size: 0.78rem; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .filter-btn:hover { background: #e2e8f0; color: #1e293b; }
+  .filter-btn.active { background: #4f46e5; color: #ffffff; border-color: #4f46e5; }
+  .filter-btn .count { font-size: 0.7rem; opacity: 0.7; margin-left: 4px; }
+
+  .search-input {
+    flex: 1; min-width: 200px;
+    background: #f8fafc; border: 1px solid #cbd5e1;
+    border-radius: 6px; padding: 6px 12px;
+    font-size: 0.86rem; color: #0f172a;
+    font-family: inherit;
+  }
+  .search-input:focus { outline: none; border-color: #6366f1; background: #ffffff; }
+
+  .group-toggle {
+    display: flex; gap: 4px;
+    background: #f1f5f9; border-radius: 6px;
+    padding: 2px;
+  }
+  .group-btn {
+    background: transparent; border: none;
+    border-radius: 4px; padding: 4px 10px;
+    font-size: 0.78rem; color: #64748b;
+    cursor: pointer; font-family: inherit;
+  }
+  .group-btn.active { background: #ffffff; color: #4f46e5; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+
+  .clear-btn {
+    background: transparent; border: 1px solid #fecaca;
+    color: #b91c1c; border-radius: 6px;
+    padding: 4px 10px; font-size: 0.74rem; cursor: pointer;
+    font-family: inherit;
+  }
+  .clear-btn:hover { background: #fee2e2; }
+
+  /* Group header */
+  .group-header {
+    display: flex; align-items: center; gap: 12px;
+    margin: 32px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+  .group-header:first-of-type { margin-top: 8px; }
+  .group-title {
+    font-size: 1.1rem; font-weight: 700;
+    color: #0f172a;
+  }
+  .group-count {
+    background: #ede9fe; color: #4f46e5;
+    border-radius: 999px; padding: 2px 10px;
+    font-size: 0.78rem; font-weight: 700;
+  }
+
+  /* Card */
+  .card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    transition: all 0.15s;
+  }
+  .card:hover { border-color: #c7d2fe; box-shadow: 0 2px 8px rgba(99,102,241,0.06); }
+
+  .card-head {
+    display: flex; gap: 10px; align-items: flex-start;
+    margin-bottom: 8px;
+  }
+  .card-id {
+    background: #f1f5f9; color: #64748b;
+    border-radius: 5px; padding: 2px 7px;
+    font-size: 0.72rem; font-weight: 600;
+    font-family: monospace; flex-shrink: 0;
+  }
+  .type-badge {
+    border-radius: 4px; padding: 2px 7px;
+    font-size: 0.7rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  .type-framework { background: #ede9fe; color: #4f46e5; }
+  .type-technique { background: #dcfce7; color: #15803d; }
+  .type-quote { background: #fef3c7; color: #b45309; }
+  .type-mental_model { background: #e0e7ff; color: #4338ca; }
+  .type-antipattern { background: #fee2e2; color: #b91c1c; }
+  .type-workflow { background: #f3e8ff; color: #7e22ce; }
+  .type-template { background: #ffedd5; color: #c2410c; }
+  .type-architecture { background: #cffafe; color: #0e7490; }
+  .type-principle { background: #ecfccb; color: #4d7c0f; }
+  .type-feature { background: #fce7f3; color: #be185d; }
+  .type-rule { background: #fef9c3; color: #a16207; }
+
+  .card-title {
+    font-size: 1rem; font-weight: 700; color: #0f172a;
+    flex: 1; line-height: 1.4;
+  }
+  .card-author {
+    font-size: 0.78rem; color: #94a3b8;
+    margin-bottom: 8px;
+  }
+  .card-author strong { color: #1e293b; font-weight: 600; }
+
+  .week-badges { display: flex; gap: 4px; flex-wrap: wrap; margin: 6px 0 8px; }
+  .week-badge {
+    background: #ede9fe; color: #4f46e5;
+    border-radius: 4px; padding: 1px 7px;
+    font-size: 0.72rem; font-weight: 700;
+    font-family: monospace;
+  }
+  .week-badge.cross { background: #f1f5f9; color: #64748b; }
+
+  .card-desc {
+    font-size: 0.86rem; color: #334155;
+    line-height: 1.55; margin-bottom: 10px;
+  }
+
+  .card-quote {
+    background: #fffbeb;
+    border-left: 3px solid #f59e0b;
+    border-radius: 4px;
+    padding: 8px 12px;
+    margin: 8px 0;
+    font-size: 0.84rem;
+    color: #b45309;
+    font-style: italic;
+  }
+  .card-quote::before { content: '"'; }
+  .card-quote::after { content: '"'; }
+
+  .card-where {
+    background: #f8fafc;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin: 8px 0;
+    font-size: 0.82rem;
+  }
+  .where-label {
+    font-size: 0.7rem; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    font-weight: 700; margin-bottom: 4px;
+  }
+  .card-where ul { list-style: none; padding-left: 0; }
+  .card-where li { color: #475569; padding: 1px 0; }
+  .card-where li::before { content: '· '; color: #4f46e5; font-weight: 700; }
+
+  .card-notes {
+    font-size: 0.82rem; color: #64748b;
+    padding: 6px 0;
+    margin-top: 6px; border-top: 1px dashed #e2e8f0;
+  }
+  .card-notes strong { color: #1e293b; }
+
+  .card-footer {
+    display: flex; gap: 10px; align-items: center;
+    margin-top: 10px; padding-top: 10px;
+    border-top: 1px solid #f1f5f9;
+    flex-wrap: wrap;
+  }
+  .source-link {
+    color: #4f46e5; text-decoration: none;
+    font-size: 0.82rem; flex: 1;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .source-link:hover { text-decoration: underline; }
+  .source-link::before { content: '🎬 '; }
+
+  .copy-btn {
+    background: #ffffff; color: #4f46e5;
+    border: 1px solid #c7d2fe; border-radius: 6px;
+    padding: 4px 12px; font-size: 0.78rem;
+    cursor: pointer; font-family: inherit;
+    transition: all 0.15s;
+  }
+  .copy-btn:hover { background: #ede9fe; }
+  .copy-btn.success { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+
+  .skill-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .skill-tag {
+    background: #f1f5f9; color: #64748b;
+    border-radius: 4px; padding: 1px 6px;
+    font-size: 0.7rem; font-weight: 600;
+    font-family: monospace;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: #94a3b8;
+    font-size: 0.92rem;
+  }
+
+  .timestamp {
+    color: #64748b;
+    font-size: 0.78rem;
+    font-family: monospace;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Context Catalog</h1>
+    <div class="lead">Каталог техник, фреймворков, цитат и шаблонов, извлечённых из 12 проанализированных YouTube-видео. Каждая запись привязана к конкретной неделе и сессии курса. Используйте при подготовке коротких роликов, шаблонов и материалов — кнопка "Скопировать" даёт готовый markdown-блок для ТЗ.</div>
+    <div class="meta">2026-04-28 · ~60 записей · 12 источников · light theme</div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="filters">
+    <div class="filter-row">
+      <div class="filter-label">Поиск</div>
+      <input type="text" class="search-input" id="searchInput" placeholder="Название, описание, цитата...">
+      <div class="group-toggle">
+        <button class="group-btn active" data-group="week" onclick="setGroup('week', this)">По неделям</button>
+        <button class="group-btn" data-group="type" onclick="setGroup('type', this)">По типу</button>
+        <button class="group-btn" data-group="author" onclick="setGroup('author', this)">По автору</button>
+      </div>
+      <button class="clear-btn" onclick="clearFilters()">Сбросить</button>
+    </div>
+    <div class="filter-row">
+      <div class="filter-label">Неделя</div>
+      <div id="weekFilters"></div>
+    </div>
+    <div class="filter-row">
+      <div class="filter-label">Тип</div>
+      <div id="typeFilters"></div>
+    </div>
+    <div class="filter-row">
+      <div class="filter-label">Автор</div>
+      <div id="authorFilters"></div>
+    </div>
+  </div>
+
+  <div id="catalog"></div>
+</div>
+
+<script>
+// =============== CATALOG DATA ===============
+const ENTRIES = [
+  // ---------- W1 cluster: AI Mindset + Chat → Cowork ----------
+  {
+    id: 'CTX-001', type: 'technique',
+    title: 'Stage + Task + Rules — формула промпта',
+    author: 'Anthropic', author_full: 'Anthropic · официальный канал',
+    weeks: ['W1'], skills: ['S01'],
+    desc: 'Каноничная структура промпта от Anthropic: сначала Stage (роль и контекст), потом Task (что нужно сделать), потом Rules (ограничения и формат вывода). Критическая база — все остальные техники строятся поверх.',
+    used_in: ['W1 Вт-Лайв 1 · 45–60 мин блок (Demo)', 'Короткий ролик R1.1 (3-4 мин)', 'HW1: промпт по формуле под рутинную задачу', 'Skill S01 L1→L2'],
+    source_video_id: '0vZ_UVLhSQQ', source_url: 'https://www.youtube.com/watch?v=0vZ_UVLhSQQ',
+    timestamp: '00:00–05:00', notes: 'В ролике R1.1 — показать одну до/после на реальной задаче (выжимка встречи). Завершить чек-листом "хорошего" промпта.',
+  },
+  {
+    id: 'CTX-002', type: 'feature',
+    title: 'Контекст в Claude.ai: файлы / web search / Drive / images',
+    author: 'Anthropic', author_full: 'Anthropic · официальный канал',
+    weeks: ['W1'], skills: ['S02'],
+    desc: 'Четыре способа дать Claude контекст помимо текста промпта: загрузить файл, включить web search, подключить Google Drive, прикрепить изображение.',
+    used_in: ['W1 Вт-Лайв 1 · обзор инструментов', 'HW1 как опция'],
+    source_video_id: '0vZ_UVLhSQQ', source_url: 'https://www.youtube.com/watch?v=0vZ_UVLhSQQ',
+    timestamp: '~00:30–02:00', notes: 'Не углубляться — упомянуть что есть, дать выбрать под задачу.',
+  },
+  {
+    id: 'CTX-003', type: 'rule',
+    title: 'Выбор модели: Opus / Sonnet / Extended Thinking',
+    author: 'Anthropic', author_full: 'Anthropic · официальный канал',
+    weeks: ['W1'], skills: ['S01', 'S02'],
+    desc: 'Простое правило: Opus — для сложных аналитических задач (планирование, многошаговые цепочки); Sonnet — для повседневной работы; Extended Thinking — когда нужен глубокий разбор. На пальцах: "сложно думать" vs "много делать".',
+    used_in: ['W1 Вт-Лайв 1', 'Короткий ролик R1.2 (4 мин)', 'Skill S01 L1'],
+    source_video_id: '0vZ_UVLhSQQ', source_url: 'https://www.youtube.com/watch?v=0vZ_UVLhSQQ',
+    timestamp: '~03:00–04:00', notes: 'В ролике — стоимость и скорость на 2-3 примерах. Как переключаться в UI.',
+  },
+  {
+    id: 'CTX-004', type: 'feature',
+    title: 'Claude Projects — персистентный контекст',
+    author: 'Anthropic', author_full: 'Anthropic · официальный канал',
+    weeks: ['W1'], skills: ['S02'],
+    desc: 'Project = пространство, где живёт постоянный системный промпт + загруженные файлы + история чатов. Используется когда задача повторяется и нужно сохранить контекст между сессиями.',
+    used_in: ['W1 Чт-Лайв 2 · упоминается перед переходом в Cowork', 'HW1 как опция (один Project под рутину)'],
+    source_video_id: '0vZ_UVLhSQQ', source_url: 'https://www.youtube.com/watch?v=0vZ_UVLhSQQ',
+    timestamp: '~01:30–02:30', notes: 'Не делаем основным акцентом — Cowork даёт больше "wow". Projects — back-pocket для тех, кто хочет проще.',
+  },
+  {
+    id: 'CTX-005', type: 'mental_model',
+    title: 'Три эры LLM: Chat → Vibe Coding → General Agents',
+    author: 'Riley Brown', author_full: 'Riley Brown · @rileybrownai',
+    weeks: ['W1'], skills: ['S01', 'S02'],
+    desc: 'Эволюция: 2022-2024 — эра Chat (текст-в-текст); 2024-2026 — эра Vibe Coding (AI пишет код); 2026+ — эра General Agents (AI выполняет задачи). Этот фрейм определяет логику курса — от Chat (W1) к Code (W2-W6).',
+    used_in: ['W1 Вт-Лайв 1 · 15–30 мин блок (Demo)', 'Короткий ролик R1.3 (5 мин — клип 0–7 мин видео)', 'Pre-watch перед W1'],
+    source_video_id: '_5xDx_lL9fQ', source_url: 'https://www.youtube.com/watch?v=_5xDx_lL9fQ',
+    timestamp: '00:00–07:00', notes: 'Mindset hook для всего курса. Используем визуально: один и тот же запрос показан в Chat → Cowork → Code, видна эволюция.',
+  },
+  {
+    id: 'CTX-006', type: 'mental_model',
+    title: '3-уровневая иерархия Claude: Chat / Cowork / Code',
+    author: 'Riley Brown', author_full: 'Riley Brown · @rileybrownai',
+    weeks: ['W1', 'W6'], skills: ['S02'],
+    desc: 'Карта инструментов Anthropic: Chat — безопасно, текст; Cowork — изолированная среда где AI делает действия; Code — полный доступ к компьютеру. Это карта роста участника по курсу.',
+    used_in: ['W1 Вт-Лайв 1 · ставит логику курса', 'W1 Чт-Лайв 2 · переход в Cowork', 'W6 финал · "куда дальше двигаться"', 'Короткий ролик R1.3'],
+    source_video_id: '_5xDx_lL9fQ', source_url: 'https://www.youtube.com/watch?v=_5xDx_lL9fQ',
+    timestamp: '~07:00–10:00', notes: 'В ролике — каждый уровень в одной фразе + правило выбора.',
+  },
+  {
+    id: 'CTX-007', type: 'feature',
+    title: 'Cowork как изолированный sandbox',
+    author: 'Riley Brown', author_full: 'Riley Brown · @rileybrownai',
+    weeks: ['W1'], skills: ['S02'],
+    desc: 'Cowork создаёт отдельную среду на компьютере, где AI может ходить в браузер, делать действия с файлами, но изолированно от основной системы. Безопаснее чем Code, мощнее чем Chat.',
+    used_in: ['W1 Чт-Лайв 2 · 15–30 мин блок (Demo)', 'HW1: первая Cowork-автоматизация'],
+    source_video_id: '_5xDx_lL9fQ', source_url: 'https://www.youtube.com/watch?v=_5xDx_lL9fQ',
+    timestamp: '~09:00–12:00', notes: 'Демо — запуск ресёрч-агента в эфире, видно как агент идёт в браузер.',
+  },
+  {
+    id: 'CTX-008', type: 'workflow',
+    title: 'Каталог фич Claude как roadmap курса',
+    author: 'Riley Brown', author_full: 'Riley Brown · @rileybrownai',
+    weeks: ['W1'], skills: ['S02'],
+    desc: 'Riley в видео перечисляет: Cowork, Agent Teams, scheduled tasks, 1M context, memory, Figma MCP, skills/plugins, computer use. Этот список — превью того, что будет в W2-W6.',
+    used_in: ['W1 Чт-Лайв 2 · 30–45 мин (Demo) — превью функций', 'Pre-watch'],
+    source_video_id: '_5xDx_lL9fQ', source_url: 'https://www.youtube.com/watch?v=_5xDx_lL9fQ',
+    timestamp: '~10:00–37:00', notes: 'Не углубляться, mini-show. Каждую фичу мы разберём в своей неделе — отметить.',
+  },
+  {
+    id: 'CTX-009', type: 'quote',
+    title: '"Go AFK and have your agents work for you"',
+    author: 'Riley Brown', author_full: 'Riley Brown · @rileybrownai',
+    weeks: ['W4'], skills: ['S06'],
+    desc: 'Mantra про 24/7 агентов — отойди, дай агенту работать, вернись к результату. Подходит для маркетинга 24/7-агентов в W4.',
+    used_in: ['W4 для лендинга/маркетинга', 'Возможно в R4.5 (шаблон ресёрч-агента)'],
+    source_video_id: '_5xDx_lL9fQ', source_url: 'https://www.youtube.com/watch?v=_5xDx_lL9fQ',
+    timestamp: 'across video', notes: 'Использовать как маркетинговый месседж, не как технику.',
+  },
+
+  // ---------- W2 cluster: Vibe coding ----------
+  {
+    id: 'CTX-010', type: 'principle',
+    title: 'Vibe-принцип 1: первый результат — это старт, не финал',
+    author: 'Volo Builds', author_full: 'Volo Builds · @VoloBuilds',
+    weeks: ['W2'], skills: ['S03'],
+    desc: 'Никогда не оценивай AI-инструмент по первой версии. Первый прогон — это базовая точка, дальше работаешь итерациями. Меняет mindset с "AI глупый" на "я ещё не доитерировался".',
+    used_in: ['W2 Чт-Лайв 4 · 15–30 мин блок (Demo)', 'Короткий ролик R2.1 (5 мин)', 'HW2 чек-лист: применили хотя бы 1 принцип'],
+    source_video_id: '3289vhOUdKA', source_url: 'https://www.youtube.com/watch?v=3289vhOUdKA',
+    timestamp: '~00:00–10:00 (клип-фрагмент)', notes: 'Все три принципа на одном живом примере в ролике R2.1.',
+  },
+  {
+    id: 'CTX-011', type: 'principle',
+    title: 'Vibe-принцип 2: "что хорошо + что починить"',
+    author: 'Volo Builds', author_full: 'Volo Builds · @VoloBuilds',
+    weeks: ['W2'], skills: ['S03'],
+    desc: 'При итерации не пиши только "почини X". Пиши "вот это хорошо, оставь, а вот тут поправь так". AI ловит сигнал и не ломает работающее, чиня одно.',
+    used_in: ['W2 Чт-Лайв 4', 'R2.1', 'HW2'],
+    source_video_id: '3289vhOUdKA', source_url: 'https://www.youtube.com/watch?v=3289vhOUdKA',
+    timestamp: '~02:00–05:00', notes: 'Контр-интуитивно для большинства. Демонстрировать на конкретной правке.',
+  },
+  {
+    id: 'CTX-012', type: 'principle',
+    title: 'Vibe-принцип 3: новая фича = новый чат',
+    author: 'Volo Builds', author_full: 'Volo Builds · @VoloBuilds',
+    weeks: ['W2'], skills: ['S03', 'S04'],
+    desc: 'Не растягивай один чат на разные задачи. Контекст накапливается, замусоривается, агент путается. Новая фича — новый чат, чистый контекст.',
+    used_in: ['W2 Чт-Лайв 4', 'R2.1', 'W3 переход к Context Engineering'],
+    source_video_id: '3289vhOUdKA', source_url: 'https://www.youtube.com/watch?v=3289vhOUdKA',
+    timestamp: '~05:00–08:00', notes: 'Это мост к W3 (Context Engineering) — обязательно отметить связь.',
+  },
+  {
+    id: 'CTX-013', type: 'technique',
+    title: 'Контекст-управление: @file / @doc / @web / images',
+    author: 'Volo Builds', author_full: 'Volo Builds · @VoloBuilds',
+    weeks: ['W2', 'W3'], skills: ['S04'],
+    desc: 'В Cursor можно явно указать что использовать как контекст: @file (конкретный файл), @doc (документация), @web (веб-результаты), drag-n-drop изображений. В CC аналоги через Read tool / приложения файлов / web fetch.',
+    used_in: ['W2 Чт-Лайв 4 · 30–45 мин', 'W3 Лайв 5 (углубление)'],
+    source_video_id: '3289vhOUdKA', source_url: 'https://www.youtube.com/watch?v=3289vhOUdKA',
+    timestamp: '~03:00–06:00', notes: 'Подчеркнуть: в CC это другие команды, но идея та же — явно управляешь контекстом.',
+  },
+  {
+    id: 'CTX-014', type: 'feature',
+    title: 'Checkpoint — undo для AI-правок',
+    author: 'Volo Builds', author_full: 'Volo Builds · @VoloBuilds',
+    weeks: ['W2'], skills: ['S03'],
+    desc: 'Cursor хранит снимки кода до каждого AI-изменения. Кнопка restore checkpoint возвращает версию. CC-эквивалент — git commits перед каждой агент-сессией.',
+    used_in: ['W2 Вт-Лайв 3 · 60–75 мин (Self) git как страховка', 'Короткий ролик R2.4 (3 мин)'],
+    source_video_id: '3289vhOUdKA', source_url: 'https://www.youtube.com/watch?v=3289vhOUdKA',
+    timestamp: '~09:00–11:00', notes: 'В CC мы не используем checkpoint — заменяется git. Покажем оба подхода.',
+  },
+  {
+    id: 'CTX-015', type: 'feature',
+    title: 'YOLO mode — auto-run без подтверждений',
+    author: 'Volo Builds', author_full: 'Volo Builds · @VoloBuilds',
+    weeks: ['W2'], skills: ['S03', 'S09'],
+    desc: 'В Cursor — флаг чтобы агент сам запускал bash-команды без диалога. Опасно, но ускоряет. В CC аналог — `--allowedTools` или flagged auto-approve.',
+    used_in: ['W2 Вт-Лайв 3 · упоминается', 'W4-W6 переход к 24/7 агентам'],
+    source_video_id: '3289vhOUdKA', source_url: 'https://www.youtube.com/watch?v=3289vhOUdKA',
+    timestamp: '~07:00–08:00', notes: 'Подсветить связь с уровнями доверия (W4) — YOLO = hard writes без защиты.',
+  },
+  {
+    id: 'CTX-016', type: 'mental_model',
+    title: '.cursorrules ≈ CLAUDE.md',
+    author: 'Volo Builds', author_full: 'Volo Builds · @VoloBuilds',
+    weeks: ['W2', 'W3'], skills: ['S04'],
+    desc: 'Cursor использует .cursorrules для project-specific инструкций. CC использует CLAUDE.md для того же. Концепт — одинаковый. Знание одного переносится на другое.',
+    used_in: ['W2 Чт-Лайв 4 · переход к CLAUDE.md', 'W3 Вт-Лайв 5 (углубление)', 'R2.3 (CLAUDE.md в первый день)'],
+    source_video_id: '3289vhOUdKA', source_url: 'https://www.youtube.com/watch?v=3289vhOUdKA',
+    timestamp: '~12:00–15:00', notes: 'Снимает страх "опять учиться чему-то новому" — это та же концепция.',
+  },
+  {
+    id: 'CTX-017', type: 'workflow',
+    title: 'Параллельные sub-agents — 3-5 UI вариантов одновременно',
+    author: 'AI Jason', author_full: 'AI Jason (Jason Zhou) · @AIJasonZ',
+    weeks: ['W2'], skills: ['S03'],
+    desc: 'Один промпт CC: "Start a three parallel agents to implement variations of the to-do app UI". Запускается 3 sub-agent task\'а параллельно, каждый делает свой вариант. Сравниваешь — берёшь лучший.',
+    used_in: ['W2 Чт-Лайв 4 · 45–60 мин (Partial)', 'Короткий ролик R2.5 (5 мин)'],
+    source_video_id: 'YJ3Z9XhlF5w', source_url: 'https://www.youtube.com/watch?v=YJ3Z9XhlF5w',
+    timestamp: '~00:00–03:00', notes: 'Контр-интуитивно для итеративного workflow. Сильная техника. Дать как отдельный ролик.',
+  },
+  {
+    id: 'CTX-018', type: 'mental_model',
+    title: 'CLAUDE.md как design config',
+    author: 'AI Jason', author_full: 'AI Jason · @AIJasonZ',
+    weeks: ['W2', 'W3'], skills: ['S04'],
+    desc: 'Жителями CLAUDE.md могут быть не только правила, но и design-tokens (палитра, типографика, стили). Превращает CC в "Claude Designer" — он генерит UI согласно дизайн-системе.',
+    used_in: ['W2 Чт-Лайв 4 (превью)', 'W3 Лайв 5 углубление', 'W5 R5.5 прототип за 30 минут'],
+    source_video_id: 'YJ3Z9XhlF5w', source_url: 'https://www.youtube.com/watch?v=YJ3Z9XhlF5w',
+    timestamp: '~03:00–08:00', notes: 'Расширяет понятие CLAUDE.md за пределы "просто правил".',
+  },
+  {
+    id: 'CTX-019', type: 'technique',
+    title: 'CC Commands как workflow-темплейты',
+    author: 'AI Jason', author_full: 'AI Jason · @AIJasonZ',
+    weeks: ['W3'], skills: ['S05'],
+    desc: 'В .claude/commands/*.md можно положить markdown-файлы — каждый становится /slash-командой. Например /extract-design-system или /iterate-design. Превращает повторяющиеся промпты в reusable workflow.',
+    used_in: ['W3 Чт-Лайв 6 · 30–45 мин (Demo)', 'R3.5 первый Skill', 'HW3 — 1 рабочий slash command'],
+    source_video_id: 'YJ3Z9XhlF5w', source_url: 'https://www.youtube.com/watch?v=YJ3Z9XhlF5w',
+    timestamp: '~04:00–08:00', notes: 'Этот концепт глубже разбирается в kFpL (4-квадрантная карта) — связать.',
+  },
+  {
+    id: 'CTX-020', type: 'technique',
+    title: 'git worktree для multi-sandbox параллельной работы',
+    author: 'AI Jason', author_full: 'AI Jason · @AIJasonZ',
+    weeks: ['W2'], skills: ['S03'],
+    desc: 'Несколько worktrees из одного репо — каждый с собственной веткой. Позволяет агенту работать на одной фиче, тебе — на другой, без конфликтов. Advanced паттерн.',
+    used_in: ['W2 опционально для продвинутых', 'W6 multi-agent (обзор)'],
+    source_video_id: 'YJ3Z9XhlF5w', source_url: 'https://www.youtube.com/watch?v=YJ3Z9XhlF5w',
+    timestamp: '~10:00–13:00', notes: 'Вне основной программы — для продвинутых. Упомянуть, ссылку дать.',
+  },
+  {
+    id: 'CTX-021', type: 'workflow',
+    title: 'UI-итерация: inspiration → extract-design-system → iterate-design',
+    author: 'AI Jason', author_full: 'AI Jason · @AIJasonZ',
+    weeks: ['W2', 'W5'], skills: ['S03', 'S05'],
+    desc: 'Пайплайн: 1) даёшь референсы (скрин Dribbble), 2) /extract-design-system строит JSON с токенами, 3) /iterate-design генерит 3 параллельных HTML-варианта по этой системе, 4) выбираешь, итерируешь.',
+    used_in: ['W2 Чт-Лайв 4 (демо)', 'W5 R5.5 прототип за 30 минут'],
+    source_video_id: 'YJ3Z9XhlF5w', source_url: 'https://www.youtube.com/watch?v=YJ3Z9XhlF5w',
+    timestamp: '~03:00–13:00', notes: 'Полный workflow — отличный материал для длинного ролика на W5.',
+  },
+
+  // ---------- W3 cluster: Context Engineering ----------
+  {
+    id: 'CTX-022', type: 'framework',
+    title: 'Big Three: Context · Model · Prompt',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W3'], skills: ['S04', 'S01'],
+    desc: 'Каркас работы с любым агентом: Context (что агент знает — файлы, история, CLAUDE.md), Model (какая модель — Opus/Sonnet), Prompt (как сформулирована задача). Чек-лист "проверь Big Three" перед каждым запуском.',
+    used_in: ['W3 Вт-Лайв 5 · 15–30 мин блок (Demo)', 'Короткий ролик R3.1 (4 мин — основа)', 'Skill S04 L1', 'Используется как чек-лист в W4-W6'],
+    source_video_id: 'Kf5-HWJPTIE', source_url: 'https://www.youtube.com/watch?v=Kf5-HWJPTIE',
+    timestamp: '00:00–05:00', notes: 'Главный mental model для W3. В ролике — каждый элемент за 60 секунд + что чаще ломается у новичков.',
+  },
+  {
+    id: 'CTX-023', type: 'framework',
+    title: 'R&D: Reduce & Delegate',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W3'], skills: ['S04'],
+    desc: 'Мнемоника управления контекстом. Reduce — сжимай контекст-окно, не клади лишнее. Delegate — поручай sub-агентам то, что можно вынести. Простая, запоминается, ложится на наши недели.',
+    used_in: ['W3 Вт-Лайв 5 · 15–30 мин', 'R3.1 Big Three (упоминание)', 'Skill S04 L2'],
+    source_video_id: 'Kf5-HWJPTIE', source_url: 'https://www.youtube.com/watch?v=Kf5-HWJPTIE',
+    timestamp: '~00:30–01:30', notes: 'Использовать как memorable hook в начале W3.',
+  },
+  {
+    id: 'CTX-024', type: 'mental_model',
+    title: '4 уровня мастерства: B → I → ADV → AGE',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W3'], skills: ['S04', 'S05'],
+    desc: 'Beginner (базовая гигиена контекста) → Intermediate (sub-agents) → Advanced (context bundles) → Agentic Engineering (primary multi-agent). Шкала самооценки для участников: где я, куда расту.',
+    used_in: ['W3 Вт-Лайв 5 · карта роста', 'W6 multi-agent (где L4)'],
+    source_video_id: 'Kf5-HWJPTIE', source_url: 'https://www.youtube.com/watch?v=Kf5-HWJPTIE',
+    timestamp: '~01:00–01:30', notes: 'НЕ имитируем нумерацию автора (B2/I2/ADV2/AGE2). Используем идею, не бренд.',
+  },
+  {
+    id: 'CTX-025', type: 'technique',
+    title: 'B2 — MCP audit: загружай только нужное',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W3', 'W4'], skills: ['S04', 'S06'],
+    desc: 'Боль автора: 24 100 токенов (12% контекст-окна) на MCP-серверы, которыми сейчас не пользуется. Правило — не загружай MCP "пусть будет всё", включай по одному под задачу. Регулярный MCP audit.',
+    used_in: ['W3 Вт-Лайв 5 · 60–75 мин (Self) — каждый делает MCP audit', 'Короткий ролик R3.3 (3 мин)', 'W4 Лайв 7 (расширение)'],
+    source_video_id: 'Kf5-HWJPTIE', source_url: 'https://www.youtube.com/watch?v=Kf5-HWJPTIE',
+    timestamp: '01:23',
+    notes: 'В ролике R3.3 — до/после на реальном проекте, видно высвобождение контекста.',
+  },
+  {
+    id: 'CTX-026', type: 'technique',
+    title: 'B3 — Context Prime вместо CLAUDE.md',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W3'], skills: ['S04'],
+    desc: 'Контроверсия. CLAUDE.md загружается автоматически каждый раз, даже когда не нужен → лишний контекст. Альтернатива: короткий CLAUDE.md (только всегда нужное) + отдельные slash-команды /prime-feature-X для подгрузки контекста под задачу.',
+    used_in: ['W3 Вт-Лайв 5 · упоминается как альтернатива', 'Pre-watch для продвинутых'],
+    source_video_id: 'Kf5-HWJPTIE', source_url: 'https://www.youtube.com/watch?v=Kf5-HWJPTIE',
+    timestamp: '03:33',
+    notes: 'Спорная позиция. Включать как СРАВНЕНИЕ двух подходов, не как "правильный путь". Большинство начнёт с CLAUDE.md.',
+  },
+  {
+    id: 'CTX-027', type: 'technique',
+    title: 'I2 — Sub-agents правильно: один = одна роль, reviewer без контекста',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W6'], skills: ['S05', 'S10'],
+    desc: 'Sub-agent создаёт частично "форкнутое" контекст-окно. Правила: 1) один sub-agent = одна узкая роль (research / reviewer / QA); 2) sub-agent возвращает summary, не сырой результат; 3) reviewer должен запускаться БЕЗ контекста кода, который ревьюит — иначе bias.',
+    used_in: ['W6 Вт-Лайв 11 · 60–75 мин (Demo) multi-agent обзор', 'Pre-watch перед W6 для продвинутых'],
+    source_video_id: 'Kf5-HWJPTIE', source_url: 'https://www.youtube.com/watch?v=Kf5-HWJPTIE',
+    timestamp: '09:00',
+    notes: 'Контр-интуитивная техника "reviewer без контекста" — простая, но мощная. Подсветить.',
+  },
+  {
+    id: 'CTX-028', type: 'technique',
+    title: 'ADV2 — Context bundles',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W3'], skills: ['S04'],
+    desc: 'Упакованный набор файлов / промптов / правил для конкретной повторяемой задачи. В отличие от prime (на старте сессии), bundle — для конкретной задачи внутри сессии. Похоже на наши Skills, но фокус на КОНТЕКСТЕ, не действии.',
+    used_in: ['W3 advanced — для self-study'],
+    source_video_id: 'Kf5-HWJPTIE', source_url: 'https://www.youtube.com/watch?v=Kf5-HWJPTIE',
+    timestamp: '14:40',
+    notes: 'Для базовой когорты — out of scope. Слишком близко к Skills, путает. Оставить в advanced.',
+  },
+  {
+    id: 'CTX-029', type: 'quote',
+    title: '"A focused engineer is a performant engineer AND a focused agent is a performant agent"',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W3'], skills: ['S04'],
+    desc: 'Опорный тезис всего W3. Используется чтобы оправдать почему мы тратим ЦЕЛУЮ неделю на context engineering — это главный навык, который определяет качество работы.',
+    used_in: ['W3 Вт-Лайв 5 · опен (5 мин)', 'Маркетинг: лендинг W3'],
+    source_video_id: 'Kf5-HWJPTIE', source_url: 'https://www.youtube.com/watch?v=Kf5-HWJPTIE',
+    timestamp: 'across video', notes: 'Цитата хорошо ложится на слайды и в маркетинг.',
+  },
+  {
+    id: 'CTX-030', type: 'framework',
+    title: '4-квадрантная карта: Skill / MCP / Slash / Subagent',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W3'], skills: ['S05'],
+    desc: 'Главный takeaway. Решающее правило: автоматическое поведение под конкретную задачу → Skill. Подключение к внешнему сервису → MCP. Ручной триггер reusable workflow → Slash command. Изолированный workflow с собственным контекстом → Subagent.',
+    used_in: ['W3 Чт-Лайв 6 · 15–30 мин блок (Demo)', 'Короткий ролик R3.2 (5-6 мин — главный takeaway)', 'Skill S05 L1', 'HW3 чек-лист'],
+    source_video_id: 'kFpLzCVLA20', source_url: 'https://www.youtube.com/watch?v=kFpLzCVLA20',
+    timestamp: '~02:00–05:00',
+    notes: 'Перерисовать своим стилем. Каждый квадрант — НАШ пример (не его). Это золото для W3.',
+  },
+  {
+    id: 'CTX-031', type: 'mental_model',
+    title: 'Skill = manager of a specific problem set',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W3'], skills: ['S05'],
+    desc: 'Правильное определение Skill: менеджер для проблемного домена. Если у тебя одно действие — это slash command. Skill оправдан когда несколько связанных операций под одну тему (создать/удалить/список/статус worktree → worktree-manager-skill).',
+    used_in: ['W3 Чт-Лайв 6 · 30–45 мин', 'R3.5 Первый Skill', 'R3.6 Slash vs Skill', 'HW3'],
+    source_video_id: 'kFpLzCVLA20', source_url: 'https://www.youtube.com/watch?v=kFpLzCVLA20',
+    timestamp: '~05:00–08:00',
+    notes: 'Snap rule для участников. Антипаттерн — Skill для одного действия.',
+  },
+  {
+    id: 'CTX-032', type: 'rule',
+    title: 'Slash vs Skill: одно действие → command, набор → skill',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W3'], skills: ['S05'],
+    desc: 'Простое правило выбора. /create_worktree → одно действие → slash command. worktree-manager-skill (создать / удалить / список) → группа → skill, который ВНУТРИ использует slash commands как инструменты.',
+    used_in: ['W3 Чт-Лайв 6', 'Короткий ролик R3.6 (3 мин)', 'HW3 чек-лист'],
+    source_video_id: 'kFpLzCVLA20', source_url: 'https://www.youtube.com/watch?v=kFpLzCVLA20',
+    timestamp: '~07:00–10:00',
+    notes: 'Дать как одну фразу. "Skill вызывает slash commands внутри себя" — ключ.',
+  },
+  {
+    id: 'CTX-033', type: 'quote',
+    title: '"Prompt is the primitive for all the existing features"',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W3'], skills: ['S05', 'S01'],
+    desc: 'Заходной тезис для W3 теории. Почему slash command не нужно "переводить" в Skill — Skill вызывает commands как инструменты, не заменяет их.',
+    used_in: ['W3 Чт-Лайв 6 · 15–30 мин (intro)', 'R3.5 Первый Skill (открытие)'],
+    source_video_id: 'kFpLzCVLA20', source_url: 'https://www.youtube.com/watch?v=kFpLzCVLA20',
+    timestamp: '~01:00–02:00',
+    notes: 'Использовать как hook на начало Чт-сессии. Снимает у учеников страх "сложности Skills".',
+  },
+  {
+    id: 'CTX-034', type: 'antipattern',
+    title: 'Cons of Skills: reliability при цепочках',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W3'], skills: ['S05'],
+    desc: 'Честный взгляд. Цепочки Skill1 → Skill2 → Skill3 — порядок и фактическое срабатывание не гарантируются. Composability ещё неустоявшаяся. Тестирование/наблюдаемость требуют hooks.',
+    used_in: ['W3 Чт-Лайв 6 · 75–90 мин (Wrap)', 'R3.6 (упомянуть в конце)', 'Pre-watch'],
+    source_video_id: 'kFpLzCVLA20', source_url: 'https://www.youtube.com/watch?v=kFpLzCVLA20',
+    timestamp: '~20:00–25:00',
+    notes: 'Обязательно проговорить. Иначе участники получат завышенные ожидания и обожгутся. Связать с W6 hooks.',
+  },
+  {
+    id: 'CTX-035', type: 'mental_model',
+    title: 'Meta-skill — Skill, который создаёт другие Skills',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W3', 'W6'], skills: ['S05'],
+    desc: 'Идея высокого порядка. Skill, который применяет best practices при создании новых Skills. Демо-материал "агенты, создающие агентов". Для базовой когорты сложновато.',
+    used_in: ['W6 multi-agent advanced (упоминание)', 'Маркетинг как "wow" фактор'],
+    source_video_id: 'kFpLzCVLA20', source_url: 'https://www.youtube.com/watch?v=kFpLzCVLA20',
+    timestamp: '~12:00–15:00',
+    notes: 'Out of scope для базовой программы — но как маркетинговый hook ("вот куда ты вырастешь") хорош.',
+  },
+
+  // ---------- W4 cluster: MCP / RAG / Automations ----------
+  {
+    id: 'CTX-036', type: 'mental_model',
+    title: 'MCP как bundler: 1 MCP вместо 20 интеграций',
+    author: 'Nick Saraev', author_full: 'Nick Saraev · @nicksaraev',
+    weeks: ['W4'], skills: ['S06'],
+    desc: 'Ядро объяснения MCP для не-разработчика. Не "ещё один протокол интеграции", а "пачка инструментов в одном клиенте". Подключаешь Firecrawl MCP → агент получает все инструменты Firecrawl сразу.',
+    used_in: ['W4 Вт-Лайв 7 · 15–30 мин блок (Demo)', 'Короткий ролик R4.1 (5 мин — Brave Search)', 'Skill S06 L1'],
+    source_video_id: '5nA14JLCWfU', source_url: 'https://www.youtube.com/watch?v=5nA14JLCWfU',
+    timestamp: '00:00–02:00',
+    notes: 'Снимает страх "ещё одно сложное API". Ключевая концепция всей W4.',
+  },
+  {
+    id: 'CTX-037', type: 'workflow',
+    title: 'Email Research workflow — шаблон ресёрч-агента',
+    author: 'Nick Saraev', author_full: 'Nick Saraev · @nicksaraev',
+    weeks: ['W4', 'W5'], skills: ['S06', 'S08'],
+    desc: 'Полный пайплайн: входящий email → extractor node вытаскивает данные клиента → research agent с MCP идёт в веб → готовит отчёт. Это шаблон любой ресёрч-задачи: триггер → парсинг → исследование → отчёт.',
+    used_in: ['W4 Вт-Лайв 7 · 30–45 мин (Demo)', 'Короткий ролик R4.5 (6 мин)', 'HW4: ресёрч-агент с MCP+RAG', 'W5 как база для cold outreach кейса'],
+    source_video_id: '5nA14JLCWfU', source_url: 'https://www.youtube.com/watch?v=5nA14JLCWfU',
+    timestamp: '~05:00–10:00',
+    notes: 'Адаптировать под CC: Saraev делает в n8n, мы в CC. Идея универсальная.',
+  },
+  {
+    id: 'CTX-038', type: 'template',
+    title: 'Системный промпт ресёрч-агента',
+    author: 'Nick Saraev', author_full: 'Nick Saraev · @nicksaraev',
+    weeks: ['W4'], skills: ['S06', 'S01'],
+    desc: 'В видео — конкретный текст системного промпта для ресёрч-агента: роль, инструменты, формат вывода (анализ продукта, рынка, конкурентов, рекомендации). Готовый шаблон для адаптации.',
+    used_in: ['W4 Вт-Лайв 7 (упоминание)', 'TPL6 в assets_v2.csv (Email Research системный промпт)', 'R4.5'],
+    source_video_id: '5nA14JLCWfU', source_url: 'https://www.youtube.com/watch?v=5nA14JLCWfU',
+    timestamp: '~07:00–09:00',
+    notes: 'Извлечь точный текст из видео, перевести, адаптировать под наш кейс.',
+  },
+  {
+    id: 'CTX-039', type: 'rule',
+    title: '3 уровня доверия к агенту: read-only / soft writes / hard writes',
+    author: 'Stephen G. Pope', author_full: 'Stephen G. Pope · @StephenGPope',
+    weeks: ['W4', 'W6'], skills: ['S09', 'S06'],
+    desc: 'Decision-rule для архитектуры агентов. Read-only — безопасно, можно сразу. Soft writes — с проверкой (review-before-apply). Hard writes — только с защитой (хуки, sandbox). Определяет что агенту разрешено в production.',
+    used_in: ['W4 Чт-Лайв 8 · 15–30 мин блок (Demo)', 'Короткий ролик R4.3 (4 мин)', 'HW4: уровень доверия read-only обязательно', 'W6 связь с hooks (hard writes)'],
+    source_video_id: 'IpcYLLlJI4U', source_url: 'https://www.youtube.com/watch?v=IpcYLLlJI4U',
+    timestamp: '~00:00–10:00 (клип)',
+    notes: 'Один из главных takeaways. Универсально — ложится на любой агент.',
+  },
+  {
+    id: 'CTX-040', type: 'architecture',
+    title: 'Popebot: Chat → Job → CC executor → GitHub PR → human approval → merge',
+    author: 'Stephen G. Pope', author_full: 'Stephen G. Pope · @StephenGPope',
+    weeks: ['W4', 'W6'], skills: ['S09'],
+    desc: 'Архитектура self-improving агента с человеческим контролем. Чат принимает задачу, создаёт Job, передаёт в CC executor, тот пишет код и оформляет PR в GitHub, человек ревьюит и мержит. Безопасный пайплайн hard writes.',
+    used_in: ['W4 Чт-Лайв 8 (упоминание архитектуры, не делаем)', 'W6 как пример продвинутой архитектуры'],
+    source_video_id: 'IpcYLLlJI4U', source_url: 'https://www.youtube.com/watch?v=IpcYLLlJI4U',
+    timestamp: '~02:00–08:00',
+    notes: 'НЕ показываем как продукт ("вот, копируйте"). Показываем как архитектурный паттерн уровней доверия в продакшне.',
+  },
+  {
+    id: 'CTX-041', type: 'technique',
+    title: 'Cost-aware 2-model split: Sonnet для чата, Opus для job',
+    author: 'Stephen G. Pope', author_full: 'Stephen G. Pope · @StephenGPope',
+    weeks: ['W6'], skills: ['S01', 'S09'],
+    desc: 'Production-практика. Чат-интерфейс работает на Sonnet (быстро, дёшево). Когда задача переходит в Job — выполняется на Opus (мощно, дорого). Дорогая модель только когда реально нужна.',
+    used_in: ['W6 Вт-Лайв 11 multi-agent (упомянуть)', 'Связано с CTX-051 (model per tier у IndyDevDan)'],
+    source_video_id: 'IpcYLLlJI4U', source_url: 'https://www.youtube.com/watch?v=IpcYLLlJI4U',
+    timestamp: '~10:00–14:00',
+    notes: 'Полезный паттерн для production. Обоснование выбора модели в архитектуре.',
+  },
+  {
+    id: 'CTX-042', type: 'mental_model',
+    title: 'Skills as code modules (не как промпты)',
+    author: 'Stephen G. Pope', author_full: 'Stephen G. Pope · @StephenGPope',
+    weeks: ['W3'], skills: ['S05'],
+    desc: 'Pope строит Skills как модули кода (Python функции), а не markdown-промпты. Делает их детерминированными, тестируемыми, переиспользуемыми. Альтернативный взгляд на Skills.',
+    used_in: ['W3 Чт-Лайв 6 (упоминание как продвинутый подход)'],
+    source_video_id: 'IpcYLLlJI4U', source_url: 'https://www.youtube.com/watch?v=IpcYLLlJI4U',
+    timestamp: '~15:00–18:00',
+    notes: 'Дать как контраст IndyDevDan-подходу (markdown). Для базовой когорты — справочно.',
+  },
+
+  // ---------- W6 cluster: Production + Multi-agent ----------
+  {
+    id: 'CTX-043', type: 'mental_model',
+    title: 'Subagents vs Agent Teams: общаются они или нет?',
+    author: 'Cole Medin', author_full: 'Cole Medin · @ColeMedin',
+    weeks: ['W6'], skills: ['S10'],
+    desc: 'Главное визуальное различие. Subagents: Main → 3 explore-агента в параллель, между ними X (не общаются), каждый возвращает summary родителю. Agent Teams: Lead → 3 специалиста, между ними двунаправленные стрелки (общаются), общий task list. Решающее правило: "выбирай по тому, нужно ли воркерам общаться".',
+    used_in: ['W6 Вт-Лайв 11 · 60–75 мин блок (Demo)', 'Короткий ролик R6.3 (5 мин)', 'Skill S10 L1', 'Pre-watch перед W6'],
+    source_video_id: '-1K_ZWDKpU0', source_url: 'https://www.youtube.com/watch?v=-1K_ZWDKpU0',
+    timestamp: '09:52–14:12',
+    notes: 'Самая ценная диаграмма из видео. Перерисовать своим стилем (не имитировать Excalidraw синие квадраты).',
+  },
+  {
+    id: 'CTX-044', type: 'workflow',
+    title: 'Phases pattern: explore → cross-review → consensus',
+    author: 'Cole Medin', author_full: 'Cole Medin · @ColeMedin',
+    weeks: ['W6'], skills: ['S10'],
+    desc: 'Конкретная реализация Agent Teams. Фаза 1: все 3 агента исследуют независимо. Фаза 2: cross-review — оспаривают находки друг друга. Фаза 3: converge на unified assessment with consensus. Lead-агент координирует.',
+    used_in: ['W6 Вт-Лайв 11 (обзорно)', 'Pre-watch advanced'],
+    source_video_id: '-1K_ZWDKpU0', source_url: 'https://www.youtube.com/watch?v=-1K_ZWDKpU0',
+    timestamp: '~14:00–18:00',
+    notes: 'Конкретный паттерн запуска agent teams. Для продвинутых.',
+  },
+  {
+    id: 'CTX-045', type: 'template',
+    title: 'build-with-agent-team Skill',
+    author: 'Cole Medin', author_full: 'Cole Medin · @ColeMedin',
+    weeks: ['W6'], skills: ['S05', 'S10'],
+    desc: 'Cole делится своим Skill для надёжного запуска agent teams. Решает проблему reliability — даёт CC инструкции что и как параллелить, как использовать терминалы. Артефакт публичный (на его GitHub).',
+    used_in: ['W6 как пример "Skill для надёжности multi-agent"'],
+    source_video_id: '-1K_ZWDKpU0', source_url: 'https://www.youtube.com/watch?v=-1K_ZWDKpU0',
+    timestamp: '15:41–17:00',
+    notes: 'Не копировать — упомянуть как пример. Атрибуция Cole в LMS.',
+  },
+  {
+    id: 'CTX-046', type: 'antipattern',
+    title: 'Limitations of Agent Teams: reliability, не всё параллелится',
+    author: 'Cole Medin', author_full: 'Cole Medin · @ColeMedin',
+    weeks: ['W6'], skills: ['S10'],
+    desc: 'Честный взгляд. (1) Reliability: иногда CC не до конца понимает запрос на agent team — нужно быть очень specific. (2) Не всё можно параллелить (последовательные миграции БД). (3) Multiple terminal windows требует точности.',
+    used_in: ['W6 Вт-Лайв 11 · обзор паттернов (75 мин)', 'Pre-watch'],
+    source_video_id: '-1K_ZWDKpU0', source_url: 'https://www.youtube.com/watch?v=-1K_ZWDKpU0',
+    timestamp: '14:12–15:41',
+    notes: 'Обязательно упомянуть — иначе участники подумают что multi-agent работает магически.',
+  },
+  {
+    id: 'CTX-047', type: 'architecture',
+    title: '3-уровневая иерархия: Orchestrator → Team Leads → Specialists',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W6'], skills: ['S10'],
+    desc: 'Когда у тебя 7+ агентов — поставь промежуточных руководителей. Не "orchestrator → 7 specialists" (хаос), а "orchestrator → 3 team leads → каждый ведёт 2-3 specialists" (структура). Аналог корпоративной иерархии.',
+    used_in: ['W6 Вт-Лайв 11 · 60–75 мин (Demo)', 'Короткий ролик R6.4 (4 мин)'],
+    source_video_id: 'M30gp1315Y4', source_url: 'https://www.youtube.com/watch?v=M30gp1315Y4',
+    timestamp: '01:30–11:00',
+    notes: 'Понятно для не-инженеров через метафору корпоративной структуры.',
+  },
+  {
+    id: 'CTX-048', type: 'rule',
+    title: 'Подбор моделей по уровню иерархии: Opus → Sonnet → Sonnet',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W6'], skills: ['S10', 'S01'],
+    desc: 'Cost-aware decision. Orchestrator и Team Leads — Opus (нужна высокая способность к планированию). Specialists — Sonnet (выполнение узких задач). Дорогая модель для решений, дешёвая для выполнения.',
+    used_in: ['W6 Вт-Лайв 11', 'R6.4 иерархия агентов', 'Связано с CTX-041 (cost-aware split)'],
+    source_video_id: 'M30gp1315Y4', source_url: 'https://www.youtube.com/watch?v=M30gp1315Y4',
+    timestamp: '~03:00–06:00',
+    notes: 'Production-grade паттерн. Cost-control через архитектуру.',
+  },
+  {
+    id: 'CTX-049', type: 'quote',
+    title: '"The issue isn\'t context engineering, it\'s coordinating many agents"',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W6'], skills: ['S10'],
+    desc: 'Сдвиг парадигмы. После 2 лет фокуса на "промпт + контекст" — следующий уровень это координация. Заходной тезис для W6: "в W3 учились управлять одним контекстом; в W6 учимся координировать много".',
+    used_in: ['W6 Вт-Лайв 11 · открытие', 'Маркетинг "куда дальше"'],
+    source_video_id: 'M30gp1315Y4', source_url: 'https://www.youtube.com/watch?v=M30gp1315Y4',
+    timestamp: '17:01',
+    notes: 'Сильная цитата. Ставит W6 в контекст эволюции.',
+  },
+  {
+    id: 'CTX-050', type: 'technique',
+    title: 'Cost tracking per agent в multi-agent системе',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W6'], skills: ['S10', 'S09'],
+    desc: 'Production-practice. В UI каждого агента видно его cost ($0.000 / 1M токенов). Знать сколько каждый жжёт критично — иначе бюджет непонятен.',
+    used_in: ['W6 Вт-Лайв 11 (упоминание)', 'Self-study advanced'],
+    source_video_id: 'M30gp1315Y4', source_url: 'https://www.youtube.com/watch?v=M30gp1315Y4',
+    timestamp: '~04:00–06:00',
+    notes: 'Дать как практику ("посчитай, сколько твой агент стоит на 100 запусков").',
+  },
+  {
+    id: 'CTX-051', type: 'mental_model',
+    title: '"Тот же AI, что строит код — может найти в нём дыры"',
+    author: 'Anthropic', author_full: 'Anthropic Project Glasswing',
+    weeks: ['W6'], skills: ['S09'],
+    desc: 'Tone-setting фрейм для security. AI на уровне сильнейших разработчиков → автоматически находит уязвимости. Anthropic открыто признаёт. Не паранойя — реальность, к которой готовимся.',
+    used_in: ['W6 Вт-Лайв 11 · 15–30 мин блок (Demo, intro security)', 'Pre-watch (клип 0–2 мин)'],
+    source_video_id: 'INGOC6-LLv0', source_url: 'https://www.youtube.com/watch?v=INGOC6-LLv0',
+    timestamp: '00:00–02:00',
+    notes: 'Задаёт security-тон без алармизма. Не пугаем — готовимся.',
+  },
+  {
+    id: 'CTX-052', type: 'framework',
+    title: '4 вопроса security audit агента',
+    author: 'Anthropic', author_full: 'Anthropic Project Glasswing (адаптировано)',
+    weeks: ['W6'], skills: ['S09'],
+    desc: '(1) Какие команды может выполнить твой агент? Деструктивные? (2) К каким файлам имеет доступ? Видит ли .env / credentials? (3) Какие внешние API вызывает? Может ли отправить данные не туда? (4) Что происходит при ошибке? Останавливается или продолжает?',
+    used_in: ['W6 Вт-Лайв 11 · 15–30 мин (Demo)', 'Короткий ролик R6.1 (5 мин)', 'TPL9 чек-лист security audit', 'HW6 обязательно пройти'],
+    source_video_id: 'INGOC6-LLv0', source_url: 'https://www.youtube.com/watch?v=INGOC6-LLv0',
+    timestamp: 'across video',
+    notes: 'Core deliverable W6. Распечатывается как чек-лист.',
+  },
+  {
+    id: 'CTX-053', type: 'principle',
+    title: 'Defensive first: дать защитникам инструменты раньше атакующих',
+    author: 'Anthropic', author_full: 'Anthropic Project Glasswing',
+    weeks: ['W6'], skills: ['S09'],
+    desc: 'Стратегия Anthropic: сильную модель не релизят публично, отдают партнёрам, владеющим критическим ПО. Коллективный head start защитников. Контекст: использовать инструменты компании, которая осознаёт риски.',
+    used_in: ['W6 Вт-Лайв 11 (контекст доверия)', 'Маркетинг про безопасность'],
+    source_video_id: 'INGOC6-LLv0', source_url: 'https://www.youtube.com/watch?v=INGOC6-LLv0',
+    timestamp: '~02:00–05:00',
+    notes: 'Контекст-стратегия. Не учим этому, но фрейм важен.',
+  },
+  {
+    id: 'CTX-054', type: 'feature',
+    title: '5 типов CC Hooks: pre-tool-use / post-tool-use / notification / stop / sub-agent-stop',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W6'], skills: ['S09'],
+    desc: 'Reference list. Pre-tool-use: блокировка опасного. Post-tool-use: логирование. Notification: уведомления при запросе разрешения. Stop: на завершение. Sub-agent-stop: на завершение sub-agent.',
+    used_in: ['W6 Вт-Лайв 11 · 30–45 мин (Demo)', 'Pre-watch'],
+    source_video_id: 'J5B9UGTuNoM', source_url: 'https://www.youtube.com/watch?v=J5B9UGTuNoM',
+    timestamp: '~03:00–08:00',
+    notes: 'Из 5 берём только 2 (pre-tool-use + stop). Не перегружаем.',
+  },
+  {
+    id: 'CTX-055', type: 'template',
+    title: 'guard.py — pre-tool-use hook: блокировка rm -rf и .env',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W6'], skills: ['S09'],
+    desc: 'Готовый Python-скрипт для копирования. DANGEROUS_PATTERNS = ["rm -rf", "rm -r", "sudo rm"]. ENV_FILE_PATTERNS = [".env", "credentials"]. exit(1) → блокирует. Реальная демонстрация: агент пытается rm -rf → блокировано.',
+    used_in: ['W6 Вт-Лайв 11 · 30–45 мин (Demo)', 'Короткий ролик R6.2 (5 мин)', 'TPL3 в assets_v2.csv', 'HW6 обязательно установить'],
+    source_video_id: 'J5B9UGTuNoM', source_url: 'https://www.youtube.com/watch?v=J5B9UGTuNoM',
+    timestamp: '~08:00–14:00',
+    notes: 'Даём готовый, не учим писать самим (для базовой когорты).',
+  },
+  {
+    id: 'CTX-056', type: 'template',
+    title: 'log.py — stop hook: сохранение транскрипта сессии',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W6'], skills: ['S09'],
+    desc: 'Stop-hook сохраняет полный чат сессии в .claude/logs/ с timestamp. Позволяет ретроспективно анализировать что делал агент. Основа для cost-анализа через токен-подсчёт.',
+    used_in: ['W6 Вт-Лайв 11 · 30–45 мин (Demo)', 'R6.2 (вторая часть ролика)', 'TPL4 в assets_v2.csv', 'HW6'],
+    source_video_id: 'J5B9UGTuNoM', source_url: 'https://www.youtube.com/watch?v=J5B9UGTuNoM',
+    timestamp: '~17:00–21:00',
+    notes: 'Готовый для копирования.',
+  },
+  {
+    id: 'CTX-057', type: 'quote',
+    title: '"If you don\'t measure it, you can\'t improve it"',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W6'], skills: ['S09', 'S08'],
+    desc: 'Опорный тезис observability. Применимо к агентам: логирование = основа для итерации и доверия. Без измерения промптов нельзя улучшать на данных, только на интуиции.',
+    used_in: ['W6 Вт-Лайв 11 (intro hooks)', 'R6.2 финал'],
+    source_video_id: 'J5B9UGTuNoM', source_url: 'https://www.youtube.com/watch?v=J5B9UGTuNoM',
+    timestamp: 'across video',
+    notes: 'Универсальный месседж для production-готовности.',
+  },
+  {
+    id: 'CTX-058', type: 'feature',
+    title: 'Voice TTS notifications через stop hook + 11Labs',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W6'], skills: ['S09'],
+    desc: 'Когда агент завершает — TTS говорит "All set and ready for your next step". Работает для main agent и каждого sub-agent отдельно. Применение: длинные сессии 30+ мин, можно отойти.',
+    used_in: ['W6 advanced (упоминание)', 'Маркетинг "go AFK"'],
+    source_video_id: 'J5B9UGTuNoM', source_url: 'https://www.youtube.com/watch?v=J5B9UGTuNoM',
+    timestamp: '~14:00–17:00',
+    notes: 'Не базово. Для тех, кто хочет nice-to-have. Связано с CTX-009 ("go AFK").',
+  },
+  {
+    id: 'CTX-059', type: 'workflow',
+    title: 'Settings.json для подключения хуков в CC',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W6'], skills: ['S09'],
+    desc: 'Конфигурация в .claude/settings.json — секция hooks с matchers и commands. {"pre-tool-use": [{"matcher": "*", "command": ["python3", ".claude/hooks/guard.py"]}]}. Готовый формат для копирования.',
+    used_in: ['W6 Вт-Лайв 11 · 30–45 мин (Demo)', 'TPL5 в assets_v2.csv'],
+    source_video_id: 'J5B9UGTuNoM', source_url: 'https://www.youtube.com/watch?v=J5B9UGTuNoM',
+    timestamp: '~21:00–24:00',
+    notes: 'Технический ключ. Один раз настроил — работает.',
+  },
+  {
+    id: 'CTX-060', type: 'principle',
+    title: 'Astral UV: single-file Python без отдельного venv',
+    author: 'IndyDevDan', author_full: 'IndyDevDan · @indydevdan',
+    weeks: ['W6'], skills: ['S09'],
+    desc: 'uv run script.py автоматически устанавливает зависимости из inline metadata. Идеально для изолированных hook-скриптов. Альтернатива — обычный python3 (что и используем мы для простоты).',
+    used_in: ['W6 advanced (упоминание)'],
+    source_video_id: 'J5B9UGTuNoM', source_url: 'https://www.youtube.com/watch?v=J5B9UGTuNoM',
+    timestamp: '~05:00–08:00',
+    notes: 'Мы используем python3 — Astral UV сложнее для аудитории. Упомянуть как next step.',
+  },
+
+  // ========== Karpathy ==========
+  {
+    id: 'CTX-061', type: 'mental_model',
+    title: 'Software 1.0 / 2.0 / 3.0 — три эры программирования',
+    author: 'Karpathy', author_full: 'Andrej Karpathy · @AndrejKarpathy',
+    weeks: ['W1'], skills: ['S01'],
+    desc: 'Software 1.0 — классический код, написанный людьми. Software 2.0 — нейросети (параметры вместо кода, данные вместо логики). Software 3.0 — промптинг: «Programming in English». Три уклада существуют одновременно, доля 3.0 растёт.',
+    used_in: ['W1 Вт-Лайв 1 · 15–30 мин (Karpathy frame)', 'Pre-watch перед W1', 'R1.3 теоретический ролик'],
+    source_video_id: 'LCEmiRjPEtQ', source_url: 'https://www.youtube.com/watch?v=LCEmiRjPEtQ',
+    timestamp: 'across video',
+    notes: 'Якорь W1. Визуализировать как три слоя; каждый буткемп-неделя — движение вправо по шкале.',
+  },
+  {
+    id: 'CTX-062', type: 'mental_model',
+    title: '"LLMs are the new OS" — LLM как операционная система',
+    author: 'Karpathy', author_full: 'Andrej Karpathy · @AndrejKarpathy',
+    weeks: ['W1'], skills: ['S01', 'S02'],
+    desc: 'LLM — не чат-бот, а ядро новой операционной системы. Контекст-окно = RAM, MCP tools = периферия, промпт = user input, вывод = процесс. Метафора снимает страх «это просто чат» и открывает путь к агентной архитектуре.',
+    used_in: ['W1 Вт-Лайв 1 (спикерская подготовка)', 'Pre-watch (1hr Talk)'],
+    source_video_id: 'zjkBMFhNj_g', source_url: 'https://www.youtube.com/watch?v=zjkBMFhNj_g',
+    timestamp: 'across video',
+    notes: 'Evergreen-метафора (2023, до сих пор работает). Обновлённая версия — в Software Is Changing.',
+  },
+  {
+    id: 'CTX-063', type: 'principle',
+    title: '"Decade of agents" — AGI не завтра, агенты нужны сейчас',
+    author: 'Karpathy', author_full: 'Andrej Karpathy · @AndrejKarpathy',
+    weeks: ['W1', 'W5'], skills: ['S01'],
+    desc: 'Контр-тезис к «year of agents». AGI — горизонт десятилетия, не года. LLM имеют когнитивные дефициты (не animals, а ghosts). Следствие: учиться работать с агентами 6 недель — не трата времени, а инвестиция на годы.',
+    used_in: ['W1 Вт-Лайв 1 (контекст для мотивации)', 'W5 Q&A buffer'],
+    source_video_id: 'lXUZvyajciY', source_url: 'https://www.youtube.com/watch?v=lXUZvyajciY',
+    timestamp: '00:00–00:30',
+    notes: 'Dwarkesh interview 2h25m — берём только фрагмент 0:00–0:30 (AGI) и 0:30–0:40 (cognitive deficits).',
+  },
+  {
+    id: 'CTX-064', type: 'quote',
+    title: '"We\'re summoning ghosts, not building animals"',
+    author: 'Karpathy', author_full: 'Andrej Karpathy · @AndrejKarpathy',
+    weeks: ['W1', 'W6'], skills: ['S01', 'S09'],
+    desc: 'LLM — «призрак», а не «животное». У животного есть инстинкты и self-preservation; у LLM — только статистические паттерны. Импликация: LLM-агенты «ненадёжные люди» (fallible humans), которым нужен HITL.',
+    used_in: ['W1 Вт-Лайв 1 (mindset hook)', 'W6 security frame', 'Маркетинг'],
+    source_video_id: 'lXUZvyajciY', source_url: 'https://www.youtube.com/watch?v=lXUZvyajciY',
+    timestamp: '~01:33',
+    notes: 'Сильный soundbite. Поддерживает W6 тезис «review-before-merge».',
+  },
+  {
+    id: 'CTX-065', type: 'workflow',
+    title: 'Как профессионал использует LLM каждый день',
+    author: 'Karpathy', author_full: 'Andrej Karpathy · @AndrejKarpathy',
+    weeks: ['W1'], skills: ['S01', 'S02'],
+    desc: 'Реальный workflow Karpathy: thinking models для планирования, tool use для кода, multimodal для изображений, custom GPTs для повторяемых задач, memory для контекста между сессиями. Это и есть «Chat → Cowork» в действии.',
+    used_in: ['Pre-watch перед W1 Лайв 1', 'Спикерская подготовка W1'],
+    source_video_id: 'EWvNQjAaOHw', source_url: 'https://www.youtube.com/watch?v=EWvNQjAaOHw',
+    timestamp: 'across video',
+    notes: 'Видео 2h11m — давать целиком как pre-watch для мотивированных; остальным — таймкоды.',
+  },
+  {
+    id: 'CTX-066', type: 'mental_model',
+    title: 'Vibe coding = «программирование чувством»',
+    author: 'Karpathy', author_full: 'Andrej Karpathy · @AndrejKarpathy',
+    weeks: ['W1', 'W2'], skills: ['S03'],
+    desc: 'Термин Karpathy (февраль 2025, X/Twitter). Суть: не понимаешь каждую строку кода — «вайбишь», даёшь указания, принимаешь результат на ощупь. Не баг — новая парадигма для Software 3.0.',
+    used_in: ['W1 Вт-Лайв 1 · рамка «3 эры»', 'W2 Лайв 3 (как делать правильно)', 'Маркетинг (soundbite)'],
+    source_video_id: 'LCEmiRjPEtQ', source_url: 'https://www.youtube.com/watch?v=LCEmiRjPEtQ',
+    timestamp: 'across video',
+    notes: 'Кarpathy ввёл термин; мы показываем эволюцию: vibe → spec-driven → context engineering.',
+  },
+  {
+    id: 'CTX-067', type: 'principle',
+    title: '"Fallible humans" — LLM-агенты как ненадёжные сотрудники',
+    author: 'Karpathy', author_full: 'Andrej Karpathy · @AndrejKarpathy',
+    weeks: ['W1', 'W6'], skills: ['S01', 'S09'],
+    desc: 'LLM = «ненадёжный человек», который знает много, но может ошибаться, галлюцинировать, забывать контекст. Работать с ним как с джуниором: давать чёткие инструкции, проверять результат, не доверять слепо.',
+    used_in: ['W1 Вт-Лайв 1 (mindset hook)', 'W6 security/production (связь с review-before-merge)'],
+    source_video_id: 'LCEmiRjPEtQ', source_url: 'https://www.youtube.com/watch?v=LCEmiRjPEtQ',
+    timestamp: 'across video',
+    notes: 'Рамка для всего курса. Соединяет с W6 — HITL обязателен.',
+  },
+
+  // ========== Sam Witteveen ==========
+  {
+    id: 'CTX-068', type: 'mental_model',
+    title: 'Skills = organized folders Claude auto-invokes',
+    author: 'Sam Witteveen', author_full: 'Sam Witteveen · @samwitteveenai',
+    weeks: ['W3'], skills: ['S05'],
+    desc: 'Определение Skills от Google Developer Expert: «организованные папки с экспертизой, которые Claude автоматически подключает когда нужно». Не код — а набор инструкций + примеров + правил, упакованных под конкретный домен.',
+    used_in: ['W3 Вт-Лайв 5 · определение Skills', 'Pre-watch W3'],
+    source_video_id: 'fOxC44g8vig', source_url: 'https://www.youtube.com/watch?v=fOxC44g8vig',
+    timestamp: 'across video',
+    notes: 'Якорная формулировка W3. Sam — один из первых, кто разобрал Skills после launch.',
+  },
+  {
+    id: 'CTX-069', type: 'technique',
+    title: 'Code beats Markdown — когда executable skill лучше текста',
+    author: 'Sam Witteveen', author_full: 'Sam Witteveen · @samwitteveenai',
+    weeks: ['W3'], skills: ['S05'],
+    desc: 'Markdown-skill хорош для инструкций и процессов. Но когда нужен детерминированный результат (валидация, трансформация, генерация) — лучше executable code. Решающее правило: «если промпт гарантирует порядок — markdown; если нет — код».',
+    used_in: ['W3 Чт-Лайв 6 · спикерская подготовка', 'Pre-watch (продвинутый)'],
+    source_video_id: 'IjiaCOt7bP8', source_url: 'https://www.youtube.com/watch?v=IjiaCOt7bP8',
+    timestamp: 'across video',
+    notes: 'Контраст к W1 Stage+Task+Rules (всё markdown). W3 расширяет инструментарий.',
+  },
+  {
+    id: 'CTX-070', type: 'mental_model',
+    title: 'Skills = SOPs for agents — бизнес-метафора',
+    author: 'Sam Witteveen', author_full: 'Sam Witteveen · @samwitteveenai',
+    weeks: ['W3', 'W5'], skills: ['S05'],
+    desc: 'Для корпоративной аудитории: Claude Skills — это SOP (Standard Operating Procedure) для агента. Как у сотрудника есть процедуры на каждый тип задачи, так у агента — Skills. Менеджер пишет SOP → сотрудник выполняет. Аналогия 1:1.',
+    used_in: ['W3 Вт-Лайв 5 (бизнес-фрейминг для корпоративной аудитории)', 'Pre-watch W3'],
+    source_video_id: 'fvUGQFtJaT4', source_url: 'https://www.youtube.com/watch?v=fvUGQFtJaT4',
+    timestamp: 'across video',
+    notes: 'Ровно та модель, которую студенты должны унести в свой бизнес после W3.',
+  },
+  {
+    id: 'CTX-071', type: 'principle',
+    title: 'Skills переносимы — не вендор-лок Anthropic',
+    author: 'Sam Witteveen', author_full: 'Sam Witteveen · @samwitteveenai',
+    weeks: ['W3', 'W6'], skills: ['S05'],
+    desc: 'Паттерн Skills (markdown + код в папке, auto-invocation) переносим на любого агента (Cursor rules, Codex, Gemini). Не привязан к Claude. Аргумент для тех, кто боится vendor-lock.',
+    used_in: ['W3 Q&A (ответ на «а если Claude закроют?»)', 'W6 финал (next steps)'],
+    source_video_id: '-iTNOaCmLcw', source_url: 'https://www.youtube.com/watch?v=-iTNOaCmLcw',
+    timestamp: 'across video',
+    notes: 'Защита от vendor-lock. Важно для корпоративных участников.',
+  },
+  {
+    id: 'CTX-072', type: 'workflow',
+    title: 'Ultimate CC Guide — consolidated обзор MCP + Skills + Commands',
+    author: 'Sam Witteveen', author_full: 'Sam Witteveen · @samwitteveenai',
+    weeks: ['W2', 'W3', 'W4'], skills: ['S03', 'S05', 'S06'],
+    desc: 'Самое свежее single-source видео по Claude Code (2026-04): MCP подключения, Skills, slash commands, sub-agents, memory — всё в одном обзоре. Снимает 80% вопросов «что вообще умеет CC».',
+    used_in: ['Pre-watch перед W2', 'Q&A buffer W2-W4'],
+    source_video_id: 'uogzSxOw4LU', source_url: 'https://www.youtube.com/watch?v=uogzSxOw4LU',
+    timestamp: 'across video',
+    notes: 'Consolidated guide — одно видео вместо пяти. Давать как основной pre-watch.',
+  },
+
+  // ========== No Code MBA ==========
+  {
+    id: 'CTX-073', type: 'workflow',
+    title: 'Claude Code для non-tech — terminal-based AI без кода',
+    author: 'No Code MBA', author_full: 'No Code MBA · @nocodemba',
+    weeks: ['W2', 'W3'], skills: ['S03'],
+    desc: 'Полный non-tech онбординг в Claude Code: от «что такое терминал» до работающего приложения. Каркас объяснений «как объяснить CLI-based AI людям без кода». Формулировки адаптированы для нулевого порога входа.',
+    used_in: ['Pre-watch W2 для non-tech аудитории', 'Спикерская подготовка W2'],
+    source_video_id: 'bqJzIWAEn40', source_url: 'https://www.youtube.com/watch?v=bqJzIWAEn40',
+    timestamp: 'across video',
+    notes: 'Отличный референс для нашего W2 — как структурировать onboarding для нон-девов.',
+  },
+  {
+    id: 'CTX-074', type: 'mental_model',
+    title: 'Chat → Cowork → Code как narrative bridge',
+    author: 'No Code MBA', author_full: 'No Code MBA · @nocodemba',
+    weeks: ['W1'], skills: ['S01', 'S02'],
+    desc: 'End-to-end история экосистемы Claude: Chat (текст) → Cowork (sandbox) → Code (полный доступ). Каждый уровень — шаг вверх по доверию и возможностям. Прямо ложится на «3 эры LLM» из W1.',
+    used_in: ['Pre-watch W1', 'R1.x концепт-ролл'],
+    source_video_id: 'Xg55nTrbYYY', source_url: 'https://www.youtube.com/watch?v=Xg55nTrbYYY',
+    timestamp: 'across video',
+    notes: 'Альтернативный pre-watch для W1 рядом с Riley Brown.',
+  },
+  {
+    id: 'CTX-075', type: 'framework',
+    title: 'Tier-лист AI App Builders 2026: Lovable vs Bolt vs Replit vs Cursor',
+    author: 'No Code MBA', author_full: 'No Code MBA · @nocodemba',
+    weeks: ['W2', 'W5'], skills: ['S03'],
+    desc: 'Explicit рейтинг инструментов vibe coding с аргументами за/против каждого. Готовая фактура для блока «выбор инструмента» в W2 и для цитат в спикерскую часть.',
+    used_in: ['W2 Вт-Лайв 3 (контекст «почему CC»)', 'W5 кейсы (сравнение стеков)'],
+    source_video_id: 'OZOokCf2R_4', source_url: 'https://www.youtube.com/watch?v=OZOokCf2R_4',
+    timestamp: 'across video',
+    notes: 'Не навязываем Claude Code — даём честное сравнение. Показываем почему CC для нашей аудитории.',
+  },
+  {
+    id: 'CTX-076', type: 'feature',
+    title: 'MCP Superpowers за 30 секунд — тизерный формат',
+    author: 'No Code MBA', author_full: 'No Code MBA · @nocodemba',
+    weeks: ['W3', 'W4'], skills: ['S06'],
+    desc: 'Сверхкороткое видео: MCP-подключение за 30 секунд. Формат «тизер» — для разогрева аудитории перед глубоким MCP в W4. Снимает страх «это сложно».',
+    used_in: ['Pre-watch warmup W4', 'R-ролик идея (30s формат)'],
+    source_video_id: 'Lxznc91wlTk', source_url: 'https://www.youtube.com/watch?v=Lxznc91wlTk',
+    timestamp: 'across video',
+    notes: 'Формат — вдохновение для наших коротких роликов.',
+  },
+
+  // ========== Corbin Brown ==========
+  {
+    id: 'CTX-077', type: 'workflow',
+    title: 'End-to-end build за 6 часов — эталон vibe coding нарратива',
+    author: 'Corbin Brown', author_full: 'Corbin Brown · @Corbin_Brown',
+    weeks: ['W2', 'W6'], skills: ['S03'],
+    desc: '6-часовой full build для beginners: от пустого проекта до работающего приложения. Эталон end-to-end повествования. Каркас для нашей W2 — структура объяснений, какие моменты застревают у non-devs.',
+    used_in: ['Pre-watch W2 (длинный)', 'Спикерская подготовка W2'],
+    source_video_id: 'G7OnoWVb0Yw', source_url: 'https://www.youtube.com/watch?v=G7OnoWVb0Yw',
+    timestamp: 'across video',
+    notes: 'Давать как опцию для мотивированных. Слишком длинный для обязательного pre-watch.',
+  },
+  {
+    id: 'CTX-078', type: 'mental_model',
+    title: 'Thumio — доказанный AI-built SaaS: от vibe coding до $1M и Google funding',
+    author: 'Corbin Brown', author_full: 'Corbin Brown · @Corbin_Brown',
+    weeks: ['W5', 'W6'], skills: ['S08', 'S09'],
+    desc: 'Thumio (AI thumbnail generator) — построен полностью на AI-инструментах, запущен в продакшн, 12K+ активных пользователей, оценён в $1M, получил Google funding. Единственный из разведанных каналов с доказанным продакшн-кейсом.',
+    used_in: ['W5 доменный кейс №1', 'W6 Demo Day (мотивационный закрывающий блок)', 'Маркетинг буткемпа'],
+    source_video_id: 'jJ7ej9ZKk2E', source_url: 'https://www.youtube.com/watch?v=jJ7ej9ZKk2E',
+    timestamp: 'across video',
+    notes: 'Главный «builder hero» W5/W6. Кейс реальный, не гипотетический.',
+  },
+  {
+    id: 'CTX-079', type: 'mental_model',
+    title: 'AI-builder как новый венчурный архетип',
+    author: 'Corbin Brown', author_full: 'Corbin Brown · @Corbin_Brown',
+    weeks: ['W6'], skills: ['S08'],
+    desc: 'Thumio получил Google funding. Тезис: AI-built стартап — это новый тип основателя, которого инвесторы готовы финансировать. Vibe coding → прототип → рынок → funding. Вдохновение для W6 demo day.',
+    used_in: ['W6 Demo Day (спикерская)', 'Маркетинг «куда дальше»'],
+    source_video_id: '0V888U2n2Fk', source_url: 'https://www.youtube.com/watch?v=0V888U2n2Fk',
+    timestamp: 'across video',
+    notes: 'Для закрывающей мотивации. «Вот чему вы научились, вот куда это ведёт.»',
+  },
+  {
+    id: 'CTX-080', type: 'workflow',
+    title: 'OpenClaw + named agents — персонализированные субагенты',
+    author: 'Corbin Brown', author_full: 'Corbin Brown · @Corbin_Brown',
+    weeks: ['W3', 'W5'], skills: ['S05', 'S10'],
+    desc: 'OpenClaw + именованные агенты (Elon, Sam, Dario) — каждый со своей личностью и специализацией. Демо subagents/skills на живом примере. Идеально для блока про subagents в W3 и доменные агенты в W5.',
+    used_in: ['W3 Чт-Лайв 6 (inspiration)', 'W5 доменные кейсы'],
+    source_video_id: 'PxpglXe4FyA', source_url: 'https://www.youtube.com/watch?v=PxpglXe4FyA',
+    timestamp: 'across video',
+    notes: 'Яркий визуальный пример субагентов. Подходит как hook для W3 Skills-секции.',
+  },
+  {
+    id: 'CTX-081', type: 'technique',
+    title: 'Vibe Coding 2.0: Cursor + Claude меняют всё для non-developers',
+    author: 'Corbin Brown', author_full: 'Corbin Brown · @Corbin_Brown',
+    weeks: ['W2'], skills: ['S03'],
+    desc: 'Thesis: связка Cursor + Claude Code — порог входа в программирование упал до нуля. Формулировки адаптированы для non-coders. Заголовок-якорь для вступления W2.',
+    used_in: ['W2 Вт-Лайв 3 (hook)', 'R-ролик идея', 'Спикерская подготовка'],
+    source_video_id: 'KZH4NSs9xL4', source_url: 'https://www.youtube.com/watch?v=KZH4NSs9xL4',
+    timestamp: 'across video',
+    notes: 'Параллельная дорожка к Claude Code для тех, кто выбирает Cursor.',
+  },
+
+  // ========== In The World of AI ==========
+  {
+    id: 'CTX-082', type: 'workflow',
+    title: 'Figma MCP — end-to-end design-to-code через MCP',
+    author: 'In The World of AI', author_full: 'In The World of AI · @intheworldofai',
+    weeks: ['W3', 'W4'], skills: ['S06'],
+    desc: 'Полный туториал: подключение Figma MCP к Claude Code, конвертация дизайна в код. 114K просмотров. Образец «как ставить и проверять MCP». Готовый паттерн «MCP audit».',
+    used_in: ['W3/W4 pre-watch (MCP tutorial)', 'R-ролик идея (design-to-code)'],
+    source_video_id: 'mBJNfze9H0I', source_url: 'https://www.youtube.com/watch?v=mBJNfze9H0I',
+    timestamp: 'across video',
+    notes: 'Самое просматриваемое видео в выборке (114K). Конкретный MCP-туториал.',
+  },
+  {
+    id: 'CTX-083', type: 'technique',
+    title: 'Superpowers plugin — spec-driven вместо vibe coding',
+    author: 'In The World of AI', author_full: 'In The World of AI · @intheworldofai',
+    weeks: ['W2', 'W3'], skills: ['S04', 'S05'],
+    desc: 'Полный туториал по Superpowers plugin (brainstorming, writing-plans, executing-plans). 76K просмотров. Прямой мост «vibe → spec-driven» — основа методологии буткемпа. Тот самый plugin, что установлен у нас.',
+    used_in: ['W2→W3 pre-watch', 'Спикерская подготовка (мост vibe→cowork)'],
+    source_video_id: '7cOAayWzYDY', source_url: 'https://www.youtube.com/watch?v=7cOAayWzYDY',
+    timestamp: 'across video',
+    notes: 'Прямое пересечение с нашим стеком — Superpowers plugin у нас в settings.json.',
+  },
+  {
+    id: 'CTX-084', type: 'feature',
+    title: 'Claude Code 2.0 + Routines + Opus 4.7 — состояние «эры 3»',
+    author: 'In The World of AI', author_full: 'In The World of AI · @intheworldofai',
+    weeks: ['W1', 'W3'], skills: ['S02', 'S05'],
+    desc: 'Краткий обзор Claude Code 2.0: Desktop + CLI app, /schedule (Routines), Opus 4.7. 49K просмотров. Современный снимок «эра 3» для W1 и намёк на автоматизацию в W3.',
+    used_in: ['Pre-watch W1 (альтернатива)', 'W3 Лайв 5 (контекст Routines)'],
+    source_video_id: 'CdtJyjCWISI', source_url: 'https://www.youtube.com/watch?v=CdtJyjCWISI',
+    timestamp: 'across video',
+    notes: 'Быстрый обзор за 9 мин — идеален как pre-watch.',
+  },
+  {
+    id: 'CTX-085', type: 'workflow',
+    title: 'Antigravity + Claude Code — гибридные AI-coding workflows',
+    author: 'In The World of AI', author_full: 'In The World of AI · @intheworldofai',
+    weeks: ['W2', 'W6'], skills: ['S03'],
+    desc: 'Сравнение/связка двух IDE-агентов: Antigravity (GUI) + Claude Code (CLI). 74K просмотров. Аргументы для выбора стека в W2 и для зачем Claude Code в проде (W6).',
+    used_in: ['W2 Лайв 3 (выбор инструмента)', 'W6 inspiration'],
+    source_video_id: 'aw_k00T4UFk', source_url: 'https://www.youtube.com/watch?v=aw_k00T4UFk',
+    timestamp: 'across video',
+    notes: 'Tone кликбейтный — брать только содержательные демо-блоки.',
+  },
+  {
+    id: 'CTX-086', type: 'feature',
+    title: 'Agent Skills + Ultra Think — обзор центральных фич W3',
+    author: 'In The World of AI', author_full: 'In The World of AI · @intheworldofai',
+    weeks: ['W3'], skills: ['S05'],
+    desc: 'Обзор Agent Skills, Ultra Think, Voice Mode. 50K просмотров. Актуальные формулировки и demo-сценарии Skills для собственного рассказа. Центральные фичи W3.',
+    used_in: ['Pre-watch W3', 'Спикерская подготовка W3'],
+    source_video_id: 'WtMTUSpl1Fc', source_url: 'https://www.youtube.com/watch?v=WtMTUSpl1Fc',
+    timestamp: 'across video',
+    notes: 'Хорош как быстрый обзор Skills для тех, кто не хочет смотреть Sam Witteveen.',
+  },
+  {
+    id: 'CTX-087', type: 'feature',
+    title: 'Claude Code + Ollama = бесплатный AI coding',
+    author: 'In The World of AI', author_full: 'In The World of AI · @intheworldofai',
+    weeks: ['W2', 'W4'], skills: ['S03'],
+    desc: 'Локальные модели (Ollama) внутри Claude Code. 59K просмотров. Альтернатива для участников без API-бюджета. Показывает что Claude Code — фреймворк, а не только Anthropic API.',
+    used_in: ['W2 inspiration', 'W4 (локальные модели)'],
+    source_video_id: 'mN2VUw5Fb3E', source_url: 'https://www.youtube.com/watch?v=mN2VUw5Fb3E',
+    timestamp: 'across video',
+    notes: 'Для участников с ограниченным бюджетом. Не основная дорожка.',
+  },
+  {
+    id: 'CTX-088', type: 'technique',
+    title: 'Unlimited Memory через Obsidian — паттерн context engineering',
+    author: 'In The World of AI', author_full: 'In The World of AI · @intheworldofai',
+    weeks: ['W3'], skills: ['S04'],
+    desc: 'Memory + Obsidian: Claude Code сохраняет и читает контекст через Obsidian vault. 39K просмотров. Прямо в тему context engineering — расширение памяти агента за пределы сессии.',
+    used_in: ['W3 pre-watch', 'Спикерская подготовка W3 (альтернативный memory)'],
+    source_video_id: 'qhuS__jC4n8', source_url: 'https://www.youtube.com/watch?v=qhuS__jC4n8',
+    timestamp: 'across video',
+    notes: 'Альтернативный подход к auto-memory. Для продвинутых.',
+  },
+  {
+    id: 'CTX-089', type: 'mental_model',
+    title: 'Cowork как AI Operating System',
+    author: 'In The World of AI', author_full: 'In The World of AI · @intheworldofai',
+    weeks: ['W1'], skills: ['S02'],
+    desc: 'Бренд-термин Anthropic «Cowork» в обзоре канала. 53K просмотров. Фрейминг «Cowork = AI OS, которая автоматизирует вашу жизнь». Зеркало нашего нарратива Chat→Cowork.',
+    used_in: ['Pre-watch W1', 'Спикерская подготовка W1'],
+    source_video_id: 'TVPxU8MfeXY', source_url: 'https://www.youtube.com/watch?v=TVPxU8MfeXY',
+    timestamp: 'across video',
+    notes: 'Ровно такой же фрейминг, как у нас в W1. Валидация подхода.',
+  },
+
+  // ========== Naman Gupta ==========
+  {
+    id: 'CTX-090', type: 'workflow',
+    title: 'Vibe Coding Full Course — каркас для non-tech аудитории',
+    author: 'Naman Gupta', author_full: 'Naman Gupta · @iamnamangupta22',
+    weeks: ['W2'], skills: ['S03'],
+    desc: 'Полный 2h19m курс vibe coding для абсолютных новичков (Replit/Cursor/Lovable). 28K просмотров. Каркас для собственного W2: структура, темп подачи, какие вопросы возникают у нулевиков.',
+    used_in: ['Спикерская подготовка W2 (структурный референс)', 'Reference (длинный)'],
+    source_video_id: 'RKOXmCK4Khw', source_url: 'https://www.youtube.com/watch?v=RKOXmCK4Khw',
+    timestamp: 'across video',
+    notes: 'Не наш стек (Replit), но структура обучения для нулевиков — лучший пример.',
+  },
+  {
+    id: 'CTX-091', type: 'technique',
+    title: 'Full app build за один сеанс с Opus 4.7',
+    author: 'Naman Gupta', author_full: 'Naman Gupta · @iamnamangupta22',
+    weeks: ['W2'], skills: ['S03'],
+    desc: 'Полный build приложения за один 6-минутный сеанс с Claude Opus 4.7. Короткий формат — отличный пример «полный билд за один промпт». Идея для R2 action-ролика.',
+    used_in: ['W2 R-ролик идея', 'Inspiration'],
+    source_video_id: 'tRCGGo9tV2I', source_url: 'https://www.youtube.com/watch?v=tRCGGo9tV2I',
+    timestamp: 'across video',
+    notes: 'Самый свежий на канале (2026-04-16). Короткий — годится как teaser.',
+  },
+  {
+    id: 'CTX-092', type: 'rule',
+    title: 'Cost discipline — best practices экономии при vibe coding',
+    author: 'Naman Gupta', author_full: 'Naman Gupta · @iamnamangupta22',
+    weeks: ['W2', 'W6'], skills: ['S03', 'S09'],
+    desc: 'Практики экономии: не растягивай контекст, новый чат для новой задачи, используй дешёвую модель для итераций, дорогую — для финального ревью. Материал для W6 cost/limits слайда.',
+    used_in: ['W2 Чт-Лайв 4 (упоминание)', 'W6 production cost (спикерская)'],
+    source_video_id: 'LKxkF4naeTM', source_url: 'https://www.youtube.com/watch?v=LKxkF4naeTM',
+    timestamp: 'across video',
+    notes: 'Перекликается с CTX-041 (cost-aware split) и CTX-048 (модель по уровню иерархии).',
+  },
+
+  // ========== AI Jason — new entries ==========
+  {
+    id: 'CTX-093', type: 'mental_model',
+    title: 'Vibe coding trend 2026 — манифест тренда',
+    author: 'AI Jason', author_full: 'AI Jason (Jason Zhou) · @AIJasonZ',
+    weeks: ['W1', 'W2'], skills: ['S01', 'S03'],
+    desc: 'Thesis-видео про тренд vibe coding на 2026: установки, прогноз, что изменится. Идеальная рамка для стартового манифеста буткемпа и для W1 «3 эры LLM».',
+    used_in: ['W1 Вт-Лайв 1 (рамка тренда)', 'Pre-watch W1', 'Маркетинг буткемпа'],
+    source_video_id: 'rlVUKdQZM6Y', source_url: 'https://www.youtube.com/watch?v=rlVUKdQZM6Y',
+    timestamp: 'across video',
+    notes: 'Свежий (~2026-01). Подкрепляет Karpathy frame «Software 3.0».',
+  },
+  {
+    id: 'CTX-094', type: 'workflow',
+    title: 'Vibe Coding Masterclass — от нуля до приложения за 37 минут',
+    author: 'AI Jason', author_full: 'AI Jason (Jason Zhou) · @AIJasonZ',
+    weeks: ['W2'], skills: ['S03'],
+    desc: 'Полный hands-on: idea → CLAUDE.md → prompt → app за 37 минут. Снимает страх «пустого экрана» в Claude Code. Идеальный pre-watch для W2.',
+    used_in: ['Pre-watch W2', 'R2 action-ролик (референс)'],
+    source_video_id: 'VxD7_MRPebY', source_url: 'https://www.youtube.com/watch?v=VxD7_MRPebY',
+    timestamp: 'across video',
+    notes: 'Jason — хорошая альтернатива Cole Medin для W2 (более визуальный, product design focus).',
+  },
+  {
+    id: 'CTX-095', type: 'workflow',
+    title: 'Multi-Agent Vibe Coding: Claude Code + Codex + Cursor',
+    author: 'AI Jason', author_full: 'AI Jason (Jason Zhou) · @AIJasonZ',
+    weeks: ['W2', 'W3'], skills: ['S03', 'S10'],
+    desc: '60-минутный deep dive: три инструмента в одном workflow. Помогает ответить на вопрос «почему именно Claude Code, а не Cursor?» и «можно ли комбинировать?».',
+    used_in: ['W2 Q&A buffer', 'Спикерская подготовка W2-W3'],
+    source_video_id: '8OX_ZjQTu34', source_url: 'https://www.youtube.com/watch?v=8OX_ZjQTu34',
+    timestamp: 'across video',
+    notes: 'Сравнение трёх инструментов — полезно для честного позиционирования CC.',
+  },
+  {
+    id: 'CTX-096', type: 'technique',
+    title: 'Skills Demo — 2D-игра через Agent Skills',
+    author: 'AI Jason', author_full: 'AI Jason (Jason Zhou) · @AIJasonZ',
+    weeks: ['W3'], skills: ['S05'],
+    desc: 'Конкретный кейс использования Claude Code Skills: создание 2D-игры. Иллюстрация «что такое Skills» на живом примере. Полный туториал.',
+    used_in: ['W3 Чт-Лайв 6 (R-ролик идея)', 'Pre-watch W3 (вариант)'],
+    source_video_id: 'QPZCMd5REP8', source_url: 'https://www.youtube.com/watch?v=QPZCMd5REP8',
+    timestamp: 'across video',
+    notes: 'Skills на конкретном кейсе — нагляднее чем абстрактное объяснение.',
+  },
+  {
+    id: 'CTX-097', type: 'technique',
+    title: 'Кастомные AI Agents через MCP',
+    author: 'AI Jason', author_full: 'AI Jason (Jason Zhou) · @AIJasonZ',
+    weeks: ['W3', 'W4'], skills: ['S06'],
+    desc: 'MCP-серверы своими руками. Прямой мэтч для блока «MCP audit» в W3 и кастомных MCP в W4. Переход от «потребителя MCP» к «создателю MCP».',
+    used_in: ['W3 Вт-Лайв 5 (MCP audit)', 'W4 Лайв 7 (кастомный MCP)'],
+    source_video_id: 'w-Ml3NivoFo', source_url: 'https://www.youtube.com/watch?v=w-Ml3NivoFo',
+    timestamp: 'across video',
+    notes: 'Для продвинутых. Базовая когорта использует готовые MCP, не пишет свои.',
+  },
+  {
+    id: 'CTX-098', type: 'technique',
+    title: 'Memory Systems для агентов: Mem0 и эволюция памяти',
+    author: 'AI Jason', author_full: 'AI Jason (Jason Zhou) · @AIJasonZ',
+    weeks: ['W3'], skills: ['S04'],
+    desc: 'Эволюция memory в агентах: short-term (context window), long-term (CLAUDE.md / auto-memory), semantic (Mem0). Поддерживает тему CLAUDE.md как memory-инструмент в W3.',
+    used_in: ['W3 Вт-Лайв 5 (спикерская подготовка)', 'Pre-watch (продвинутый)'],
+    source_video_id: 'c_q2Xwf04rc', source_url: 'https://www.youtube.com/watch?v=c_q2Xwf04rc',
+    timestamp: 'across video',
+    notes: 'Связано с CTX-088 (Obsidian memory). Разные подходы к одной проблеме.',
+  },
+
+  // ========== Cole Medin — new entries ==========
+  {
+    id: 'CTX-099', type: 'mental_model',
+    title: 'Context Engineering is the New Vibe Coding',
+    author: 'Cole Medin', author_full: 'Cole Medin · @ColeMedin',
+    weeks: ['W3', 'W2'], skills: ['S04'],
+    desc: 'Прямой тезис Cole: vibe coding → context engineering — естественная эволюция. Vibe coding — порог входа, context engineering — масштабирование. Якорь W3 буткемпа.',
+    used_in: ['W3 Вт-Лайв 5 (заходной тезис)', 'Pre-watch W3', 'Маркетинг W3'],
+    source_video_id: 'Egeuql3Lrzg', source_url: 'https://www.youtube.com/watch?v=Egeuql3Lrzg',
+    timestamp: 'across video',
+    notes: 'Прямой мэтч с якорем W3. Тезис видео = тезис нашей недели.',
+  },
+  {
+    id: 'CTX-100', type: 'workflow',
+    title: 'COMPLETE Agentic Coding Workflow — без overengineering',
+    author: 'Cole Medin', author_full: 'Cole Medin · @ColeMedin',
+    weeks: ['W2', 'W3'], skills: ['S03', 'S04'],
+    desc: 'Полный workflow в Claude Code: planning → coding → review → iterate. Без лишних абстракций. Альтернатива AI Jason для W2, более инженерный подход.',
+    used_in: ['Pre-watch W2 (альтернатива)', 'Спикерская подготовка W2-W3'],
+    source_video_id: 'goOZSXmrYQ4', source_url: 'https://www.youtube.com/watch?v=goOZSXmrYQ4',
+    timestamp: 'across video',
+    notes: 'No fluff — ровно наш стиль. Хороший pre-watch для инженеров.',
+  },
+  {
+    id: 'CTX-101', type: 'architecture',
+    title: 'Archon — OS для AI coding с RAG-памятью',
+    author: 'Cole Medin', author_full: 'Cole Medin · @ColeMedin',
+    weeks: ['W3', 'W4'], skills: ['S04', 'S05'],
+    desc: 'Archon = обвязка вокруг Claude Code: RAG-память проекта, project management, auto-documentation. Context engineering за пределами CLAUDE.md. Референс для продвинутых.',
+    used_in: ['W3 inspiration (advanced)', 'W4 RAG-контекст'],
+    source_video_id: 'DMXyDpnzNpY', source_url: 'https://www.youtube.com/watch?v=DMXyDpnzNpY',
+    timestamp: 'across video',
+    notes: 'Out of scope для базовой когорты. Для продвинутых — показать куда расти.',
+  },
+  {
+    id: 'CTX-102', type: 'template',
+    title: 'ULTIMATE n8n RAG AI Agent Template — готовый стартер для HW',
+    author: 'Cole Medin', author_full: 'Cole Medin · @ColeMedin',
+    weeks: ['W4'], skills: ['S06', 'S07'],
+    desc: 'Готовый n8n шаблон RAG-агента: trigger → embedding → vector search → LLM → response. Можно дать студентам как базу для HW4. Конкретный, работающий, скачиваемый.',
+    used_in: ['W4 Вт-Лайв 7 (Demo)', 'HW4 стартер', 'Pre-watch W4'],
+    source_video_id: 'mQt1hOjBH9o', source_url: 'https://www.youtube.com/watch?v=mQt1hOjBH9o',
+    timestamp: 'across video',
+    notes: 'Прямой материал для HW. Можно давать как starter template.',
+  },
+  {
+    id: 'CTX-103', type: 'mental_model',
+    title: 'The Future of RAG is Agentic — агент решает что искать',
+    author: 'Cole Medin', author_full: 'Cole Medin · @ColeMedin',
+    weeks: ['W4'], skills: ['S07'],
+    desc: 'Концептуальный тезис: naive RAG (embed → retrieve → generate) → agentic RAG (агент сам решает что/когда/где искать, какой chunk перечитать). Якорь W4 RAG-сегмента.',
+    used_in: ['W4 Вт-Лайв 7 (спикерская)', 'Pre-watch W4'],
+    source_video_id: '_R-ff4ZMLC8', source_url: 'https://www.youtube.com/watch?v=_R-ff4ZMLC8',
+    timestamp: 'across video',
+    notes: 'Концептуальный фрейм — не как делать, а почему agentic RAG лучше naive.',
+  },
+  {
+    id: 'CTX-104', type: 'architecture',
+    title: 'Local AI Package — весь стек локально за 1 docker-compose',
+    author: 'Cole Medin', author_full: 'Cole Medin · @ColeMedin',
+    weeks: ['W5'], skills: ['S08'],
+    desc: 'Ollama + Supabase + n8n + Qdrant в одном docker-compose. Для W5 (приватные агенты в проде). Полностью локальный AI-стек без облачных зависимостей.',
+    used_in: ['W5 Pre-watch', 'W5 доменный кейс (приватный стек)'],
+    source_video_id: 'V_0dNE-H2gw', source_url: 'https://www.youtube.com/watch?v=V_0dNE-H2gw',
+    timestamp: 'across video',
+    notes: 'Для участников с требованиями data privacy / on-premise. Не основная дорожка.',
+  },
+  {
+    id: 'CTX-105', type: 'technique',
+    title: '3 MUST Have MCP Servers — стартовый MCP-набор',
+    author: 'Cole Medin', author_full: 'Cole Medin · @ColeMedin',
+    weeks: ['W3'], skills: ['S06'],
+    desc: 'Какие 3 MCP-сервера ставить сразу при старте с Claude Code. Идеально для практики MCP в W3: не «вот 50 серверов», а «начни с этих трёх».',
+    used_in: ['W3 Вт-Лайв 5 (практика MCP)', 'Pre-watch W3'],
+    source_video_id: 'MBaTuJfICP4', source_url: 'https://www.youtube.com/watch?v=MBaTuJfICP4',
+    timestamp: 'across video',
+    notes: 'Простое правило для начинающих: 3 сервера, не больше. Связано с CTX-025 (MCP audit).',
+  },
+  {
+    id: 'CTX-106', type: 'mental_model',
+    title: 'Harnesses — обвязка вокруг агента (memory, planning, eval)',
+    author: 'Cole Medin', author_full: 'Cole Medin · @ColeMedin',
+    weeks: ['W3', 'W6'], skills: ['S05', 'S09'],
+    desc: 'Концепция harness: агент — это не только модель + промпт, но и обвязка (memory, planning, evaluation, retry-логика). Harness делает агента production-ready. Концептуальный мост W3→W6.',
+    used_in: ['W6 Чт-Лайв 12 (спикерская подготовка)', 'Pre-watch advanced'],
+    source_video_id: 'qMnClynCAmM', source_url: 'https://www.youtube.com/watch?v=qMnClynCAmM',
+    timestamp: 'across video',
+    notes: 'Для продвинутых. «Harness = production-grade wrapper вокруг агента».',
+  },
+];
+
+// =============== UI LOGIC ===============
+const TYPE_LABELS = {
+  framework: 'Фреймворк',
+  technique: 'Техника',
+  quote: 'Цитата',
+  mental_model: 'Mental model',
+  antipattern: 'Антипаттерн',
+  workflow: 'Workflow',
+  template: 'Шаблон',
+  architecture: 'Архитектура',
+  principle: 'Принцип',
+  feature: 'Фича',
+  rule: 'Правило',
+};
+
+let activeWeek = 'all';
+let activeType = 'all';
+let activeAuthor = 'all';
+let groupBy = 'week';
+let searchQuery = '';
+
+function uniq(arr) { return [...new Set(arr)]; }
+function escapeHtml(s) {
+  if (s == null) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+
+function buildTimestampUrl(entry) {
+  if (!entry.timestamp || !/^\d+:\d+/.test(entry.timestamp)) return entry.source_url;
+  const parts = entry.timestamp.split(':').map(p => parseInt(p, 10));
+  let secs = 0;
+  if (parts.length === 3) secs = parts[0]*3600 + parts[1]*60 + (parts[2]||0);
+  else if (parts.length === 2) secs = parts[0]*60 + (parts[1]||0);
+  if (!secs) return entry.source_url;
+  const sep = entry.source_url.includes('?') ? '&' : '?';
+  return entry.source_url + sep + 't=' + secs + 's';
+}
+
+function renderStats() {
+  const stats = document.getElementById('stats');
+  const total = ENTRIES.length;
+  const byType = ENTRIES.reduce((acc,e) => { acc[e.type] = (acc[e.type]||0)+1; return acc; }, {});
+  const byAuthor = uniq(ENTRIES.map(e => e.author)).length;
+  const byVideo = uniq(ENTRIES.map(e => e.source_video_id)).length;
+  stats.innerHTML = `
+    <div class="stat-chip"><strong>${total}</strong> записей</div>
+    <div class="stat-chip"><strong>${byVideo}</strong> видео-источников</div>
+    <div class="stat-chip"><strong>${byAuthor}</strong> авторов</div>
+    <div class="stat-chip"><strong>${Object.keys(byType).length}</strong> типов контента</div>
+  `;
+}
+
+function renderFilters() {
+  const allWeeks = ['W1','W2','W3','W4','W5','W6'];
+  const allTypes = uniq(ENTRIES.map(e => e.type));
+  const allAuthors = uniq(ENTRIES.map(e => e.author));
+
+  const weekCounts = {};
+  ENTRIES.forEach(e => e.weeks.forEach(w => { weekCounts[w] = (weekCounts[w]||0)+1; }));
+  const typeCounts = ENTRIES.reduce((acc,e)=>{acc[e.type]=(acc[e.type]||0)+1;return acc;},{});
+  const authorCounts = ENTRIES.reduce((acc,e)=>{acc[e.author]=(acc[e.author]||0)+1;return acc;},{});
+
+  document.getElementById('weekFilters').innerHTML =
+    `<button class="filter-btn ${activeWeek==='all'?'active':''}" onclick="setFilter('week','all',this)">Все<span class="count">${ENTRIES.length}</span></button>` +
+    allWeeks.map(w => `<button class="filter-btn ${activeWeek===w?'active':''}" onclick="setFilter('week','${w}',this)">${w}<span class="count">${weekCounts[w]||0}</span></button>`).join('');
+
+  document.getElementById('typeFilters').innerHTML =
+    `<button class="filter-btn ${activeType==='all'?'active':''}" onclick="setFilter('type','all',this)">Все</button>` +
+    allTypes.map(t => `<button class="filter-btn ${activeType===t?'active':''}" onclick="setFilter('type','${t}',this)">${TYPE_LABELS[t]||t}<span class="count">${typeCounts[t]}</span></button>`).join('');
+
+  document.getElementById('authorFilters').innerHTML =
+    `<button class="filter-btn ${activeAuthor==='all'?'active':''}" onclick="setFilter('author','all',this)">Все</button>` +
+    allAuthors.map(a => `<button class="filter-btn ${activeAuthor===a?'active':''}" onclick="setFilter('author','${escapeHtml(a)}',this)">${escapeHtml(a)}<span class="count">${authorCounts[a]}</span></button>`).join('');
+}
+
+function setFilter(kind, value, el) {
+  if (kind === 'week') activeWeek = value;
+  else if (kind === 'type') activeType = value;
+  else if (kind === 'author') activeAuthor = value;
+  renderFilters();
+  renderCatalog();
+}
+
+function setGroup(g, el) {
+  groupBy = g;
+  document.querySelectorAll('.group-btn').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderCatalog();
+}
+
+function clearFilters() {
+  activeWeek = 'all'; activeType = 'all'; activeAuthor = 'all';
+  searchQuery = '';
+  document.getElementById('searchInput').value = '';
+  renderFilters();
+  renderCatalog();
+}
+
+function filterEntry(e) {
+  if (activeWeek !== 'all' && !e.weeks.includes(activeWeek)) return false;
+  if (activeType !== 'all' && e.type !== activeType) return false;
+  if (activeAuthor !== 'all' && e.author !== activeAuthor) return false;
+  if (searchQuery) {
+    const hay = (e.id + ' ' + e.title + ' ' + e.desc + ' ' + (e.notes||'') + ' ' + (e.used_in||[]).join(' ')).toLowerCase();
+    if (!hay.includes(searchQuery)) return false;
+  }
+  return true;
+}
+
+function cardHtml(e) {
+  const tsUrl = buildTimestampUrl(e);
+  return `
+    <div class="card">
+      <div class="card-head">
+        <span class="card-id">${e.id}</span>
+        <span class="type-badge type-${e.type}">${TYPE_LABELS[e.type]||e.type}</span>
+        <div class="card-title">${escapeHtml(e.title)}</div>
+      </div>
+      <div class="card-author">📺 <strong>${escapeHtml(e.author_full)}</strong></div>
+      <div class="week-badges">
+        ${e.weeks.map(w => `<span class="week-badge">${w}</span>`).join('')}
+        ${(e.skills||[]).map(s => `<span class="skill-tag">${s}</span>`).join('')}
+      </div>
+      <div class="card-desc">${escapeHtml(e.desc)}</div>
+      ${e.quote ? `<div class="card-quote">${escapeHtml(e.quote)}</div>` : ''}
+      <div class="card-where">
+        <div class="where-label">Где в курсе</div>
+        <ul>${(e.used_in||[]).map(u => `<li>${escapeHtml(u)}</li>`).join('')}</ul>
+      </div>
+      ${e.notes ? `<div class="card-notes"><strong>Заметка для создателей:</strong> ${escapeHtml(e.notes)}</div>` : ''}
+      <div class="card-footer">
+        <a class="source-link" href="${tsUrl}" target="_blank" rel="noopener">${escapeHtml(e.source_url)}${e.timestamp ? ' · <span class="timestamp">' + escapeHtml(e.timestamp) + '</span>' : ''}</a>
+        <button class="copy-btn" onclick="copyContext('${e.id}', this)">📋 Скопировать</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderCatalog() {
+  const container = document.getElementById('catalog');
+  const filtered = ENTRIES.filter(filterEntry);
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="empty">Ничего не найдено. Попробуйте сбросить фильтры.</div>';
+    return;
+  }
+
+  let groups = {};
+  if (groupBy === 'week') {
+    filtered.forEach(e => {
+      e.weeks.forEach(w => {
+        if (!groups[w]) groups[w] = [];
+        if (!groups[w].includes(e)) groups[w].push(e);
+      });
+    });
+  } else if (groupBy === 'type') {
+    filtered.forEach(e => {
+      const k = TYPE_LABELS[e.type] || e.type;
+      if (!groups[k]) groups[k] = [];
+      groups[k].push(e);
+    });
+  } else if (groupBy === 'author') {
+    filtered.forEach(e => {
+      if (!groups[e.author]) groups[e.author] = [];
+      groups[e.author].push(e);
+    });
+  }
+
+  const orderedKeys = Object.keys(groups).sort((a,b) => {
+    if (groupBy === 'week') return a.localeCompare(b);
+    return groups[b].length - groups[a].length;
+  });
+
+  let html = '';
+  orderedKeys.forEach(key => {
+    const list = groups[key];
+    let title = key;
+    if (groupBy === 'week') {
+      const weekTitles = {
+        W1: 'W1 · AI Mindset + Chat → Cowork',
+        W2: 'W2 · Vibe coding в Claude Code',
+        W3: 'W3 · Context Engineering и Skills',
+        W4: 'W4 · MCP · RAG · Автоматизации',
+        W5: 'W5 · Доменные кейсы',
+        W6: 'W6 · Production + Демо',
+      };
+      title = weekTitles[key] || key;
+    }
+    html += `
+      <div class="group-header">
+        <div class="group-title">${escapeHtml(title)}</div>
+        <div class="group-count">${list.length}</div>
+      </div>
+      ${list.map(cardHtml).join('')}
+    `;
+  });
+
+  container.innerHTML = html;
+}
+
+function copyContext(id, btn) {
+  const e = ENTRIES.find(x => x.id === id);
+  if (!e) return;
+  const tsUrl = buildTimestampUrl(e);
+  const md = `## ${e.title}\n` +
+    `**Тип:** ${TYPE_LABELS[e.type] || e.type} · **Автор:** ${e.author_full}\n` +
+    `**Где в курсе:** ${e.weeks.join(', ')}${e.skills?.length ? ' · ' + e.skills.join(' ') : ''}\n\n` +
+    `${e.desc}\n\n` +
+    (e.quote ? `> "${e.quote}"\n\n` : '') +
+    `**Использование в курсе:**\n${(e.used_in||[]).map(u => '- ' + u).join('\n')}\n\n` +
+    (e.notes ? `**Заметка:** ${e.notes}\n\n` : '') +
+    `**Источник:** ${tsUrl}` + (e.timestamp ? ` (${e.timestamp})` : '') + '\n';
+  navigator.clipboard.writeText(md).then(() => {
+    btn.textContent = '✓ Скопировано';
+    btn.classList.add('success');
+    setTimeout(() => { btn.textContent = '📋 Скопировать'; btn.classList.remove('success'); }, 1800);
+  }).catch(() => alert('Не удалось скопировать. Попробуйте Cmd+C из консоли.'));
+}
+
+// Search
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchQuery = e.target.value.toLowerCase().trim();
+  renderCatalog();
+});
+
+// Init
+renderStats();
+renderFilters();
+renderCatalog();
+</script>
+</body>
+</html>

@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Agent Bootcamp v2 · полный пакет</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f8fafc; color: #1e293b;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Top header */
+  .top-bar {
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 14px 32px;
+    display: flex; align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: #ffffff; font-size: 0.92rem;
+  }
+  .brand-text h1 { font-size: 1rem; font-weight: 700; color: #0f172a; }
+  .brand-text .subtitle { font-size: 0.74rem; color: #94a3b8; }
+
+  .top-info {
+    display: flex; gap: 16px; align-items: center;
+    font-size: 0.74rem; color: #94a3b8;
+  }
+  .top-info .start-date {
+    background: #dcfce7;
+    color: #15803d;
+    border-radius: 6px; padding: 4px 10px;
+    font-weight: 600;
+  }
+  .top-info .repo-link {
+    background: #f1f5f9;
+    color: #475569;
+    border-radius: 6px; padding: 4px 10px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.15s;
+  }
+  .top-info .repo-link:hover { background: #e2e8f0; color: #1e293b; }
+
+  /* Tabs */
+  .tabs-bar {
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0 24px;
+    display: flex; gap: 4px;
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  .tab {
+    padding: 14px 18px;
+    color: #94a3b8;
+    font-size: 0.86rem; font-weight: 500;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+    background: none;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+    font-family: inherit;
+  }
+  .tab:hover { color: #334155; background: #f8fafc; }
+  .tab.active {
+    color: #4f46e5;
+    border-bottom-color: #4f46e5;
+    background: #f8fafc;
+  }
+  .tab .tab-num {
+    background: #f1f5f9;
+    color: #94a3b8;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 0.7rem;
+    font-family: monospace;
+    margin-right: 6px;
+  }
+  .tab.active .tab-num {
+    background: #ede9fe;
+    color: #4f46e5;
+  }
+
+  /* Frame area */
+  .frame-area {
+    flex: 1;
+    background: #f8fafc;
+    position: relative;
+    overflow: hidden;
+  }
+  iframe {
+    width: 100%; height: 100%;
+    border: none; display: block;
+  }
+
+  /* Welcome screen */
+  .welcome {
+    padding: 40px 32px 60px;
+    max-width: 1200px;
+    margin: 0 auto;
+    overflow-y: auto;
+    height: 100%;
+  }
+  .welcome h2 {
+    font-size: 1.5rem; color: #0f172a;
+    margin-bottom: 10px;
+  }
+  .welcome .lead {
+    font-size: 0.96rem; color: #64748b;
+    margin-bottom: 24px; line-height: 1.6;
+    max-width: 800px;
+  }
+
+  .end-state-hero {
+    background: linear-gradient(135deg, #ede9fe 0%, #f0fdf4 100%);
+    border: 1px solid #c7d2fe;
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-bottom: 28px;
+  }
+  .end-state-label {
+    font-size: 0.74rem; color: #4f46e5; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px;
+  }
+  .end-state-text {
+    font-size: 0.96rem; color: #334155; line-height: 1.6;
+  }
+  .end-state-text strong { color: #15803d; }
+  .end-state-metric {
+    margin-top: 12px; padding-top: 12px;
+    border-top: 1px solid #c7d2fe;
+    font-size: 0.86rem; color: #4338ca;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .stat-pill {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-num {
+    font-size: 1.4rem; color: #4f46e5; font-weight: 700;
+    line-height: 1; margin-bottom: 4px;
+  }
+  .stat-lbl {
+    font-size: 0.72rem; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+
+  /* Section split */
+  .split { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; margin-bottom: 32px; }
+
+  /* Documents grid (compact) */
+  .docs-section h3 { font-size: 1rem; color: #0f172a; margin-bottom: 12px; }
+  .doc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .doc-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border-left: 3px solid #c7d2fe;
+  }
+  .doc-card:hover {
+    border-left-color: #6366f1;
+    background: #f8fafc;
+    transform: translateY(-1px);
+  }
+  .doc-num {
+    background: #ede9fe; color: #4f46e5;
+    border-radius: 4px; padding: 1px 7px;
+    font-size: 0.7rem; font-family: monospace;
+    font-weight: 700;
+    display: inline-block; margin-bottom: 6px;
+  }
+  .doc-title {
+    font-size: 0.95rem; color: #0f172a;
+    font-weight: 700; margin-bottom: 4px;
+  }
+  .doc-desc { font-size: 0.78rem; color: #64748b; line-height: 1.5; }
+
+  /* Resources box */
+  .resources {
+    background: #fffbeb;
+    border-radius: 10px;
+    padding: 16px 20px;
+    border-left: 3px solid #f59e0b;
+  }
+  .resources h3 { color: #0f172a; font-size: 0.96rem; margin-bottom: 10px; }
+  .resource-link {
+    display: block;
+    padding: 5px 0;
+    font-size: 0.82rem;
+    color: #64748b;
+    text-decoration: none;
+    border-bottom: 1px solid #fef3c7;
+  }
+  .resource-link:hover { color: #1e293b; }
+  .resource-link:last-child { border-bottom: none; }
+  .resource-link code {
+    color: #b45309;
+    background: #fef3c7;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.74rem;
+  }
+
+  /* ============ TASK TRACKER ============ */
+  .tracker-section {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 32px;
+  }
+  .tracker-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .tracker-title-block { }
+  .tracker-title {
+    font-size: 1.2rem; font-weight: 700; color: #0f172a;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .tracker-subtitle { font-size: 0.82rem; color: #94a3b8; margin-top: 4px; }
+  .tracker-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    color: #334155;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+  .btn.primary { background: #4f46e5; color: #ffffff; border-color: #4f46e5; }
+  .btn.primary:hover { background: #4338ca; }
+  .btn.warn { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+
+  .tracker-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .tr-stat {
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+  .tr-stat-label { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; }
+  .tr-stat-value { font-size: 1.2rem; font-weight: 700; color: #0f172a; margin-top: 2px; }
+  .tr-stat-value.todo { color: #94a3b8; }
+  .tr-stat-value.progress { color: #4f46e5; }
+  .tr-stat-value.done { color: #15803d; }
+
+  .tracker-filters {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .filter-btn {
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .filter-btn:hover { background: #e2e8f0; }
+  .filter-btn.active { background: #4f46e5; color: #ffffff; border-color: #4f46e5; }
+
+  .tracker-search {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 0.84rem;
+    width: 200px;
+    color: #0f172a;
+    font-family: inherit;
+  }
+
+  .tasks-list { }
+  .task-row {
+    display: grid;
+    grid-template-columns: 100px 1fr 110px 150px 1fr;
+    gap: 10px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    align-items: center;
+    font-size: 0.84rem;
+    transition: background 0.1s;
+  }
+  .task-row:hover { background: #f8fafc; }
+  .task-row.done { opacity: 0.55; }
+  .task-row.done .task-title { text-decoration: line-through; color: #94a3b8; }
+
+  .task-id {
+    font-family: monospace;
+    font-size: 0.72rem;
+    color: #94a3b8;
+    background: #f1f5f9;
+    border-radius: 4px;
+    padding: 2px 6px;
+    width: fit-content;
+  }
+  .task-id.cat-rolls { background: #fef3c7; color: #b45309; }
+  .task-id.cat-templates { background: #dcfce7; color: #15803d; }
+  .task-id.cat-launch { background: #ede9fe; color: #4f46e5; }
+  .task-id.cat-marketing { background: #ffedd5; color: #c2410c; }
+  .task-id.cat-content { background: #f3e8ff; color: #7e22ce; }
+
+  .task-title-block { }
+  .task-title { color: #1e293b; font-weight: 500; cursor: pointer; }
+  .task-title:hover { color: #4f46e5; }
+  .task-title::before { content: '▸ '; font-size: 0.7em; color: #cbd5e1; }
+  .task-row.expanded .task-title::before { content: '▾ '; color: #4f46e5; }
+  .task-detail {
+    display: none;
+    grid-column: 1 / -1;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-top: 6px;
+    font-size: 0.82rem;
+    color: #334155;
+    line-height: 1.6;
+  }
+  .task-row.expanded .task-detail { display: block; }
+  .task-detail .detail-label { font-weight: 600; color: #4f46e5; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .task-detail .detail-text { margin-bottom: 8px; }
+  .task-detail .detail-refs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .task-detail .detail-ref {
+    background: #ede9fe; color: #4f46e5; border-radius: 4px;
+    padding: 2px 8px; font-size: 0.72rem; font-family: monospace;
+    cursor: pointer; transition: background 0.1s;
+  }
+  .task-detail .detail-ref:hover { background: #c7d2fe; }
+  .task-meta { font-size: 0.7rem; color: #94a3b8; margin-top: 2px; }
+  .task-week-tag {
+    background: #ede9fe; color: #4f46e5;
+    border-radius: 3px; padding: 1px 5px;
+    font-size: 0.7rem; font-family: monospace; font-weight: 600;
+    display: inline-block; margin-right: 4px;
+  }
+  .task-session-tag {
+    background: #f1f5f9; color: #64748b;
+    border-radius: 3px; padding: 1px 5px;
+    font-size: 0.7rem; font-weight: 600;
+    display: inline-block; margin-right: 4px;
+  }
+  .task-id.cat-boards { background: #ede9fe; color: #4f46e5; }
+  .task-id.cat-hw { background: #dcfce7; color: #15803d; }
+
+  .task-status-select, .task-owner-input, .task-notes-input {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    padding: 4px 8px;
+    font-size: 0.78rem;
+    color: #1e293b;
+    font-family: inherit;
+    width: 100%;
+  }
+  .task-status-select { background-color: #f8fafc; cursor: pointer; }
+  .task-status-select option { background: #ffffff; }
+
+  .task-status-select.s-todo { color: #94a3b8; }
+  .task-status-select.s-progress { color: #4f46e5; background: #ede9fe; border-color: #c7d2fe; }
+  .task-status-select.s-done { color: #15803d; background: #dcfce7; border-color: #bbf7d0; }
+  .task-status-select.s-blocked { color: #b91c1c; background: #fee2e2; border-color: #fecaca; }
+
+  .task-owner-input::placeholder, .task-notes-input::placeholder { color: #cbd5e1; }
+  .task-owner-input:focus, .task-notes-input:focus { outline: none; border-color: #6366f1; }
+
+  .task-row.done .task-id { background: #dcfce7; color: #15803d; }
+
+  .category-header {
+    background: #f8fafc;
+    padding: 10px 12px;
+    margin-top: 12px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #334155;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .category-header:first-child { margin-top: 0; }
+  .category-count {
+    font-size: 0.74rem;
+    color: #94a3b8;
+    font-weight: 500;
+  }
+
+  /* Sync status pill */
+  .sync-status {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.72rem; color: #94a3b8;
+    background: #f8fafc;
+    border-radius: 4px;
+    padding: 4px 10px;
+    transition: background 0.2s, color 0.2s;
+    min-width: 200px;
+  }
+  .sync-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #94a3b8;
+    flex-shrink: 0;
+  }
+  .sync-status.online { color: #15803d; background: #dcfce7; }
+  .sync-status.online .sync-dot { background: #22c55e; }
+  .sync-status.syncing { color: #4f46e5; background: #ede9fe; }
+  .sync-status.syncing .sync-dot { background: #6366f1; animation: pulse 1.2s ease-in-out infinite; }
+  .sync-status.offline { color: #b91c1c; background: #fee2e2; }
+  .sync-status.offline .sync-dot { background: #dc2626; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.4); }
+  }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(15, 23, 42, 0.5);
+    display: none; align-items: center; justify-content: center;
+    z-index: 100;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 24px;
+    max-width: 500px;
+    width: 90%;
+  }
+  .modal h3 { color: #0f172a; margin-bottom: 12px; }
+  .modal p { color: #64748b; margin-bottom: 12px; font-size: 0.88rem; line-height: 1.55; }
+  .modal textarea {
+    width: 100%; min-height: 200px;
+    background: #f8fafc; border: 1px solid #e2e8f0;
+    border-radius: 6px; padding: 10px;
+    font-family: monospace; font-size: 0.78rem;
+    color: #0f172a; resize: vertical;
+  }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+
+  /* Responsive */
+  @media (max-width: 1100px) {
+    .split { grid-template-columns: 1fr; }
+    .task-row { grid-template-columns: 90px 1fr; gap: 6px; }
+    .task-row > *:nth-child(n+3) { grid-column: 2 / 3; }
+    .stats-row, .tracker-stats { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="brand">
+    <div class="brand-logo">CC</div>
+    <div class="brand-text">
+      <h1>AI Agent Bootcamp v2</h1>
+      <div class="subtitle">6 недель · Claude Code · полный пакет документации + трекер задач</div>
+    </div>
+  </div>
+  <div class="top-info">
+    <a class="repo-link" href="https://github.com/dkoraitest/ai-agent-bootcamp" target="_blank">GitHub repo</a>
+    <span class="start-date">Старт: 12 мая 2026</span>
+    <span>v2 · 2026-04-28</span>
+  </div>
+</div>
+
+<div class="tabs-bar">
+  <button class="tab" onclick="showTab('teacher', this)">
+    <span class="tab-num">00</span>Портал преподавателя
+  </button>
+  <button class="tab" onclick="showTab('home', this)">
+    <span class="tab-num">01</span>Главная + Задачи
+  </button>
+  <button class="tab" onclick="showTab('program', this)">
+    <span class="tab-num">01</span>Программа
+  </button>
+  <button class="tab" onclick="showTab('skills', this)">
+    <span class="tab-num">02</span>Skill Matrix
+  </button>
+  <button class="tab" onclick="showTab('assignments', this)">
+    <span class="tab-num">03</span>Assignments
+  </button>
+  <button class="tab" onclick="showTab('engagement', this)">
+    <span class="tab-num">04</span>Engagement
+  </button>
+  <button class="tab" onclick="showTab('interactivity', this)">
+    <span class="tab-num">05</span>Interactivity
+  </button>
+  <button class="tab" onclick="showTab('methodology', this)">
+    <span class="tab-num">07</span>Methodology audit
+  </button>
+  <button class="tab" onclick="showTab('gap', this)">
+    <span class="tab-num">08</span>Gap vs VA
+  </button>
+  <button class="tab" onclick="showTab('catalog', this)">
+    <span class="tab-num">09</span>📚 Каталог контекста
+  </button>
+</div>
+
+<div class="frame-area" id="frameArea">
+  <div class="welcome" id="welcome">
+    <div class="end-state-hero">
+      <div class="end-state-label">End-state выпускника · 30 дней после курса</div>
+      <div class="end-state-text">
+        Через 6 недель + 30 дней: участник <strong>использует CC-агента в своей доменной зоне 5+ раз/неделю</strong> в реальной работе. Имеет 1 рабочий кейс на собственных данных в маркетинге / продажах / продукте / аналитике.
+      </div>
+      <div class="end-state-metric">
+        <strong>Метрика:</strong> 70%+ участников отчитываются о ≥5 запусках/нед на 30-й день после Demo Day.
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-pill"><div class="stat-num">6</div><div class="stat-lbl">недель</div></div>
+      <div class="stat-pill"><div class="stat-num">12</div><div class="stat-lbl">лайв-сессий</div></div>
+      <div class="stat-pill"><div class="stat-num">~25</div><div class="stat-lbl">коротких роликов</div></div>
+      <div class="stat-pill"><div class="stat-num">10</div><div class="stat-lbl">навыков · 3 уровня</div></div>
+      <div class="stat-pill"><div class="stat-num">6</div><div class="stat-lbl">HW + Demo Day</div></div>
+    </div>
+
+    <!-- TASK TRACKER -->
+    <div class="tracker-section">
+      <div class="tracker-head">
+        <div class="tracker-title-block">
+          <div class="tracker-title">📋 Задачи команды на запуск</div>
+          <div class="tracker-subtitle">Распределяйте задачи, отмечайте статус, оставляйте заметки. Прогресс сохраняется в браузере.</div>
+        </div>
+        <div class="tracker-actions">
+          <span class="sync-status syncing" id="syncStatus">
+            <span class="sync-dot"></span>
+            <span id="syncText">Подключение...</span>
+          </span>
+          <button class="btn" onclick="changeName()" title="Изменить имя">👤 <span id="myNameDisplay">—</span></button>
+          <button class="btn" onclick="exportTasks()">📤 Экспорт</button>
+          <button class="btn" onclick="document.getElementById('importModal').classList.add('show')">📥 Импорт</button>
+          <button class="btn warn" onclick="resetTasks()">🔄 Сброс</button>
+        </div>
+      </div>
+
+      <div class="tracker-stats">
+        <div class="tr-stat">
+          <div class="tr-stat-label">Всего задач</div>
+          <div class="tr-stat-value" id="statTotal">—</div>
+        </div>
+        <div class="tr-stat">
+          <div class="tr-stat-label">К работе</div>
+          <div class="tr-stat-value todo" id="statTodo">—</div>
+        </div>
+        <div class="tr-stat">
+          <div class="tr-stat-label">В работе</div>
+          <div class="tr-stat-value progress" id="statProgress">—</div>
+        </div>
+        <div class="tr-stat">
+          <div class="tr-stat-label">Готово</div>
+          <div class="tr-stat-value done" id="statDone">—</div>
+        </div>
+      </div>
+
+      <div class="tracker-filters">
+        <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">Все</button>
+        <button class="filter-btn" data-filter="boards" onclick="setFilter('boards', this)">🎨 Доски</button>
+        <button class="filter-btn" data-filter="rolls" onclick="setFilter('rolls', this)">📹 Ролики</button>
+        <button class="filter-btn" data-filter="hw" onclick="setFilter('hw', this)">📝 HW</button>
+        <button class="filter-btn" data-filter="templates" onclick="setFilter('templates', this)">📄 Шаблоны</button>
+        <button class="filter-btn" data-filter="launch" onclick="setFilter('launch', this)">🚀 Pre-launch</button>
+        <button class="filter-btn" data-filter="marketing" onclick="setFilter('marketing', this)">📢 Маркетинг</button>
+        <button class="filter-btn" data-filter="content" onclick="setFilter('content', this)">📚 Материалы</button>
+        <button class="filter-btn" data-filter="my" onclick="setFilter('my', this)">👤 Мои</button>
+        <input type="text" class="tracker-search" id="searchInput" placeholder="Поиск..." oninput="render()">
+      </div>
+      <div class="tracker-filters" id="weekFilters">
+        <span style="font-size: 0.7rem; color: #94a3b8; align-self: center; margin-right: 4px;">НЕДЕЛЯ:</span>
+        <button class="filter-btn week-btn active" data-week="all" onclick="setWeek('all', this)">Все</button>
+        <button class="filter-btn week-btn" data-week="W1" onclick="setWeek('W1', this)">W1</button>
+        <button class="filter-btn week-btn" data-week="W2" onclick="setWeek('W2', this)">W2</button>
+        <button class="filter-btn week-btn" data-week="W3" onclick="setWeek('W3', this)">W3</button>
+        <button class="filter-btn week-btn" data-week="W4" onclick="setWeek('W4', this)">W4</button>
+        <button class="filter-btn week-btn" data-week="W5" onclick="setWeek('W5', this)">W5</button>
+        <button class="filter-btn week-btn" data-week="W6" onclick="setWeek('W6', this)">W6</button>
+        <button class="filter-btn week-btn" data-week="—" onclick="setWeek('—', this)">cross</button>
+      </div>
+
+      <div class="tasks-list" id="tasksList"></div>
+    </div>
+
+    <h2>Документы пакета v2</h2>
+    <p class="lead">Все блоки прошли через методологическую призму (Backward Design + Action Mapping + Merrill + CLT + Make It Stick + Wes Kao). Кликабельны — открываются в табах.</p>
+
+    <div class="split">
+      <div class="docs-section">
+        <div class="doc-grid">
+          <div class="doc-card" onclick="showTab('program', document.querySelectorAll('.tab')[1])">
+            <div class="doc-num">01_PROGRAM</div>
+            <div class="doc-title">Программа</div>
+            <div class="doc-desc">6 недель с 15-мин блоками, worked-example sequences, callbacks между неделями.</div>
+          </div>
+          <div class="doc-card" onclick="showTab('skills', document.querySelectorAll('.tab')[2])">
+            <div class="doc-num">02_SKILL_MATRIX</div>
+            <div class="doc-title">Skill Matrix</div>
+            <div class="doc-desc">10 навыков × 3 уровня. Heatmap + детальные карточки.</div>
+          </div>
+          <div class="doc-card" onclick="showTab('assignments', document.querySelectorAll('.tab')[3])">
+            <div class="doc-num">03_ASSIGNMENTS</div>
+            <div class="doc-title">Assignments + рубрики</div>
+            <div class="doc-desc">6 HW с Action Mapping, deliverables, чек-листы, рубрики 3 уровня.</div>
+          </div>
+          <div class="doc-card" onclick="showTab('engagement', document.querySelectorAll('.tab')[4])">
+            <div class="doc-num">04_ENGAGEMENT</div>
+            <div class="doc-title">Engagement Playbook</div>
+            <div class="doc-desc">5 механик удержания + календарь когорты от 12 мая.</div>
+          </div>
+          <div class="doc-card" onclick="showTab('interactivity', document.querySelectorAll('.tab')[5])">
+            <div class="doc-num">05_INTERACTIVITY</div>
+            <div class="doc-title">Interactivity</div>
+            <div class="doc-desc">Геймификация: points, 5 уровней, 12 бейджей, 4 квеста.</div>
+          </div>
+          <div class="doc-card" onclick="showTab('methodology', document.querySelectorAll('.tab')[6])">
+            <div class="doc-num">07_METHODOLOGY</div>
+            <div class="doc-title">Methodology Audit</div>
+            <div class="doc-desc">8 фреймворков как призма для v2 + 7 апгрейдов.</div>
+          </div>
+          <div class="doc-card" onclick="showTab('gap', document.querySelectorAll('.tab')[7])">
+            <div class="doc-num">08_GAP_ANALYSIS</div>
+            <div class="doc-title">Gap vs Vibe Academy</div>
+            <div class="doc-desc">Сравнение, наши преимущества, их преимущества.</div>
+          </div>
+          <div class="doc-card" onclick="showTab('catalog', document.querySelectorAll('.tab')[8])" style="border-left-color: #f59e0b;">
+            <div class="doc-num" style="background: #fef3c7; color: #b45309;">09_CATALOG</div>
+            <div class="doc-title">📚 Каталог контекста (60 техник из 12 видео)</div>
+            <div class="doc-desc">Все техники / фреймворки / цитаты привязаны к неделям и сессиям. Кнопка "Скопировать" даёт готовый markdown для ТЗ. Используйте при подготовке роликов.</div>
+          </div>
+        </div>
+      </div>
+      <div class="resources">
+        <h3>Дополнительные ресурсы</h3>
+        <a class="resource-link" href="skills_v2.csv" target="_blank">→ <code>skills_v2.csv</code> · Skill Matrix CSV</a>
+        <a class="resource-link" href="assignments_v2.csv" target="_blank">→ <code>assignments_v2.csv</code> · HW структура</a>
+        <a class="resource-link" href="lessons_v2.csv" target="_blank">→ <code>lessons_v2.csv</code> · 12 lessons + dates</a>
+        <a class="resource-link" href="assets_v2.csv" target="_blank">→ <code>assets_v2.csv</code> · ~60 артефактов</a>
+        <a class="resource-link" href="../intake/yt/deep_analysis/" target="_blank">→ Deep analysis 12 видео</a>
+        <a class="resource-link" href="../docs/current/11_PEDAGOGY.md" target="_blank">→ <code>11_PEDAGOGY.md</code> · методология (источник)</a>
+      </div>
+    </div>
+  </div>
+
+  <iframe id="contentFrame" style="display:none;" src=""></iframe>
+</div>
+
+<!-- Import modal -->
+<div class="modal-bg" id="importModal">
+  <div class="modal">
+    <h3>Импорт состояния задач</h3>
+    <p>Вставьте JSON, полученный от коллеги через "Экспорт". Текущее состояние будет заменено.</p>
+    <textarea id="importTextarea" placeholder='{"PRE-001": {"owner": "Дима", "status": "done", "notes": "..."}}'></textarea>
+    <div class="modal-actions">
+      <button class="btn" onclick="document.getElementById('importModal').classList.remove('show')">Отмена</button>
+      <button class="btn primary" onclick="importTasks()">Импортировать</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ TAB NAVIGATION ============
+const tabContent = {
+  home: null,
+  teacher: '10_TEACHER_PORTAL.html',
+  program: '01_PROGRAM.html',
+  skills: '02_SKILL_MATRIX.html',
+  assignments: '03_ASSIGNMENTS.html',
+  engagement: '04_ENGAGEMENT.html',
+  interactivity: '05_INTERACTIVITY.html',
+  methodology: '07_METHODOLOGY_AUDIT.html',
+  gap: '08_GAP_ANALYSIS.html',
+  catalog: '09_CONTEXT_CATALOG.html',
+};
+const tabsOrder = ['teacher', 'home', 'program', 'skills', 'assignments', 'engagement', 'interactivity', 'methodology', 'gap', 'catalog'];
+
+function showTab(key, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const welcome = document.getElementById('welcome');
+  const frame = document.getElementById('contentFrame');
+  if (key === 'home') {
+    welcome.style.display = 'block';
+    frame.style.display = 'none';
+    frame.src = '';
+  } else {
+    welcome.style.display = 'none';
+    frame.style.display = 'block';
+    frame.src = tabContent[key];
+  }
+  if (history.pushState) history.pushState(null, null, '#' + key);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const hash = window.location.hash.slice(1);
+  const idx = tabsOrder.indexOf(hash);
+  if (idx >= 0) {
+    showTab(hash, document.querySelectorAll('.tab')[idx]);
+  } else {
+    showTab('teacher', document.querySelectorAll('.tab')[0]);
+  }
+  initTracker();
+});
+
+window.addEventListener('popstate', () => {
+  const hash = window.location.hash.slice(1) || 'home';
+  const idx = tabsOrder.indexOf(hash);
+  if (idx >= 0) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab')[idx].classList.add('active');
+    const welcome = document.getElementById('welcome');
+    const frame = document.getElementById('contentFrame');
+    if (hash === 'home') {
+      welcome.style.display = 'block';
+      frame.style.display = 'none';
+    } else {
+      welcome.style.display = 'none';
+      frame.style.display = 'block';
+      frame.src = tabContent[hash];
+    }
+  }
+});
+
+// ============ TASK TRACKER ============
+// Each task tagged with:
+//   week:    'W1'..'W6' or '—' (cross-cutting / pre-launch)
+//   session: 'Лайв 1'..'Лайв 12', 'Demo Day', 'Pre-watch', or '—'
+const TASK_DEFS = [
+  // Pre-launch operations (cross-cutting, no week/session)
+  { id: 'PRE-001', cat: 'launch', week: '—', session: '—', title: 'Создать Telegram-канал когорты + welcome message', meta: '' },
+  { id: 'PRE-002', cat: 'launch', week: '—', session: '—', title: 'Настроить LMS (Teachable / Circle / Notion) под 6 недель', meta: '' },
+  { id: 'PRE-003', cat: 'launch', week: '—', session: '—', title: 'Подготовить welcome email sequence (3 письма до старта)', meta: '' },
+  { id: 'PRE-004', cat: 'launch', week: '—', session: '—', title: 'Настроить tracking points/badges (Sheet или Discord bot)', meta: '' },
+  { id: 'PRE-005', cat: 'launch', week: '—', session: '—', title: 'Расписание Office Hours (Ср W1-W5)', meta: '' },
+  { id: 'PRE-006', cat: 'launch', week: 'W6', session: 'Demo Day', title: 'Пригласить 2-3 гостей на Demo Day', meta: '' },
+  { id: 'PRE-007', cat: 'launch', week: '—', session: '—', title: 'Шаблон сертификата (Standard / Distinction / Top)', meta: '' },
+  { id: 'PRE-008', cat: 'launch', week: '—', session: '—', title: 'Чек доступа к Cowork у всех зарегистрированных (T-1 нед)', meta: '' },
+  { id: 'PRE-009', cat: 'launch', week: '—', session: '—', title: 'Re-engagement протокол: триггеры в LMS + сценарии куратора', meta: '' },
+  { id: 'PRE-010', cat: 'launch', week: '—', session: '—', title: 'Деплой 00_INDEX.html на Vercel + поделиться URL с командой', meta: '' },
+
+  // Templates
+  { id: 'TPL-001', cat: 'templates', week: 'W3', session: 'Лайв 6', title: 'CLAUDE.md шаблон 5 разделов (идентичность · проекты · правила · never-do · задачи)', meta: 'S04 · P0',
+    detail: 'Готовый шаблон CLAUDE.md с комментариями. 5 секций: кто я и что делаю, проекты и стек, правила кода/стиля, never-do (чего никогда не делать), текущие задачи.' },
+  { id: 'TPL-002', cat: 'templates', week: 'W3', session: 'Лайв 6', title: 'SKILL.md scaffold + 1 рабочий пример', meta: 'S05 · P0',
+    detail: 'Шаблон структуры Skill: SKILL.md (name, description, triggers, instructions) + 1 рабочий пример (например, SEO-аудит или контент-генератор). Студент копирует и адаптирует.', ctxRefs: ['CTX-031', 'CTX-068'] },
+  { id: 'TPL-003', cat: 'templates', week: 'W6', session: 'Лайв 11', title: 'guard.py (security hook): блокировка rm -rf и .env', meta: 'S09 · P0',
+    detail: 'Python-скрипт для копирования. DANGEROUS_PATTERNS = ["rm -rf", "rm -r", "sudo rm"]. ENV_FILE_PATTERNS = [".env", "credentials"]. exit(1) → блокирует.', ctxRefs: ['CTX-055'] },
+  { id: 'TPL-004', cat: 'templates', week: 'W6', session: 'Лайв 11', title: 'log.py (observability hook): сохранение транскрипта', meta: 'S09 · P0',
+    detail: 'Stop-hook: сохраняет полный чат сессии в .claude/logs/ с timestamp. Основа для cost-анализа и ретроспективного анализа.', ctxRefs: ['CTX-056'] },
+  { id: 'TPL-005', cat: 'templates', week: 'W6', session: 'Лайв 11', title: 'settings.json для подключения хуков в CC', meta: 'S09 · P0',
+    detail: 'Готовый JSON: {"hooks": {"pre-tool-use": [{"matcher": "*", "command": ["python3", ".claude/hooks/guard.py"]}]}}. Один раз настроил — работает.', ctxRefs: ['CTX-059'] },
+  { id: 'TPL-006', cat: 'templates', week: 'W4', session: 'Лайв 7', title: 'Email Research системный промпт (ресёрч-агент шаблон)', meta: 'S06 · P0',
+    detail: 'Системный промпт для ресёрч-агента: роль, доступные инструменты (MCP), формат вывода (анализ продукта, рынка, конкурентов, рекомендации). Адаптировать под свой кейс.', ctxRefs: ['CTX-038'] },
+  { id: 'TPL-007', cat: 'templates', week: '—', session: '—', title: 'Peer Review feedback form (5 секций)', meta: 'W3+W5 · P0',
+    detail: 'Форма для Peer Review: (1) общее впечатление, (2) что работает хорошо, (3) что улучшить, (4) конкретные предложения, (5) оценка по рубрике. Используется в HW3 и HW5.' },
+  { id: 'TPL-008', cat: 'templates', week: 'W6', session: 'Demo Day', title: 'Питч на демо · 4 слайда (PDF/MD)', meta: 'P0',
+    detail: 'PDF/MD шаблон: Слайд 1 — Проблема (кому, зачем), Слайд 2 — Решение (что сделал), Слайд 3 — Демо (30 сек live), Слайд 4 — Next steps.' },
+  { id: 'TPL-009', cat: 'templates', week: 'W6', session: 'Лайв 11', title: 'Security audit чек-лист (4 вопроса) для распечатки', meta: 'S09 · P0',
+    detail: 'Печатный чек-лист: (1) Команды — деструктивные? (2) Файлы — видит .env? (3) API — может отправить данные не туда? (4) Ошибка — останавливается или продолжает?', ctxRefs: ['CTX-052'] },
+
+  // Short rolls — W1 (Лайв 1 + Лайв 2)
+  { id: 'R1.1', cat: 'rolls', week: 'W1', session: 'Лайв 1', title: 'Формула промпта Anthropic: Stage + Task + Rules', meta: '3-4 мин · P0',
+    detail: 'Показать одну до/после на реальной задаче (выжимка встречи). Stage = роль и контекст, Task = что сделать, Rules = ограничения и формат. Завершить чек-листом «хорошего» промпта.', ctxRefs: ['CTX-001'] },
+  { id: 'R1.2', cat: 'rolls', week: 'W1', session: 'Лайв 1', title: 'Какую модель выбрать: Opus / Sonnet / Extended Thinking', meta: '4 мин · P0',
+    detail: 'Простое правило: Opus — сложное мышление, Sonnet — повседневная работа, Extended Thinking — глубокий анализ. Показать стоимость и скорость на 2-3 примерах.', ctxRefs: ['CTX-003'] },
+  { id: 'R1.3', cat: 'rolls', week: 'W1', session: 'Лайв 1', title: 'Три уровня Claude: Chat / Cowork / Code', meta: '5 мин · P0',
+    detail: 'Mindset hook всего курса. Один и тот же запрос показан в Chat → Cowork → Code — видна эволюция. Каждый уровень в одной фразе + правило выбора.', ctxRefs: ['CTX-005', 'CTX-006'] },
+  { id: 'R1.4', cat: 'rolls', week: 'W1', session: 'Лайв 1', title: 'Что я могу делегировать сегодня — упражнение', meta: '3 мин · P1',
+    detail: 'Интерактивное упражнение: участник выбирает 3 рутинные задачи из своего дня и формулирует промпт по формуле Stage+Task+Rules для одной из них.' },
+  // W2 (Лайв 3 + Лайв 4)
+  { id: 'R2.1', cat: 'rolls', week: 'W2', session: 'Лайв 4', title: '3 принципа vibe coding (Volo Builds)', meta: '5 мин · P0',
+    detail: 'Все три принципа на одном живом примере: (1) первый результат — старт, не финал; (2) «что хорошо + что починить»; (3) новая фича = новый чат.', ctxRefs: ['CTX-010', 'CTX-011', 'CTX-012'] },
+  { id: 'R2.2', cat: 'rolls', week: 'W2', session: 'Лайв 3', title: 'CC vs Cursor vs Codex: что когда', meta: '5 мин · P1',
+    detail: 'Сравнение трёх инструментов: CC (CLI, full access), Cursor (IDE, GUI), Codex (async, sandbox). Когда какой выбирать, можно ли комбинировать.', ctxRefs: ['CTX-095'] },
+  { id: 'R2.3', cat: 'rolls', week: 'W2', session: 'Лайв 4', title: 'CLAUDE.md в первый день: 5 строк', meta: '4 мин · P0',
+    detail: 'Минимальный CLAUDE.md: язык проекта, стек, правила кода, never-do, текущая задача. Показать как создать файл и эффект на первый промпт.', ctxRefs: ['CTX-016', 'CTX-018'] },
+  { id: 'R2.4', cat: 'rolls', week: 'W2', session: 'Лайв 3', title: 'git как страховка: 1 команда перед сессией', meta: '3 мин · P1',
+    detail: 'Одна команда: git commit -m "checkpoint" перед каждой агент-сессией. В CC нет undo — git = единственная страховка. Показать restore.', ctxRefs: ['CTX-014'] },
+  { id: 'R2.5', cat: 'rolls', week: 'W2', session: 'Лайв 4', title: '3 варианта одной страницы параллельно (AI Jason)', meta: '5 мин · P1',
+    detail: 'Один промпт запускает 3 sub-agents параллельно, каждый делает свой вариант UI. Сравниваешь — берёшь лучший. Контр-интуитивно, но мощно.', ctxRefs: ['CTX-017'] },
+  // W3 (Лайв 5 + Лайв 6)
+  { id: 'R3.1', cat: 'rolls', week: 'W3', session: 'Лайв 5', title: 'Big Three: Context · Model · Prompt', meta: '4 мин · P0',
+    detail: 'Каркас для любого агента: Context (что знает), Model (какая модель), Prompt (как сформулировано). Каждый элемент за 60 секунд + что чаще ломается.', ctxRefs: ['CTX-022', 'CTX-023'] },
+  { id: 'R3.2', cat: 'rolls', week: 'W3', session: 'Лайв 6', title: 'Карта решений: Skill / MCP / Command / Subagent', meta: '5-6 мин · P0',
+    detail: 'Главный takeaway W3. Автоматическое поведение → Skill. Внешний сервис → MCP. Ручной триггер → Slash command. Изолированный workflow → Subagent. Перерисовать своим стилем.', ctxRefs: ['CTX-030'] },
+  { id: 'R3.3', cat: 'rolls', week: 'W3', session: 'Лайв 5', title: 'MCP audit: убираем лишнее', meta: '3 мин · P1',
+    detail: 'До/после на реальном проекте: 24K токенов на ненужные MCP → убрали → видно высвобождение 12% контекст-окна. Правило: включай MCP по одному под задачу.', ctxRefs: ['CTX-025', 'CTX-105'] },
+  { id: 'R3.4', cat: 'rolls', week: 'W3', session: 'Лайв 5', title: 'Личная ОС в CLAUDE.md: 5 разделов', meta: '5 мин · P0',
+    detail: 'Структура production-grade CLAUDE.md: идентичность · проекты · правила · never-do · задачи. Альтернатива: короткий CLAUDE.md + context prime через slash commands.', ctxRefs: ['CTX-026'] },
+  { id: 'R3.5', cat: 'rolls', week: 'W3', session: 'Лайв 6', title: 'Первый Skill за 5 минут', meta: '5 мин · P0',
+    detail: 'Создать папку в .claude/skills/, написать SKILL.md (name + description + instructions), проверить что Claude его видит. Snap rule: Skill оправдан когда несколько связанных операций.', ctxRefs: ['CTX-031', 'CTX-068'] },
+  { id: 'R3.6', cat: 'rolls', week: 'W3', session: 'Лайв 6', title: 'Slash command vs Skill: одно правило', meta: '3 мин · P1',
+    detail: 'Одно действие → slash command. Набор связанных операций → skill (который внутри вызывает slash commands). Skill вызывает commands, не заменяет их.', ctxRefs: ['CTX-032', 'CTX-033'] },
+  // W4 (Лайв 7 + Лайв 8)
+  { id: 'R4.1', cat: 'rolls', week: 'W4', session: 'Лайв 7', title: 'MCP за 5 минут: Brave Search в CC', meta: '5 мин · P0',
+    detail: 'MCP как bundler: подключаешь один MCP-сервер → агент получает все инструменты сразу. Демо: подключить Brave Search, показать как агент ищет в вебе.', ctxRefs: ['CTX-036'] },
+  { id: 'R4.2', cat: 'rolls', week: 'W4', session: 'Лайв 7', title: 'RAG для не-разработчиков', meta: '5 мин · P0',
+    detail: 'Объяснение RAG без кода: агент ищет в твоих документах вместо «придумывания». Naive RAG (embed→retrieve→generate) vs agentic RAG (агент сам решает что искать).', ctxRefs: ['CTX-103'] },
+  { id: 'R4.3', cat: 'rolls', week: 'W4', session: 'Лайв 8', title: '3 уровня доверия к агенту', meta: '4 мин · P0',
+    detail: 'Read-only — безопасно, сразу. Soft writes — с проверкой (review-before-apply). Hard writes — только с защитой (хуки, sandbox). Определяет что агенту разрешено.', ctxRefs: ['CTX-039'] },
+  { id: 'R4.4', cat: 'rolls', week: 'W4', session: 'Лайв 8', title: 'n8n vs CC: когда что', meta: '5 мин · P1',
+    detail: 'n8n — визуальная автоматизация с триггерами (по расписанию, по webhook, по email). CC — интерактивный агент для сложных задач. Комбинируем: n8n как триггер, CC как executor.' },
+  { id: 'R4.5', cat: 'rolls', week: 'W4', session: 'Лайв 7', title: 'Шаблон ресёрч-агента (Email Research)', meta: '6 мин · P0',
+    detail: 'Полный пайплайн: входящий email → extractor вытаскивает данные → research agent с MCP ищет в вебе → готовит отчёт. Шаблон любой ресёрч-задачи.', ctxRefs: ['CTX-037', 'CTX-038'] },
+  // W5 (Лайв 9 + Лайв 10)
+  { id: 'R5.1', cat: 'rolls', week: 'W5', session: 'Лайв 9', title: 'Контент-фабрика: 4 поста за час', meta: '7-8 мин · P0',
+    detail: 'Демо live: из одного PDF/статьи делаем 4 поста для разных платформ (LinkedIn, Telegram, Instagram, X). Skills форматируют под каждую площадку.' },
+  { id: 'R5.2', cat: 'rolls', week: 'W5', session: 'Лайв 9', title: 'SEO-агент: разбор кейса', meta: '8-10 мин · P0',
+    detail: 'Показать агента, который анализирует страницу: title, meta, H1, заголовки, контент, schema. Выдаёт чек-лист рекомендаций. Кейс на реальном сайте участника.' },
+  { id: 'R5.3', cat: 'rolls', week: 'W5', session: 'Лайв 9', title: 'Cold outreach: персонализация на 5 фактах', meta: '7 мин · P0',
+    detail: 'Агент берёт LinkedIn-профиль → находит 5 фактов о человеке → генерит персонализированное сообщение. Не шаблон, а уникальное обращение каждый раз.' },
+  { id: 'R5.4', cat: 'rolls', week: 'W5', session: 'Лайв 9', title: 'CRM-агент: автоматизация follow-up', meta: '6 мин · P1',
+    detail: 'Агент проверяет CRM (через MCP/API): кому не ответили 3+ дня → генерит follow-up → отправляет на проверку менеджеру. Soft writes паттерн.' },
+  { id: 'R5.5', cat: 'rolls', week: 'W5', session: 'Лайв 10', title: 'Прототип сайта за 30 минут в CC', meta: '10 мин · P0',
+    detail: 'End-to-end: от описания бизнеса до работающей landing page. CLAUDE.md с design-tokens, /iterate-design для вариантов, deploy на Vercel.', ctxRefs: ['CTX-018', 'CTX-021'] },
+  { id: 'R5.6', cat: 'rolls', week: 'W5', session: 'Лайв 10', title: 'Дашборд из CSV: первый отчёт', meta: '7 мин · P1',
+    detail: 'Загружаем CSV с данными продаж → агент строит HTML-дашборд с графиками, фильтрами и ключевыми метриками. Без pandas/Excel — чистый AI.' },
+  { id: 'R5.7', cat: 'rolls', week: 'W5', session: 'Лайв 10', title: 'Аналитика звонков: транскрипты в инсайты', meta: '8 мин · P1',
+    detail: 'Из транскрипта Zoom/Teams-звонка агент выделяет: решения, action items, risks, open questions. Формат отчёта настраивается через Skill.' },
+  { id: 'R5.8', cat: 'rolls', week: 'W5', session: 'Лайв 9', title: 'Когда нужен Midjourney / Runway / HeyGen', meta: '5 мин · P2',
+    detail: 'Карта: что умеет Claude (текст, код, анализ) vs что нужны другие инструменты (генерация изображений, видео, аватары). Как интегрировать через MCP/API.' },
+  // W6 (Лайв 11 + Demo Day)
+  { id: 'R6.1', cat: 'rolls', week: 'W6', session: 'Лайв 11', title: 'Security audit агента за 5 минут', meta: '5 мин · P0',
+    detail: '4 вопроса: (1) какие команды может выполнить? (2) к каким файлам имеет доступ? (3) какие API вызывает? (4) что при ошибке? Распечатывается как чек-лист.', ctxRefs: ['CTX-052'] },
+  { id: 'R6.2', cat: 'rolls', week: 'W6', session: 'Лайв 11', title: '2 готовых хука: copy-paste в .claude/', meta: '5 мин · P0',
+    detail: 'guard.py (pre-tool-use): блокирует rm -rf и .env. log.py (stop): сохраняет транскрипт сессии. Готовые скрипты для копирования + settings.json конфиг.', ctxRefs: ['CTX-055', 'CTX-056', 'CTX-059'] },
+  { id: 'R6.3', cat: 'rolls', week: 'W6', session: 'Лайв 11', title: 'Subagents vs Agent Teams: одна разница', meta: '5 мин · P1',
+    detail: 'Subagents: воркеры НЕ общаются между собой, каждый возвращает summary родителю. Agent Teams: воркеры общаются, общий task list. Выбирай по тому, нужно ли им общаться.', ctxRefs: ['CTX-043'] },
+  { id: 'R6.4', cat: 'rolls', week: 'W6', session: 'Лайв 11', title: 'Иерархия агентов = корпоративная', meta: '4 мин · P1',
+    detail: 'Не «orchestrator → 7 specialists» (хаос), а «orchestrator → 3 team leads → по 2-3 specialists». Orchestrator/leads = Opus (дорогая для решений), specialists = Sonnet (дешёвая для исполнения).', ctxRefs: ['CTX-047', 'CTX-048'] },
+  { id: 'R6.5', cat: 'rolls', week: 'W6', session: 'Demo Day', title: 'Структура питча на демо: 4 слайда', meta: '3 мин · P0',
+    detail: 'Слайд 1: Проблема (кому и зачем). Слайд 2: Решение (что сделал). Слайд 3: Демо (30 сек live). Слайд 4: Что дальше (next steps). PDF-шаблон в TPL-008.' },
+
+  // Boards (Excalidraw) — W1 (по схеме W{неделя}-L{встреча}-{№})
+  { id: 'W1-L1-1', cat: 'boards', week: 'W1', session: 'Лайв 1', title: 'Доска: Три уровня Claude (карта продуктов + общая канва рынка + маршрут на 6 недель)', meta: 'P0 · блок 0-15 мин · Open',
+    detail: 'Excalidraw. Три уровня (Chat/Cowork/Code) как вертикаль + горизонтальная шкала 6 недель с привязкой каждого уровня к неделе. Показать студентам маршрут.', ctxRefs: ['CTX-006'] },
+  { id: 'W1-L1-2', cat: 'boards', week: 'W1', session: 'Лайв 1', title: 'Доска: Один запрос — три поведения (Chat / Cowork / Code на одном кейсе «выжимка встречи»)', meta: 'P0 · блок 15-30 мин · Demo',
+    detail: 'Excalidraw. Три колонки: один и тот же запрос «сделай выжимку встречи» → Chat (текст ответа), Cowork (создаёт документ), Code (парсит файл + коммит). Визуальная разница.', ctxRefs: ['CTX-005'] },
+  { id: 'W1-L1-3', cat: 'boards', week: 'W1', session: 'Лайв 1', title: 'Доска: Сцена + Задача + Правила (Stage + Task + Rules) — формула + Worked Example + Golden Rule', meta: 'P0 · блок 45-60 мин · Demo (якорь W1)',
+    detail: 'Excalidraw. Формула из 3 блоков + worked example (промпт для выжимки) + Golden Rule «Claude has no context beyond what you provide». Якорная доска W1.', ctxRefs: ['CTX-001'] },
+  { id: 'W1-L2-1', cat: 'boards', week: 'W1', session: 'Лайв 2', title: 'Доска: Cowork в действии (split-screen Chat-text vs Cowork-actions)', meta: 'P0 · блок 15-30 мин · Demo',
+    detail: 'Excalidraw. Split-screen: слева Chat (текст), справа Cowork (файлы, браузер, действия). Показать что Cowork = Chat с «руками».', ctxRefs: ['CTX-007'] },
+  { id: 'W1-L2-2', cat: 'boards', week: 'W1', session: 'Лайв 2', title: 'Доска: Каталог фич Claude (Memory · Scheduled · Subagents · Skills · MCP)', meta: 'P0 · блок 30-45 мин · Demo (mini-show)',
+    detail: 'Excalidraw. Карта всех фич Claude с привязкой к неделям курса. Memory → W3, Scheduled → W3, Skills → W3, MCP → W4, Subagents → W6. Превью «что будет дальше».', ctxRefs: ['CTX-008'] },
+  { id: 'W1-L2-3', cat: 'boards', week: 'W1', session: 'Лайв 2', title: 'Доска: HW1 чеклист (визуальная памятка студенту)', meta: 'P0 · блок 75-90 мин · Wrap',
+    detail: 'Excalidraw. Чеклист HW1 в визуальном формате: 3 пункта обязательных + 2 бонусных. Студент фотографирует доску как памятку.' },
+  { id: 'B1.5', cat: 'boards', week: 'W2', session: 'Лайв 3', title: 'Доска: Кодинг-агенты как класс (CC/Codex/IDE)', meta: 'P0 · 15-30 мин блок',
+    detail: 'Excalidraw. Классификация: CLI-агенты (CC, Codex), IDE-агенты (Cursor, Windsurf), Web-агенты (Bolt, Replit). Сильные/слабые стороны каждого класса.', ctxRefs: ['CTX-095'] },
+  { id: 'B1.6', cat: 'boards', week: 'W2', session: 'Лайв 4', title: 'Доска: 3 принципа vibe coding (схема)', meta: 'P0 · 15-30 мин блок',
+    detail: 'Excalidraw. Три принципа Volo Builds в виде схемы: итерация → фидбек → изоляция. Каждый с примером «так / не так».', ctxRefs: ['CTX-010', 'CTX-011', 'CTX-012'] },
+  { id: 'B1.7', cat: 'boards', week: 'W2', session: 'Лайв 3', title: 'Доска: git workflow перед агент-сессией', meta: 'P1 · 60-75 мин блок',
+    detail: 'Excalidraw. Простая схема: commit → agent session → review diff → commit/revert. Минимальный git для не-разработчиков.', ctxRefs: ['CTX-014'] },
+  { id: 'B1.8', cat: 'boards', week: 'W2', session: 'Лайв 4', title: 'Доска: Параллельные варианты (3 ветки workflow)', meta: 'P1 · 45-60 мин блок',
+    detail: 'Excalidraw. Один промпт → 3 sub-agents → 3 варианта → сравнение → выбор лучшего. Визуализация параллельного workflow.', ctxRefs: ['CTX-017'] },
+
+  // HW briefs (one per week)
+  { id: 'HW1', cat: 'hw', week: 'W1', session: 'Лайв 2', title: 'HW1 brief: первая Cowork-автоматизация', meta: 'P0 · markdown в LMS + чек-лист + рубрика',
+    detail: 'Задание: выбрать рутинную задачу из своего рабочего дня, написать промпт по формуле Stage+Task+Rules, выполнить в Claude Cowork. Чек-лист: формула применена, результат получен, скриншот.' },
+  { id: 'HW2', cat: 'hw', week: 'W2', session: 'Лайв 4', title: 'HW2 brief: задеплоенный mini-app (WIN moment)', meta: 'P0',
+    detail: 'Задание: создать mini-app в Claude Code (калькулятор, to-do, landing page) и задеплоить на Vercel/Netlify. Главная цель — WIN moment: «я сделал приложение, оно в интернете».' },
+  { id: 'HW3', cat: 'hw', week: 'W3', session: 'Лайв 6', title: 'HW3 brief: CLAUDE.md (5 разделов) + 2 Skills + Peer Review #1', meta: 'P0',
+    detail: 'Задание: (1) написать production CLAUDE.md с 5 разделами; (2) создать 2 рабочих Skill (один markdown, один с кодом); (3) пройти Peer Review с другим участником. Рубрика в TPL-007.' },
+  { id: 'HW4', cat: 'hw', week: 'W4', session: 'Лайв 8', title: 'HW4 brief: ресёрч-агент с MCP + RAG', meta: 'P0',
+    detail: 'Задание: собрать ресёрч-агента — подключить MCP (Brave Search / Firecrawl), настроить RAG на свои документы, показать работающий пайплайн «вопрос → поиск → ответ с источниками». Уровень доверия: read-only обязательно.', ctxRefs: ['CTX-036', 'CTX-039'] },
+  { id: 'HW5', cat: 'hw', week: 'W5', session: 'Лайв 10', title: 'HW5 brief: доменный кейс + Peer Review #2', meta: 'P0',
+    detail: 'Задание: применить CC к реальной задаче из своего домена (маркетинг, продажи, аналитика, контент, код). Задокументировать: задача → решение → результат → limitations. Peer Review #2.' },
+  { id: 'HW6', cat: 'hw', week: 'W6', session: 'Demo Day', title: 'HW6 brief: финальный проект + питч', meta: 'P0',
+    detail: 'Задание: (1) security audit своего проекта (чек-лист 4 вопроса); (2) установить guard.py + log.py; (3) подготовить 4-слайдовый питч (проблема → решение → демо → next steps); (4) выступить на Demo Day.', ctxRefs: ['CTX-052', 'CTX-055', 'CTX-056'] },
+
+  // Marketing (cross-cutting)
+  { id: 'MKT-001', cat: 'marketing', week: '—', session: '—', title: 'Landing page для Cohort Q2-2026 (12 мая старт)', meta: '' },
+  { id: 'MKT-002', cat: 'marketing', week: '—', session: '—', title: 'Lead magnet: mini-course "Cowork за 1 час"', meta: '' },
+  { id: 'MKT-003', cat: 'marketing', week: '—', session: '—', title: 'Email sequence: T-6 нед → Early Bird → T-2 нед closing', meta: '' },
+  { id: 'MKT-004', cat: 'marketing', week: '—', session: '—', title: 'Social media контент-план (Instagram / LinkedIn / Telegram)', meta: '' },
+  { id: 'MKT-005', cat: 'marketing', week: '—', session: '—', title: 'Бесплатный workshop за 4 недели до старта', meta: '' },
+  { id: 'MKT-006', cat: 'marketing', week: '—', session: '—', title: 'Гостевые подкасты / интервью для распространения', meta: '' },
+  { id: 'MKT-007', cat: 'marketing', week: '—', session: '—', title: 'Выложить Gap Analysis vs Vibe Academy как контент-материал', meta: '' },
+  { id: 'MKT-008', cat: 'marketing', week: '—', session: '—', title: 'Referral программа: -10% при приведённом друге', meta: '' },
+
+  // Content/material work (cross-cutting)
+  { id: 'CON-001', cat: 'content', week: '—', session: '—', title: 'Аудит материалов старого буткемпа: что carry-over в W4-W5', meta: '' },
+  { id: 'CON-002', cat: 'content', week: '—', session: '—', title: 'Pre-watch таймкоды: проверить актуальность ссылок 12 видео', meta: '' },
+  { id: 'CON-003', cat: 'content', week: '—', session: '—', title: 'Атрибуция YouTube-источников в LMS (12 ссылок + кредиты)', meta: '' },
+  { id: 'CON-004', cat: 'content', week: '—', session: '—', title: 'Подготовить демо-сценарии для каждой Вт + Чт сессии (12 сценариев)', meta: '' },
+  { id: 'CON-005', cat: 'content', week: '—', session: '—', title: 'Сборник кейсов из старого буткемпа для W5 (SEO / контент / аналитика)', meta: '' },
+  { id: 'CON-006', cat: 'content', week: '—', session: '—', title: 'Адаптировать VA Кожемякин-фреймворк cold outreach под CC', meta: '' },
+  { id: 'CON-007', cat: 'content', week: '—', session: '—', title: 'Подготовить материалы 30-day check-in (опрос + reminder)', meta: '' },
+  { id: 'CON-008', cat: 'content', week: '—', session: '—', title: 'Пилот живой сессии Лайв 1 в узком кругу (2-3 человека)', meta: '' },
+
+  // Content — W1-specific
+  { id: 'CON-W1-001', cat: 'content', week: 'W1', session: 'Лайв 1', title: 'Демо-расшифровки 60-мин встреч (3 шт) для блока 45-60 — основная (B2B sales) + 2 запасных', meta: 'P0 · нужны для Worked Example по формуле Сцена + Задача + Правила' },
+];
+
+const CATS = {
+  boards: { name: '🎨 Excalidraw-доски для лайвов · <a href="https://github.com/dkoraitest/ai-agent-bootcamp/tree/main/VC_Bootcamp/boards" target="_blank" style="color:#6366f1">boards/ в GitHub</a>', sort: 0 },
+  rolls: { name: '📹 Запись коротких роликов', sort: 1 },
+  hw: { name: '📝 HW briefs (домашние задания)', sort: 2 },
+  templates: { name: '📄 Шаблоны и артефакты', sort: 3 },
+  launch: { name: '🚀 Pre-launch операции', sort: 4 },
+  marketing: { name: '📢 Маркетинг и продвижение', sort: 5 },
+  content: { name: '📚 Материалы и контент', sort: 6 },
+};
+
+const API_URL = '/api/state';
+const NAME_KEY = 'cc_bootcamp_my_name_v2';
+const POLL_INTERVAL_MS = 8000;
+const PUSH_DEBOUNCE_MS = 800;
+
+let state = {};
+let activeFilter = 'all';
+let activeWeek = 'all';
+let myName = '';
+let localVersion = 0;
+let lastUpdatedAt = null;
+let lastUpdatedBy = null;
+let pushTimeout = null;
+let isInitialized = false;
+let pollTimer = null;
+let _isEditing = false;
+
+function ensureSlots() {
+  TASK_DEFS.forEach(t => {
+    if (!state[t.id]) state[t.id] = { owner: '', status: 'todo', notes: '' };
+  });
+}
+
+function setSyncIndicator(mode, text) {
+  const el = document.getElementById('syncStatus');
+  const txt = document.getElementById('syncText');
+  if (!el || !txt) return;
+  el.className = 'sync-status ' + mode;
+  txt.textContent = text;
+}
+
+function formatRelative(iso) {
+  if (!iso) return '';
+  const secs = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (secs < 5) return 'только что';
+  if (secs < 60) return secs + ' сек назад';
+  if (secs < 3600) return Math.floor(secs/60) + ' мин назад';
+  return Math.floor(secs/3600) + ' ч назад';
+}
+
+function updateSyncTime() {
+  if (!lastUpdatedAt) return;
+  const who = lastUpdatedBy ? ' · ' + lastUpdatedBy : '';
+  setSyncIndicator('online', 'Синхр. ' + formatRelative(lastUpdatedAt) + who);
+}
+
+async function pullState() {
+  try {
+    const res = await fetch(API_URL, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const remoteVersion = data.version || 0;
+    if (remoteVersion > localVersion) {
+      // Don't override fields the user is currently editing
+      const currentlyFocused = document.activeElement;
+      const focusedId = currentlyFocused && currentlyFocused.dataset && currentlyFocused.dataset.id;
+      const focusedField = currentlyFocused && (currentlyFocused.classList.contains('task-owner-input') ? 'owner' :
+                              currentlyFocused.classList.contains('task-notes-input') ? 'notes' : null);
+      const newState = data.tasks || {};
+      // Preserve focused field locally to avoid losing typing
+      if (focusedId && focusedField && state[focusedId]) {
+        if (!newState[focusedId]) newState[focusedId] = { owner: '', status: 'todo', notes: '' };
+        newState[focusedId][focusedField] = state[focusedId][focusedField] || '';
+      }
+      state = newState;
+      ensureSlots();
+      localVersion = remoteVersion;
+      lastUpdatedAt = data.updatedAt;
+      lastUpdatedBy = data.updatedBy;
+      updateStats();
+      render(true);
+    }
+    updateSyncTime();
+    return true;
+  } catch (e) {
+    setSyncIndicator('offline', '⚠ Офлайн · ' + (e.message || 'нет сети'));
+    return false;
+  }
+}
+
+async function pushState() {
+  setSyncIndicator('syncing', 'Сохранение...');
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tasks: state, updatedBy: myName || 'anonymous' }),
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    localVersion = data.version || (localVersion + 1);
+    lastUpdatedAt = data.updatedAt;
+    lastUpdatedBy = data.updatedBy;
+    updateSyncTime();
+    return true;
+  } catch (e) {
+    setSyncIndicator('offline', '⚠ Не сохранено · ' + (e.message || 'нет сети'));
+    return false;
+  }
+}
+
+function schedulePush() {
+  updateStats();
+  if (pushTimeout) clearTimeout(pushTimeout);
+  setSyncIndicator('syncing', 'Изменения... сохранятся через ' + (PUSH_DEBOUNCE_MS/1000) + ' сек');
+  pushTimeout = setTimeout(() => {
+    pushTimeout = null;
+    pushState();
+  }, PUSH_DEBOUNCE_MS);
+}
+
+function saveState() {
+  // Backwards compatibility for code that calls saveState() — push & update
+  schedulePush();
+}
+
+function updateStats() {
+  const total = TASK_DEFS.length;
+  let todo = 0, progress = 0, done = 0;
+  TASK_DEFS.forEach(t => {
+    const s = (state[t.id] || {}).status || 'todo';
+    if (s === 'todo') todo++;
+    else if (s === 'progress') progress++;
+    else if (s === 'done') done++;
+  });
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statTodo').textContent = todo;
+  document.getElementById('statProgress').textContent = progress;
+  document.getElementById('statDone').textContent = done;
+}
+
+function setFilter(filter, el) {
+  activeFilter = filter;
+  // Only deactivate sibling category filter buttons (NOT week buttons)
+  document.querySelectorAll('.filter-btn:not(.week-btn)').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+  if (filter === 'my') {
+    const name = prompt('Ваше имя для фильтра "Мои задачи":', myName || '');
+    if (name) {
+      myName = name.trim();
+      localStorage.setItem('cc_bootcamp_my_name', myName);
+    }
+  }
+  render();
+}
+
+function setWeek(week, el) {
+  activeWeek = week;
+  document.querySelectorAll('.filter-btn.week-btn').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+  render();
+}
+
+function buildDetailPanel(t) {
+  let html = '<div class="task-detail"><div class="detail-label">Что делать</div>';
+  html += '<div class="detail-text">' + escapeHtml(t.detail) + '</div>';
+  if (t.ctxRefs && t.ctxRefs.length) {
+    html += '<div class="detail-label">Связанные записи в каталоге</div><div class="detail-refs">';
+    t.ctxRefs.forEach(ref => {
+      html += '<span class="detail-ref" data-ctx="' + escapeHtml(ref) + '">' + escapeHtml(ref) + '</span>';
+    });
+    html += '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+let expandedTasks = new Set();
+
+function render(fromPoll) {
+  // Preserve focus across re-renders
+  const focused = document.activeElement;
+  const focusedId = focused && focused.dataset && focused.dataset.id;
+  const focusedField = focused && (focused.classList.contains('task-owner-input') ? 'owner' :
+                          focused.classList.contains('task-notes-input') ? 'notes' :
+                          focused.classList.contains('task-status-select') ? 'status' : null);
+  const focusedSelStart = focused && focused.selectionStart;
+  const focusedSelEnd = focused && focused.selectionEnd;
+
+  // If poll triggered render and user is actively editing — skip; we'll catch up next time
+  if (fromPoll && focused && (focused.classList.contains('task-owner-input') || focused.classList.contains('task-notes-input'))) {
+    return;
+  }
+
+  const search = (document.getElementById('searchInput').value || '').toLowerCase();
+  const list = document.getElementById('tasksList');
+  list.innerHTML = '';
+
+  const cats = Object.keys(CATS).sort((a,b) => CATS[a].sort - CATS[b].sort);
+
+  cats.forEach(cat => {
+    const tasksInCat = TASK_DEFS.filter(t => {
+      if (t.cat !== cat) return false;
+      if (activeFilter !== 'all' && activeFilter !== 'my' && t.cat !== activeFilter) return false;
+      if (activeFilter === 'my' && (state[t.id]||{}).owner !== myName) return false;
+      if (activeWeek !== 'all' && (t.week || '—') !== activeWeek) return false;
+      if (search) {
+        const hay = (t.id + ' ' + t.title + ' ' + (t.meta||'') + ' ' + (t.week||'') + ' ' + (t.session||'') + ' ' + ((state[t.id]||{}).notes||'')).toLowerCase();
+        if (!hay.includes(search)) return false;
+      }
+      return true;
+    });
+
+    if (tasksInCat.length === 0) return;
+
+    const header = document.createElement('div');
+    header.className = 'category-header';
+    const doneCount = tasksInCat.filter(t => (state[t.id]||{}).status === 'done').length;
+    header.innerHTML = '<span>' + CATS[cat].name + '</span><span class="category-count">' + doneCount + ' / ' + tasksInCat.length + '</span>';
+    list.appendChild(header);
+
+    tasksInCat.forEach(t => {
+      const s = state[t.id] || { owner: '', status: 'todo', notes: '' };
+      const row = document.createElement('div');
+      row.className = 'task-row' + (s.status === 'done' ? ' done' : '');
+
+      const weekTag = (t.week && t.week !== '—') ? `<span class="task-week-tag">${escapeHtml(t.week)}</span>` : '';
+      const sessionTag = (t.session && t.session !== '—') ? `<span class="task-session-tag">${escapeHtml(t.session)}</span>` : '';
+      const detailHtml = t.detail ? buildDetailPanel(t) : '';
+      row.innerHTML = `
+        <span class="task-id cat-${t.cat}">${escapeHtml(t.id)}</span>
+        <div class="task-title-block">
+          <div class="task-title" data-tid="${t.id}">${weekTag}${sessionTag}${escapeHtml(t.title)}</div>
+          ${t.meta ? '<div class="task-meta">' + escapeHtml(t.meta) + '</div>' : ''}
+        </div>
+        <select class="task-status-select s-${s.status}" data-id="${t.id}">
+          <option value="todo" ${s.status==='todo'?'selected':''}>К работе</option>
+          <option value="progress" ${s.status==='progress'?'selected':''}>В работе</option>
+          <option value="done" ${s.status==='done'?'selected':''}>Готово</option>
+          <option value="blocked" ${s.status==='blocked'?'selected':''}>Блок</option>
+        </select>
+        <input class="task-owner-input" data-id="${t.id}" type="text" placeholder="Имя ответственного" value="${escapeHtml(s.owner||'')}">
+        <input class="task-notes-input" data-id="${t.id}" type="text" placeholder="Заметка / ссылка" value="${escapeHtml(s.notes||'')}">
+        ${detailHtml}
+      `;
+      list.appendChild(row);
+    });
+  });
+
+  // Wire events
+  list.querySelectorAll('.task-status-select').forEach(sel => {
+    sel.addEventListener('change', e => {
+      const id = e.target.dataset.id;
+      state[id] = state[id] || {};
+      state[id].status = e.target.value;
+      schedulePush();
+      render();
+    });
+  });
+  list.querySelectorAll('.task-owner-input, .task-notes-input').forEach(inp => {
+    // Live updates while typing (debounced push handles network)
+    inp.addEventListener('input', e => {
+      const id = e.target.dataset.id;
+      const field = e.target.classList.contains('task-owner-input') ? 'owner' : 'notes';
+      state[id] = state[id] || {};
+      state[id][field] = e.target.value;
+      schedulePush();
+    });
+    inp.addEventListener('change', e => {
+      // On blur — flush trimmed value
+      const id = e.target.dataset.id;
+      const field = e.target.classList.contains('task-owner-input') ? 'owner' : 'notes';
+      state[id] = state[id] || {};
+      state[id][field] = e.target.value.trim();
+      schedulePush();
+    });
+  });
+
+  // Title click → expand/collapse detail panel
+  list.querySelectorAll('.task-title[data-tid]').forEach(el => {
+    el.addEventListener('click', e => {
+      const tid = e.currentTarget.dataset.tid;
+      const row = e.currentTarget.closest('.task-row');
+      if (row.classList.contains('expanded')) {
+        row.classList.remove('expanded');
+        expandedTasks.delete(tid);
+      } else {
+        row.classList.add('expanded');
+        expandedTasks.add(tid);
+      }
+    });
+  });
+  expandedTasks.forEach(tid => {
+    const titleEl = list.querySelector('.task-title[data-tid="' + tid + '"]');
+    if (titleEl) titleEl.closest('.task-row').classList.add('expanded');
+  });
+  // CTX ref click → navigate to catalog tab with search
+  list.querySelectorAll('.detail-ref[data-ctx]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      const ctx = e.currentTarget.dataset.ctx;
+      const catalogTab = document.querySelectorAll('.tab')[8];
+      showTab('catalog', catalogTab);
+      setTimeout(() => {
+        const frame = document.getElementById('contentFrame');
+        if (frame && frame.contentWindow) {
+          const inp = frame.contentWindow.document.querySelector('.search-input');
+          if (inp) { inp.value = ctx; inp.dispatchEvent(new Event('input')); }
+        }
+      }, 500);
+    });
+  });
+
+  // Restore focus after render
+  if (!fromPoll && focusedId && focusedField && focusedField !== 'status') {
+    const sel = `[data-id="${focusedId}"].task-${focusedField}-input`;
+    const restored = list.querySelector(sel);
+    if (restored) {
+      restored.focus();
+      try { restored.setSelectionRange(focusedSelStart || 0, focusedSelEnd || 0); } catch(e) {}
+    }
+  }
+}
+
+function escapeHtml(s) {
+  if (s == null) return '';
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function exportTasks() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'bootcamp-tasks-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+}
+
+function importTasks() {
+  const text = document.getElementById('importTextarea').value.trim();
+  if (!text) return;
+  if (!confirm('Импорт перезапишет общее состояние для всей команды. Продолжить?')) return;
+  try {
+    const parsed = JSON.parse(text);
+    if (typeof parsed !== 'object') throw new Error('Не объект');
+    state = parsed;
+    ensureSlots();
+    schedulePush();
+    render();
+    document.getElementById('importModal').classList.remove('show');
+    document.getElementById('importTextarea').value = '';
+    alert('Импорт успешен — будет синхронизирован для всей команды.');
+  } catch(e) {
+    alert('Ошибка импорта: ' + e.message);
+  }
+}
+
+function resetTasks() {
+  if (!confirm('Сбросить все задачи к начальному состоянию для ВСЕЙ команды? Это действие нельзя отменить.')) return;
+  state = {};
+  TASK_DEFS.forEach(t => state[t.id] = { owner: '', status: 'todo', notes: '' });
+  schedulePush();
+  render();
+}
+
+function updateNameDisplay() {
+  const el = document.getElementById('myNameDisplay');
+  if (el) el.textContent = myName || 'указать имя';
+}
+
+async function askName() {
+  let n = localStorage.getItem(NAME_KEY) || '';
+  if (!n) {
+    n = prompt('Как вас зовут? (видно команде в "обновлено: <имя>")', '') || '';
+    n = n.trim().slice(0, 60);
+    if (n) localStorage.setItem(NAME_KEY, n);
+  }
+  myName = n;
+  updateNameDisplay();
+  return n;
+}
+
+async function initTracker() {
+  setSyncIndicator('syncing', 'Загрузка...');
+  try { await askName(); } catch(e) { console.warn('[Tracker] askName failed:', e); }
+  ensureSlots();
+  // Initial pull — retry once on failure
+  let ok = await pullState();
+  if (!ok) {
+    console.warn('[Tracker] first pull failed, retrying in 1s...');
+    await new Promise(r => setTimeout(r, 1000));
+    ok = await pullState();
+  }
+  const filled = Object.values(state).filter(s => s.status !== 'todo' || s.owner || s.notes).length;
+  console.log('[Tracker] pullState:', ok, '| state keys:', Object.keys(state).length, '| version:', localVersion, '| filled:', filled);
+  if (filled === 0 && ok) {
+    console.warn('[Tracker] WARNING: Redis returned 0 filled tasks despite successful fetch');
+  }
+  isInitialized = true;
+  updateStats();
+  render();
+  // Polling
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(() => pullState(), POLL_INTERVAL_MS);
+  // Update relative time every second
+  setInterval(() => updateSyncTime(), 1000);
+  // Flush on tab close
+  window.addEventListener('beforeunload', () => {
+    if (pushTimeout) {
+      clearTimeout(pushTimeout);
+      // Sync push via sendBeacon for reliability
+      const blob = new Blob([JSON.stringify({ tasks: state, updatedBy: myName })], { type: 'application/json' });
+      try { navigator.sendBeacon(API_URL, blob); } catch(e) {}
+    }
+  });
+}
+
+function changeName() {
+  const n = prompt('Введите ваше имя:', myName || '');
+  if (n != null) {
+    myName = n.trim().slice(0, 60);
+    localStorage.setItem(NAME_KEY, myName);
+    updateNameDisplay();
+  }
+}
+</script>
+</body>
+</html>

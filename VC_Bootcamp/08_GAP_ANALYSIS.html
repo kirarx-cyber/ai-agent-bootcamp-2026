@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gap Analysis v2 · CC Буткемп vs Vibe Academy 2.0</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f8fafc; color: #1e293b;
+    line-height: 1.6; padding: 40px 20px 80px;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  .header { text-align: center; margin-bottom: 40px; }
+  .header h1 { font-size: 2rem; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+  .header .meta { font-size: 0.85rem; color: #94a3b8; }
+  .vs-badge {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: #ffffff; border: 1px solid #cbd5e1;
+    border-radius: 100px; padding: 8px 20px;
+    margin: 16px 0; font-size: 0.9rem;
+  }
+  .badge-our { color: #4f46e5; font-weight: 600; }
+  .badge-sep { color: #94a3b8; }
+  .badge-va { color: #d97706; font-weight: 600; }
+  .badge-version {
+    background: #dcfce7; color: #15803d;
+    border-radius: 5px; padding: 2px 8px;
+    font-size: 0.75rem; font-weight: 700;
+    margin-left: 8px;
+  }
+
+  section { margin-bottom: 48px; }
+  .section-title {
+    font-size: 1.05rem; font-weight: 600; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: #cbd5e1; }
+
+  /* Update notice */
+  .update-notice {
+    background: linear-gradient(135deg, #ede9fe 0%, #f0fdf4 100%);
+    border: 1px solid #c7d2fe;
+    border-radius: 12px;
+    padding: 18px 24px; margin-bottom: 32px;
+    display: flex; gap: 16px; align-items: flex-start;
+  }
+  .update-icon { font-size: 1.5rem; }
+  .update-text { font-size: 0.9rem; color: #334155; line-height: 1.6; }
+  .update-text strong { color: #15803d; }
+
+  /* Comparison cards */
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .compare-card {
+    background: #ffffff; border-radius: 12px;
+    padding: 24px; border: 1px solid #cbd5e1;
+  }
+  .compare-card.our { border-top: 3px solid #4f46e5; }
+  .compare-card.va { border-top: 3px solid #d97706; }
+  .compare-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 16px; }
+  .compare-card.our h3 { color: #4f46e5; }
+  .compare-card.va h3 { color: #d97706; }
+  .stat-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 7px 0; border-bottom: 1px solid #f1f5f9;
+    font-size: 0.88rem;
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { color: #94a3b8; }
+  .stat-value { color: #1e293b; font-weight: 500; text-align: right; max-width: 60%; }
+
+  /* Matrix table */
+  .matrix-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  .matrix-table th {
+    padding: 10px 14px; text-align: left;
+    font-weight: 600; font-size: 0.8rem;
+    text-transform: uppercase; letter-spacing: 0.05em;
+    color: #94a3b8;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .matrix-table th:nth-child(2) { color: #4f46e5; }
+  .matrix-table th:nth-child(3) { color: #d97706; }
+  .matrix-table td {
+    padding: 9px 14px; border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+  }
+  .matrix-table tr:last-child td { border-bottom: none; }
+  .matrix-table tr:hover td { background: #f8fafc; }
+  .matrix-table .topic { color: #334155; }
+  .matrix-table .week-badge {
+    display: inline-block;
+    background: #ede9fe; color: #4f46e5;
+    border-radius: 5px; padding: 2px 8px;
+    font-size: 0.78rem; font-weight: 600;
+  }
+  .pill-yes { display: inline-block; background: #dcfce7; color: #15803d; border-radius: 6px; padding: 2px 10px; font-size: 0.78rem; font-weight: 600; }
+  .pill-part { display: inline-block; background: #fef3c7; color: #b45309; border-radius: 6px; padding: 2px 10px; font-size: 0.78rem; font-weight: 600; }
+  .pill-no { display: inline-block; background: #f1f5f9; color: #94a3b8; border-radius: 6px; padding: 2px 10px; font-size: 0.78rem; font-weight: 500; }
+  .pill-overview { display: inline-block; background: #e0e7ff; color: #4338ca; border-radius: 6px; padding: 2px 10px; font-size: 0.78rem; font-weight: 600; }
+  .row-group td {
+    background: #f8fafc; color: #94a3b8;
+    font-size: 0.78rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 6px 14px;
+  }
+  .row-new td { background: #f0fdf4 !important; }
+  .new-marker {
+    display: inline-block;
+    background: #15803d; color: #ffffff;
+    border-radius: 4px; padding: 1px 5px;
+    font-size: 0.65rem; font-weight: 700;
+    margin-left: 6px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+
+  /* Advantage cards */
+  .adv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .adv-card { background: #ffffff; border-radius: 12px; padding: 24px; border: 1px solid #cbd5e1; }
+  .adv-card h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 14px; }
+  .adv-card.our h3 { color: #4f46e5; }
+  .adv-card.va h3 { color: #d97706; }
+  .adv-item {
+    display: flex; gap: 10px; margin-bottom: 12px;
+    font-size: 0.875rem;
+  }
+  .adv-item:last-child { margin-bottom: 0; }
+  .adv-num {
+    flex-shrink: 0; width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.72rem; font-weight: 700;
+    margin-top: 1px;
+  }
+  .our .adv-num { background: #ede9fe; color: #4f46e5; }
+  .va .adv-num { background: #fef3c7; color: #b45309; }
+  .adv-text strong { display: block; color: #1e293b; font-weight: 600; margin-bottom: 2px; }
+  .adv-text span { color: #94a3b8; font-size: 0.83rem; }
+
+  /* ICP table */
+  .icp-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  .icp-table th {
+    padding: 10px 16px; font-weight: 600; font-size: 0.8rem;
+    text-transform: uppercase; letter-spacing: 0.05em;
+    color: #94a3b8;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+  }
+  .icp-table th:nth-child(2) { color: #4f46e5; }
+  .icp-table th:nth-child(3) { color: #d97706; }
+  .icp-table td {
+    padding: 10px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+  }
+  .icp-table td:first-child { color: #94a3b8; font-size: 0.82rem; }
+  .icp-table tr:last-child td { border-bottom: none; }
+
+  /* Strategy */
+  .strategy-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .strategy-card {
+    background: #ffffff; border-radius: 12px;
+    padding: 20px; border: 1px solid #cbd5e1;
+  }
+  .strategy-card h4 {
+    font-size: 0.82rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 12px;
+  }
+  .strategy-card.done h4 { color: #15803d; }
+  .strategy-card.keep h4 { color: #4f46e5; }
+  .strategy-card.skip h4 { color: #94a3b8; }
+  .strategy-card ul { list-style: none; }
+  .strategy-card li {
+    font-size: 0.85rem; color: #64748b;
+    padding: 5px 0;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .strategy-card li:last-child { border-bottom: none; }
+  .strategy-card li::before {
+    margin-top: 2px; flex-shrink: 0; font-size: 0.75rem;
+  }
+  .strategy-card.done li::before { content: '✓'; color: #15803d; }
+  .strategy-card.keep li::before { content: '◆'; color: #4f46e5; }
+  .strategy-card.skip li::before { content: '×'; color: #94a3b8; }
+
+  /* Quote */
+  .positioning-quote {
+    background: linear-gradient(135deg, #ede9fe 0%, #f0fdf4 100%);
+    border: 1px solid #c7d2fe;
+    border-radius: 12px;
+    padding: 24px 28px; margin-bottom: 28px;
+    font-size: 1rem; color: #4338ca;
+    font-style: italic; line-height: 1.7;
+  }
+  .positioning-quote::before { content: '"'; font-size: 2rem; color: #6366f1; line-height: 0; vertical-align: -0.4em; margin-right: 4px; }
+  .positioning-quote::after { content: '"'; font-size: 2rem; color: #6366f1; line-height: 0; vertical-align: -0.4em; margin-left: 4px; }
+
+  /* Pillars */
+  .pillars-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .pillar-card {
+    background: #ffffff; border-radius: 10px;
+    padding: 16px; border: 1px solid #c7d2fe;
+    text-align: center;
+  }
+  .pillar-label {
+    font-size: 0.72rem; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  .pillar-text { font-size: 0.9rem; color: #4f46e5; font-weight: 600; line-height: 1.4; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Gap Analysis v2</h1>
+    <div class="vs-badge">
+      <span class="badge-our">AI Agent Bootcamp (CC v2)</span>
+      <span class="badge-version">UPDATED</span>
+      <span class="badge-sep">vs</span>
+      <span class="badge-va">Vibe Academy 2.0</span>
+    </div>
+    <div class="meta">2026-04-28 · обновлено после релиза программы v2</div>
+  </div>
+
+  <!-- Update notice -->
+  <section>
+    <div class="update-notice">
+      <div class="update-icon">🔄</div>
+      <div class="update-text">
+        Гэп-анализ обновлён под программу v2. По итогам прошлой версии анализа мы <strong>добавили в курс</strong> то, чего у нас не было: RAG, n8n обзорно, доменные кейсы (маркетинг/продажи/продукт/аналитика), AI-mindset блок, Личная ОС в W3. Также пересмотрена аудитория — фокус сместился на начинающих предпринимателей/маркетологов. Многие гэпы закрыты — что осталось и где наши сильные стороны, см. ниже.
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. Structure -->
+  <section>
+    <div class="section-title">1. Структура программ — после v2</div>
+    <div class="compare-grid">
+      <div class="compare-card our">
+        <h3>Наш CC Буткемп v2</h3>
+        <div class="stat-row"><span class="stat-label">Длительность</span><span class="stat-value">6 недель (12 мая – 18 июня)</span></div>
+        <div class="stat-row"><span class="stat-label">Лайв-сессий</span><span class="stat-value">12 + Demo Day</span></div>
+        <div class="stat-row"><span class="stat-label">Длина сессии</span><span class="stat-value">90 мин (15-мин блоки)</span></div>
+        <div class="stat-row"><span class="stat-label">Фокус</span><span class="stat-value">Claude Code (вглубь) + доменные кейсы</span></div>
+        <div class="stat-row"><span class="stat-label">Аудитория</span><span class="stat-value">Начинающие предприниматели, маркетологи, менеджеры</span></div>
+        <div class="stat-row"><span class="stat-label">Уровень</span><span class="stat-value">Начальный (первая ценность к концу W1)</span></div>
+        <div class="stat-row"><span class="stat-label">Спикеры</span><span class="stat-value">1–2</span></div>
+        <div class="stat-row"><span class="stat-label">Стек</span><span class="stat-value">CC + Cowork + MCP + RAG; n8n обзорно; Midjourney/Runway/HeyGen упоминаются в W5</span></div>
+      </div>
+      <div class="compare-card va">
+        <h3>Vibe Academy 2.0</h3>
+        <div class="stat-row"><span class="stat-label">Длительность</span><span class="stat-value">3 месяца (май–август)</span></div>
+        <div class="stat-row"><span class="stat-label">Лайв-сессий</span><span class="stat-value">~24–26</span></div>
+        <div class="stat-row"><span class="stat-label">Длина сессии</span><span class="stat-value">2–2.5ч</span></div>
+        <div class="stat-row"><span class="stat-label">Фокус</span><span class="stat-value">CC + n8n + AI-маркетинг + mindset</span></div>
+        <div class="stat-row"><span class="stat-label">Аудитория</span><span class="stat-value">Предприниматели, маркетологи</span></div>
+        <div class="stat-row"><span class="stat-label">Уровень</span><span class="stat-value">Начальный–средний</span></div>
+        <div class="stat-row"><span class="stat-label">Спикеры</span><span class="stat-value">6+ специалистов</span></div>
+        <div class="stat-row"><span class="stat-label">Стек</span><span class="stat-value">CC + Cursor + n8n (модуль) + OpenClaw + Midjourney + Runway + HeyGen</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Matrix updated -->
+  <section>
+    <div class="section-title">2. Матрица пересечений после v2</div>
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th>Тема</th>
+          <th>Наш буткемп</th>
+          <th>Vibe Academy</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="row-group"><td colspan="3">Покрыто у обоих</td></tr>
+        <tr><td class="topic">AI-mindset / промптинг</td><td><span class="week-badge">W1</span></td><td><span class="pill-yes">✓ Модуль 1</span></td></tr>
+        <tr><td class="topic">Claude.ai / Chat / Projects / Cowork</td><td><span class="week-badge">W1</span></td><td><span class="pill-yes">✓ Модуль 2</span></td></tr>
+        <tr><td class="topic">Cursor + Claude Code базово</td><td><span class="week-badge">W2</span></td><td><span class="pill-yes">✓ Модуль 2</span></td></tr>
+        <tr><td class="topic">CLAUDE.md / Skills / Commands</td><td><span class="week-badge">W3</span></td><td><span class="pill-part">~ упоминается</span></td></tr>
+        <tr><td class="topic">MCP-интеграции</td><td><span class="week-badge">W4</span></td><td><span class="pill-yes">✓ Модуль 2</span></td></tr>
+        <tr><td class="topic">24/7 агенты / автоматизации</td><td><span class="week-badge">W4</span></td><td><span class="pill-yes">✓ Модуль 2</span></td></tr>
+        <tr><td class="topic">Демо-день</td><td><span class="week-badge">W6</span></td><td><span class="pill-yes">✓ Модуль 5</span></td></tr>
+
+        <tr class="row-group"><td colspan="3">Только у нас (глубина)</td></tr>
+        <tr><td class="topic">Context Engineering как отдельная дисциплина</td><td><span class="week-badge">W3</span></td><td><span class="pill-no">нет</span></td></tr>
+        <tr><td class="topic">Уровни доверия к агенту (read-only / soft / hard)</td><td><span class="week-badge">W4</span></td><td><span class="pill-no">нет</span></td></tr>
+        <tr><td class="topic">CC Hooks (security + observability)</td><td><span class="week-badge">W6</span></td><td><span class="pill-no">нет</span></td></tr>
+        <tr><td class="topic">Multi-agent / Agent Teams (обзор)</td><td><span class="week-badge">W6</span></td><td><span class="pill-no">нет</span></td></tr>
+        <tr><td class="topic">Sub-agent паттерны</td><td><span class="week-badge">W6</span></td><td><span class="pill-no">нет</span></td></tr>
+        <tr><td class="topic">git как страховка / параллельные UI варианты</td><td><span class="week-badge">W2</span></td><td><span class="pill-no">нет</span></td></tr>
+        <tr><td class="topic">Worked-example → fading scaffolding (CLT)</td><td><span class="week-badge">все</span></td><td><span class="pill-no">не явно</span></td></tr>
+
+        <tr class="row-group"><td colspan="3">Темы, которые мы добавили после v1 анализа</td></tr>
+        <tr class="row-new">
+          <td class="topic">RAG / базы знаний <span class="new-marker">v2</span></td>
+          <td><span class="week-badge">W4</span></td>
+          <td><span class="pill-yes">✓ Модуль 3 (через n8n)</span></td>
+        </tr>
+        <tr class="row-new">
+          <td class="topic">n8n / визуальное программирование <span class="new-marker">v2</span></td>
+          <td><span class="pill-overview">обзорно (1 сессия) + материалы старого буткемпа</span></td>
+          <td><span class="pill-yes">✓ Модуль 3 (полный)</span></td>
+        </tr>
+        <tr class="row-new">
+          <td class="topic">AI-маркетинг кейсы (контент-фабрика, креативы) <span class="new-marker">v2</span></td>
+          <td><span class="week-badge">W5</span></td>
+          <td><span class="pill-yes">✓ Модуль 4</span></td>
+        </tr>
+        <tr class="row-new">
+          <td class="topic">Cold outreach / sales-кейсы <span class="new-marker">v2</span></td>
+          <td><span class="week-badge">W5</span></td>
+          <td><span class="pill-yes">✓ Модуль 4</span></td>
+        </tr>
+        <tr class="row-new">
+          <td class="topic">Аналитика (дашборды, отчёты) <span class="new-marker">v2</span></td>
+          <td><span class="week-badge">W5</span></td>
+          <td><span class="pill-yes">✓ Модуль 4</span></td>
+        </tr>
+        <tr class="row-new">
+          <td class="topic">Прототипирование продукта <span class="new-marker">v2</span></td>
+          <td><span class="week-badge">W5</span></td>
+          <td><span class="pill-part">~ через CC</span></td>
+        </tr>
+        <tr class="row-new">
+          <td class="topic">Личная ОС на CLAUDE.md <span class="new-marker">v2</span></td>
+          <td><span class="week-badge">W3</span></td>
+          <td><span class="pill-yes">✓ Дипдайв (Кирилл)</span></td>
+        </tr>
+        <tr class="row-new">
+          <td class="topic">AI-mindset как отдельный блок <span class="new-marker">v2</span></td>
+          <td><span class="week-badge">W1 + бонус</span></td>
+          <td><span class="pill-yes">✓ Бонус трек</span></td>
+        </tr>
+        <tr class="row-new">
+          <td class="topic">Внешние медиа-инструменты (Midjourney/Runway/HeyGen) <span class="new-marker">v2</span></td>
+          <td><span class="pill-overview">обзорно в W5 кейсах</span></td>
+          <td><span class="pill-yes">✓ доп. урок</span></td>
+        </tr>
+
+        <tr class="row-group"><td colspan="3">Сознательно остаётся "только у них"</td></tr>
+        <tr><td class="topic">Полный модуль AI-маркетинга (множество тренеров)</td><td><span class="pill-no">нет</span></td><td><span class="pill-yes">✓ Модуль 4</span></td></tr>
+        <tr><td class="topic">OpenClaw / Perplexity Computer / Claude Channels</td><td><span class="pill-no">нет</span></td><td><span class="pill-yes">✓ Модуль 2</span></td></tr>
+        <tr><td class="topic">Yandex.Direct / VK реклама</td><td><span class="pill-no">нет</span></td><td><span class="pill-yes">✓ Модуль 4</span></td></tr>
+        <tr><td class="topic">Длительный формат / 3 месяца на усвоение</td><td><span class="pill-no">6 недель</span></td><td><span class="pill-yes">✓ 3 месяца</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 3. Advantages updated -->
+  <section>
+    <div class="section-title">3. Преимущества (актуально для v2)</div>
+    <div class="adv-grid">
+      <div class="adv-card our">
+        <h3>Наши уникальные преимущества</h3>
+        <div class="adv-item">
+          <div class="adv-num">1</div>
+          <div class="adv-text">
+            <strong>CC Hooks как production layer</strong>
+            <span>Готовые guard.py + log.py для копирования. Security audit + observability за одну сессию W6. Ничего подобного у VA нет.</span>
+          </div>
+        </div>
+        <div class="adv-item">
+          <div class="adv-num">2</div>
+          <div class="adv-text">
+            <strong>Multi-agent / Agent Teams (обзор)</strong>
+            <span>В W6 даём концептуальный обзор Subagents vs Teams + 3-уровневая иерархия. У VA эта тема отсутствует целиком.</span>
+          </div>
+        </div>
+        <div class="adv-item">
+          <div class="adv-num">3</div>
+          <div class="adv-text">
+            <strong>Context Engineering как отдельная дисциплина</strong>
+            <span>W3 целиком: Big Three, R&D, MCP audit, 4-квадрантная карта Skills/MCP/Commands/Subagents. У VA — упоминается, не разбирается.</span>
+          </div>
+        </div>
+        <div class="adv-item">
+          <div class="adv-num">4</div>
+          <div class="adv-text">
+            <strong>Pedagogy framework как призма</strong>
+            <span>Backward Design + Action Mapping + Merrill + CLT + Make It Stick + Wes Kao. Каждая сессия — 6 блоков по 15 мин с worked-example sequences и retrieval-моментами.</span>
+          </div>
+        </div>
+        <div class="adv-item">
+          <div class="adv-num">5</div>
+          <div class="adv-text">
+            <strong>30-day behavior measurement (Kirkpatrick L3)</strong>
+            <span>Цель — 70%+ участников запускают агента ≥5 раз/нед через 30 дней после Demo Day. VA измеряет до L2 (completion).</span>
+          </div>
+        </div>
+        <div class="adv-item">
+          <div class="adv-num">6</div>
+          <div class="adv-text">
+            <strong>Доменные тройки + peer review</strong>
+            <span>Фиксированные тройки на 6 недель по доменной зоне (маркетологи к маркетологам) — даёт более глубокий feedback. У VA peer review не выделен.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="adv-card va">
+        <h3>Их преимущества (после v2)</h3>
+        <div class="adv-item">
+          <div class="adv-num">1</div>
+          <div class="adv-text">
+            <strong>Полный AI-маркетинг модуль</strong>
+            <span>3+ сессий с Кумаром Виасом и приглашёнными — фабрика креативов, аналитика рекламы, ROMI-кейсы. У нас — обзорные кейсы в W5.</span>
+          </div>
+        </div>
+        <div class="adv-item">
+          <div class="adv-num">2</div>
+          <div class="adv-text">
+            <strong>n8n как полноценный модуль</strong>
+            <span>Интерфейс, импорт workflow, RAG через n8n, MCP-интеграция. У нас — 1 обзорная сессия + материалы старого буткемпа как опция.</span>
+          </div>
+        </div>
+        <div class="adv-item">
+          <div class="adv-num">3</div>
+          <div class="adv-text">
+            <strong>Длина — 3 месяца vs 6 недель</strong>
+            <span>Больше времени на усвоение, больше сессий, больше кейсов. Наш 6-недельный формат компенсирует депольно темпом.</span>
+          </div>
+        </div>
+        <div class="adv-item">
+          <div class="adv-num">4</div>
+          <div class="adv-text">
+            <strong>Узкоспециализированные тренеры</strong>
+            <span>6+ спикеров под разные темы (cold outreach, маркетинг, n8n, общая база). У нас — 1-2 ведущих.</span>
+          </div>
+        </div>
+        <div class="adv-item">
+          <div class="adv-num">5</div>
+          <div class="adv-text">
+            <strong>OpenClaw / Perplexity Computer / Claude Channels</strong>
+            <span>Знакомство с тремя дополнительными агентскими средами. У нас — только CC + Cowork.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. ICP -->
+  <section>
+    <div class="section-title">4. Целевые аудитории (схожи после v2)</div>
+    <table class="icp-table">
+      <thead>
+        <tr><th></th><th>Наш буткемп v2</th><th>Vibe Academy</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Идеальный участник</td><td>Начинающий предприниматель / маркетолог / менеджер с задачей делегировать рутину</td><td>Предприниматель / маркетолог / менеджер с готовностью внедрять AI</td></tr>
+        <tr><td>Технический уровень</td><td>Начальный</td><td>Начальный–средний</td></tr>
+        <tr><td>Мотивация</td><td>1 рабочий кейс на собственных данных к концу 6 недель + продолжение использования</td><td>Несколько работающих автоматизаций + широкий toolkit</td></tr>
+        <tr><td>Глубина vs Ширина</td><td>Глубина в CC + 4 доменных кейса</td><td>Ширина (CC + n8n + маркетинг + media) + длина</td></tr>
+        <tr><td>Ожидаемый выход</td><td>CC-агент в работе 5+ раз/нед через 30 дней</td><td>Toolkit для разных задач, портфолио кейсов</td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top: 14px; padding: 12px 16px; background: #f8fafc; border-radius: 8px; font-size: 0.875rem; color: #64748b; border-left: 3px solid #c7d2fe;">
+      После v2 наши ICP <strong style="color: #1e293b;">пересеклись</strong> — оба курса для не-технических предпринимателей. Различие: <strong style="color: #4f46e5;">мы — короткий и глубокий, они — длинный и широкий.</strong>
+    </div>
+  </section>
+
+  <!-- 5. Strategy retrospective -->
+  <section>
+    <div class="section-title">5. Action items из v1 анализа — что сделали</div>
+    <div class="strategy-grid">
+      <div class="strategy-card done">
+        <h4>Сделано в v2</h4>
+        <ul>
+          <li>RAG-блок добавлен в W4 (R4.2 ролик + сессия)</li>
+          <li>Доменные кейсы W5 (маркетинг/продажи/продукт/аналитика)</li>
+          <li>AI-mindset мини-блок в W1 (Вт-сессия)</li>
+          <li>Личная ОС как W3 практика (HW3 + R3.4)</li>
+          <li>Аудитория пересмотрена — фокус на начинающих</li>
+          <li>n8n добавлен обзорно (1 сессия Чт W4)</li>
+          <li>Внешние медиа-инструменты упомянуты в W5</li>
+        </ul>
+      </div>
+      <div class="strategy-card keep">
+        <h4>Сохраняем как differentiator</h4>
+        <ul>
+          <li>CC Hooks (W6) — единственный курс с production-layer</li>
+          <li>Multi-agent обзорно (W6)</li>
+          <li>Context Engineering (W3) — самостоятельная дисциплина</li>
+          <li>Pedagogy framework (worked-example, 15-мин блоки, retrieval, callbacks)</li>
+          <li>30-day behavior measurement</li>
+          <li>Доменные тройки для peer review</li>
+          <li>6 недель vs 3 месяца — наша скорость и фокус</li>
+        </ul>
+      </div>
+      <div class="strategy-card skip">
+        <h4>Сознательно не идём</h4>
+        <ul>
+          <li>Полный AI-маркетинг модуль — другая аудитория тренеров</li>
+          <li>n8n как самостоятельный модуль — не наш стек</li>
+          <li>OpenClaw / Perplexity Computer — сторонние</li>
+          <li>Yandex.Direct / VK — узко-региональное</li>
+          <li>3 месяца длины — наша ставка на скорость</li>
+          <li>Multi-agent в production (L2-L3) — out of scope для начинающих</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Positioning -->
+  <section>
+    <div class="section-title">6. Позиционирование после v2</div>
+    <div class="positioning-quote">
+      Vibe Academy — это 3 месяца по многим инструментам с командой узких экспертов. Наш буткемп — это 6 недель глубокого погружения в Claude Code: от первого скрипта до production-ready агента в вашей доменной зоне с CC Hooks, MCP/RAG-интеграциями и pedagogy-обоснованной структурой. Вы выйдете с одним работающим продуктом, который используете каждый день — а не с набором инструментов, которые надо ещё научиться комбинировать.
+    </div>
+    <div class="pillars-grid">
+      <div class="pillar-card">
+        <div class="pillar-label">Глубина</div>
+        <div class="pillar-text">Один стек<br>максимально вглубь</div>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-label">Применимость</div>
+        <div class="pillar-text">Кейс на собственных<br>данных, не учебных</div>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-label">Производство</div>
+        <div class="pillar-text">CC Hooks +<br>уровни доверия к агенту</div>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-label">Поведение</div>
+        <div class="pillar-text">30-day measurement<br>не "сдал курс — забыл"</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Open items -->
+  <section>
+    <div class="section-title">7. Что осталось open после v2</div>
+    <table class="icp-table">
+      <thead>
+        <tr><th>Тема</th><th>Статус</th><th>Решение</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>AI-маркетинг как полный модуль</td>
+          <td><span class="pill-no">не закрываем</span></td>
+          <td>Не наш фокус. Закрываем 2-3 кейсами в W5, остальное — материалы старого буткемпа как опция.</td>
+        </tr>
+        <tr>
+          <td>n8n как полный модуль</td>
+          <td><span class="pill-no">не закрываем</span></td>
+          <td>Сознательно. 1 обзорная сессия + 8 недель материалов из старого буткемпа в self-study.</td>
+        </tr>
+        <tr>
+          <td>Multi-agent на L2-L3</td>
+          <td><span class="pill-no">advanced track</span></td>
+          <td>Out of scope для базовой когорты. В Cohort VIP — доступ к advanced материалам.</td>
+        </tr>
+        <tr>
+          <td>Длительность для усвоения</td>
+          <td><span class="pill-part">митигировано</span></td>
+          <td>30-day check-in + alumni-канал + материалы остаются доступны 1-2 года.</td>
+        </tr>
+        <tr>
+          <td>Узкоспециализированные гости</td>
+          <td><span class="pill-part">митигировано</span></td>
+          <td>2-3 гостя на Demo Day; YT-источники как pre-watch с конкретных экспертов (Saraev, IndyDevDan, Pope, Cole Medin).</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+</div>
+</body>
+</html>

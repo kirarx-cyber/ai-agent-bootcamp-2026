@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Agent Bootcamp · Программа с методологической призмой</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f8fafc; color: #1e293b; line-height: 1.6;
+    padding: 40px 20px 80px;
+  }
+  .container { max-width: 1280px; margin: 0 auto; }
+
+  .header { text-align: center; margin-bottom: 40px; }
+  .header h1 { font-size: 2.2rem; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+  .header .subtitle { color: #4f46e5; font-size: 1rem; font-weight: 500; }
+  .header .meta { font-size: 0.82rem; color: #94a3b8; margin-top: 6px; }
+
+  section { margin-bottom: 56px; }
+  .section-title {
+    font-size: 1.05rem; font-weight: 600; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: #cbd5e1; }
+
+  /* End-state hero */
+  .end-state {
+    background: linear-gradient(135deg, #f5f3ff 0%, #f0fdf4 100%);
+    border: 1px solid #4338ca; border-radius: 14px;
+    padding: 24px 28px;
+  }
+  .end-state-label {
+    font-size: 0.74rem; color: #4f46e5; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px;
+  }
+  .end-state-text { font-size: 1.05rem; color: #3730a3; line-height: 1.55; }
+  .end-state-metric { margin-top: 12px; padding-top: 12px; border-top: 1px solid #312e81; font-size: 0.86rem; color: #4338ca; }
+  .end-state-metric strong { color: #15803d; }
+
+  /* Profile cards */
+  .profile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+  .profile-card { background: #ffffff; border-radius: 12px; padding: 20px; border: 1px solid #cbd5e1; }
+  .profile-card .label { font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .profile-card .value { font-size: 0.92rem; color: #1e293b; line-height: 1.5; }
+
+  /* Format strip */
+  .format-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .format-pill { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 16px; text-align: center; }
+  .format-pill .num { font-size: 1.4rem; font-weight: 700; color: #4f46e5; line-height: 1; margin-bottom: 4px; }
+  .format-pill .lbl { font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* Pedagogy panel */
+  .pedagogy-panel {
+    background: #f8fafc; border: 1px solid #312e81;
+    border-radius: 10px; padding: 14px 18px;
+    margin-bottom: 16px;
+  }
+  .pedagogy-label { font-size: 0.7rem; color: #4f46e5; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .pedagogy-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; font-size: 0.82rem; }
+  .pedagogy-item { color: #334155; }
+  .pedagogy-item strong { color: #4f46e5; font-weight: 600; }
+
+  /* Roadmap */
+  .roadmap { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .roadmap-cell {
+    background: #ffffff; border: 1px solid #cbd5e1; border-top: 3px solid #818cf8;
+    border-radius: 10px; padding: 14px 12px; text-align: center;
+  }
+  .roadmap-cell .week-num { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .roadmap-cell .week-title { font-size: 0.86rem; color: #0f172a; font-weight: 600; line-height: 1.3; margin-bottom: 8px; min-height: 2.6em; }
+  .roadmap-cell .week-deliverable { font-size: 0.7rem; color: #4f46e5; line-height: 1.3; border-top: 1px solid #cbd5e1; padding-top: 8px; }
+
+  /* Week */
+  .week {
+    background: #f1f5f9; border: 1px solid #e2e8f0;
+    border-radius: 14px; padding: 28px;
+    margin-bottom: 32px;
+  }
+  .week-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 24px; padding-bottom: 20px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .week-id { background: #ede9fe; color: #4f46e5; border-radius: 8px; padding: 4px 10px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; margin-right: 12px; vertical-align: middle; }
+  .week-name { font-size: 1.4rem; font-weight: 700; color: #0f172a; display: inline-block; }
+  .week-tagline { font-size: 0.9rem; color: #94a3b8; margin-top: 8px; max-width: 700px; }
+
+  .week-outcome {
+    background: linear-gradient(135deg, #ede9fe 0%, #f5f3ff 100%);
+    border-radius: 8px; padding: 12px 16px;
+    font-size: 0.85rem; color: #4338ca;
+    max-width: 320px; flex-shrink: 0;
+  }
+  .week-outcome strong { color: #15803d; display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .week-outcome .observable { display: block; margin-top: 6px; font-size: 0.74rem; color: #4f46e5; }
+
+  .block-label {
+    font-size: 0.74rem; color: #94a3b8; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 12px; margin-top: 24px;
+  }
+  .block-label:first-child { margin-top: 0; }
+  .block-label.hero { color: #4f46e5; }
+
+  /* Session */
+  .session {
+    background: #ffffff; border-radius: 10px;
+    padding: 20px; margin-bottom: 14px;
+    border-left: 3px solid #4338ca;
+  }
+  .session-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+  .session-day { font-size: 0.72rem; color: #4f46e5; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+  .session-duration { font-size: 0.72rem; color: #94a3b8; }
+  .session-title { font-size: 1.05rem; color: #0f172a; font-weight: 600; margin-bottom: 14px; }
+
+  /* Retrieval moment */
+  .retrieval {
+    background: #fef3c7; border-left: 2px solid #f59e0b;
+    border-radius: 6px; padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 0.82rem; color: #b45309;
+  }
+  .retrieval-label { font-size: 0.7rem; color: #d97706; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+
+  /* Callback */
+  .callback {
+    background: #dcfce733; border-left: 2px solid #22c55e;
+    border-radius: 6px; padding: 10px 14px;
+    margin-top: 10px;
+    font-size: 0.82rem; color: #15803d;
+  }
+  .callback-label { font-size: 0.7rem; color: #15803d; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+
+  /* 15-min blocks */
+  .timing-blocks { margin-top: 12px; }
+  .timing-block {
+    display: grid; grid-template-columns: 80px 100px 1fr;
+    gap: 12px; align-items: start;
+    padding: 8px 0; border-bottom: 1px solid #e2e8f0;
+    font-size: 0.84rem;
+  }
+  .timing-block:last-child { border-bottom: none; }
+  .tb-time { color: #94a3b8; font-family: monospace; font-size: 0.78rem; padding-top: 2px; }
+  .tb-type {
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.05em; padding: 2px 6px; border-radius: 4px;
+    text-align: center; height: fit-content; padding-top: 3px; padding-bottom: 3px;
+  }
+  .tb-type.demo { background: #ede9fe; color: #4f46e5; }
+  .tb-type.partial { background: #fef3c7; color: #b45309; }
+  .tb-type.self { background: #dcfce7; color: #15803d; }
+  .tb-type.discuss { background: #ffffff; color: #94a3b8; border: 1px solid #cbd5e1; }
+  .tb-type.recap { background: #fee2e2; color: #b91c1c; }
+  .tb-type.wrap { background: #ffffff; color: #334155; }
+  .tb-content { color: #334155; line-height: 1.5; }
+  .tb-content em { color: #94a3b8; font-style: italic; }
+
+  /* Worked example sequence */
+  .scaffold-sequence {
+    background: #f8fafc; border-radius: 8px;
+    padding: 14px 16px; margin-top: 12px;
+    font-size: 0.84rem;
+  }
+  .scaffold-label { font-size: 0.7rem; color: #4f46e5; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .scaffold-row { display: grid; grid-template-columns: 100px 1fr; gap: 10px; padding: 4px 0; }
+  .scaffold-stage { font-size: 0.74rem; font-weight: 600; }
+  .scaffold-stage.worked { color: #4f46e5; }
+  .scaffold-stage.partial { color: #b45309; }
+  .scaffold-stage.self { color: #15803d; }
+  .scaffold-text { color: #334155; line-height: 1.5; }
+
+  /* Short rolls */
+  .rolls-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .roll {
+    background: #f8fafc; border: 1px solid #e2e8f0;
+    border-radius: 10px; padding: 14px 16px;
+    border-left: 3px solid #f59e0b;
+  }
+  .roll-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .roll-num { background: #fef3c7; color: #b45309; border-radius: 6px; padding: 1px 8px; font-size: 0.7rem; font-weight: 700; }
+  .roll-duration { font-size: 0.7rem; color: #94a3b8; }
+  .roll-title { font-size: 0.9rem; color: #0f172a; font-weight: 600; margin-bottom: 8px; }
+  .roll-outline { list-style: none; padding-left: 0; }
+  .roll-outline li {
+    font-size: 0.78rem; color: #94a3b8;
+    padding: 2px 0 2px 14px; position: relative; line-height: 1.5;
+  }
+  .roll-outline li::before { content: '·'; position: absolute; left: 4px; color: #d97706; font-weight: 700; }
+  .roll-source { font-size: 0.7rem; color: #94a3b8; margin-top: 6px; font-family: monospace; }
+  .roll-action {
+    font-size: 0.72rem; color: #15803d;
+    margin-top: 8px; padding-top: 6px;
+    border-top: 1px dashed #14532d;
+  }
+  .roll-action::before { content: '→ '; color: #15803d; font-weight: 700; }
+
+  /* Sources */
+  .sources-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .source-mini {
+    background: #f8fafc; border-radius: 8px; padding: 10px 14px;
+    border-left: 2px solid #f59e0b; font-size: 0.82rem;
+  }
+  .source-mini.material { border-left-color: #15803d; }
+  .source-mini-author { font-size: 0.7rem; color: #d97706; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+  .source-mini.material .source-mini-author { color: #15803d; }
+  .source-mini-title { color: #1e293b; font-weight: 500; margin: 3px 0 4px; }
+  .source-mini-use { color: #94a3b8; font-size: 0.78rem; line-height: 1.4; }
+  .source-mini a { color: #94a3b8; font-size: 0.7rem; font-family: monospace; text-decoration: none; }
+
+  /* Assignment */
+  .assignment {
+    background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+    border: 1px solid #14532d;
+    border-radius: 10px; padding: 14px 18px;
+    font-size: 0.85rem;
+  }
+  .assignment-label { font-size: 0.7rem; color: #15803d; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .assignment-content { color: #334155; }
+  .assignment-checklist { margin-top: 8px; padding-left: 18px; color: #94a3b8; }
+  .assignment-checklist li { padding: 2px 0; }
+
+  /* Legend */
+  .legend {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    background: #f1f5f9; border-radius: 10px;
+    padding: 12px 16px; margin-bottom: 20px;
+    font-size: 0.78rem;
+  }
+  .legend-item { display: flex; align-items: center; gap: 8px; color: #94a3b8; }
+  .legend-bar { width: 14px; height: 4px; border-radius: 2px; }
+  .legend-bar.demo { background: #4338ca; }
+  .legend-bar.partial { background: #f59e0b; }
+  .legend-bar.self { background: #22c55e; }
+  .legend-bar.recap { background: #ef4444; }
+
+  /* TOC */
+  .toc {
+    background: #f1f5f9; border: 1px solid #e2e8f0;
+    border-radius: 10px; padding: 10px;
+    display: flex; gap: 6px; flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  .toc a {
+    background: #ffffff; color: #94a3b8;
+    border-radius: 6px; padding: 4px 10px;
+    font-size: 0.78rem; text-decoration: none;
+  }
+  .toc a:hover { background: #ede9fe; color: #4f46e5; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>AI Agent Bootcamp</h1>
+    <div class="subtitle">Программа v3 · обогащено методологической призмой (Backward Design + Action Mapping + Merrill + CLT + Make It Stick + Wes Kao)</div>
+    <div class="meta">2026-04-27 · Phase 5 of regeneration</div>
+  </div>
+
+  <!-- 30-day end state (Backward Design) -->
+  <section>
+    <div class="section-title">End-state выпускника · 30 дней после курса</div>
+    <div class="end-state">
+      <div class="end-state-label">Backward Design — от чего проектируем</div>
+      <div class="end-state-text">Через 6 недель + 30 дней: участник <strong>использует CC-агента в своей доменной зоне 5+ раз/неделю</strong> в реальной работе. Имеет 1 рабочий кейс, развёрнутый и интегрированный с его задачами (маркетинг / продажи / продукт / аналитика).</div>
+      <div class="end-state-metric">
+        <strong>Метрика 30 дней:</strong> self-report + LMS check-in. Целевой rate: 70%+ участников отчитываются о ≥5 запусков/нед на 30-й день.
+      </div>
+    </div>
+  </section>
+
+  <!-- Audience + format -->
+  <section>
+    <div class="section-title">Аудитория · фокус · формат</div>
+    <div class="profile-grid">
+      <div class="profile-card">
+        <div class="label">ICP</div>
+        <div class="value">Начинающие предприниматели, маркетологи, менеджеры. Технического бэкграунда не предполагается.</div>
+      </div>
+      <div class="profile-card">
+        <div class="label">Уровень и темп</div>
+        <div class="value">Начальный. Первая практическая ценность — уже к концу W1 (митигация drop-on-W2).</div>
+      </div>
+      <div class="profile-card">
+        <div class="label">Главный инструмент</div>
+        <div class="value">Claude Code (вглубь). IDE — обзорно. Кодинг-агенты как класс: CC, Codex.</div>
+      </div>
+    </div>
+    <div class="format-strip">
+      <div class="format-pill"><div class="num">6</div><div class="lbl">недель</div></div>
+      <div class="format-pill"><div class="num">12</div><div class="lbl">лайв-сессий</div></div>
+      <div class="format-pill"><div class="num">~25</div><div class="lbl">коротких роликов</div></div>
+      <div class="format-pill"><div class="num">6</div><div class="lbl">мини-заданий</div></div>
+      <div class="format-pill"><div class="num">1</div><div class="lbl">демо-день</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="legend">
+      <div class="legend-item"><span class="legend-bar recap"></span>Recap / retrieval (CLT — usable)</div>
+      <div class="legend-item"><span class="legend-bar demo"></span>Worked example (CLT — Sweller)</div>
+      <div class="legend-item"><span class="legend-bar partial"></span>Partial scaffold (fading)</div>
+      <div class="legend-item"><span class="legend-bar self"></span>Self practice</div>
+    </div>
+    <div class="toc">
+      <a href="#w1">W1 · Mindset + Cowork</a>
+      <a href="#w2">W2 · Vibe coding в CC</a>
+      <a href="#w3">W3 · Context Engineering</a>
+      <a href="#w4">W4 · MCP · RAG · n8n</a>
+      <a href="#w5">W5 · Доменные кейсы</a>
+      <a href="#w6">W6 · Production + Демо</a>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-title">Маршрут · по неделям с win-moment</div>
+    <div class="roadmap">
+      <div class="roadmap-cell"><div class="week-num">W1</div><div class="week-title">AI mindset + Chat → Cowork</div><div class="week-deliverable">1-я Cowork-автоматизация</div></div>
+      <div class="roadmap-cell"><div class="week-num">W2 · WIN</div><div class="week-title">Vibe coding в Claude Code</div><div class="week-deliverable">Mini-app + публичный share</div></div>
+      <div class="roadmap-cell"><div class="week-num">W3</div><div class="week-title">Context · Skills</div><div class="week-deliverable">Личная ОС + 2 Skills</div></div>
+      <div class="roadmap-cell"><div class="week-num">W4</div><div class="week-title">MCP · RAG · n8n</div><div class="week-deliverable">Агент с базой знаний</div></div>
+      <div class="roadmap-cell"><div class="week-num">W5</div><div class="week-title">Доменные кейсы</div><div class="week-deliverable">1 рабочий кейс</div></div>
+      <div class="roadmap-cell"><div class="week-num">W6</div><div class="week-title">Production + Демо</div><div class="week-deliverable">Защита проекта</div></div>
+    </div>
+  </section>
+
+  <!-- ============ W1 ============ -->
+  <div class="week" id="w1">
+    <div class="week-header">
+      <div>
+        <span class="week-id">W1</span>
+        <span class="week-name">AI mindset + Chat → Cowork</span>
+        <div class="week-tagline">Лесенка от обычного чата к Cowork. На Вт — mindset и промпт-формула. На Чт — переход в Cowork и первая автоматизация без кода.</div>
+      </div>
+      <div class="week-outcome">
+        <strong>Week-level end-state</strong>
+        Развёрнут Cowork. Есть 1 работающая автоматизация под рутинную задачу из личной работы.
+        <span class="observable">Observable: участник делится скрином/видео в группе</span>
+      </div>
+    </div>
+
+    <div class="pedagogy-panel">
+      <div class="pedagogy-label">Pedagogy framing</div>
+      <div class="pedagogy-grid">
+        <div class="pedagogy-item"><strong>Merrill stage:</strong> Activation + Demonstration (входим через "что я могу делегировать сегодня")</div>
+        <div class="pedagogy-item"><strong>Andragogy hook:</strong> need-to-know + проблемно-ориентированно — связываем с реальной рутиной участника</div>
+        <div class="pedagogy-item"><strong>Drop-on-W2 митигация:</strong> успех уже к концу W1, не позже</div>
+        <div class="pedagogy-item"><strong>Action mapping:</strong> "после W1 я могу запустить Cowork и автоматизировать одну рутину"</div>
+      </div>
+    </div>
+
+    <div class="block-label hero">Лайв-сессии (15-минутный State Change ритм)</div>
+
+    <div class="session">
+      <div class="session-head">
+        <span class="session-day">Вт · Лайв 1</span>
+        <span class="session-duration">90 мин · 6 блоков</span>
+      </div>
+      <div class="session-title">AI Mindset: новая работа в эпоху агентов</div>
+
+      <div class="timing-blocks">
+        <div class="timing-block">
+          <div class="tb-time">0–15</div>
+          <div class="tb-type wrap">Open</div>
+          <div class="tb-content">Знакомство, постановка персональных целей. Карта курса (3 уровня Claude как маршрут). <em>Tone-setting: "вы пришли не учиться, вы пришли работать иначе"</em></div>
+        </div>
+        <div class="timing-block">
+          <div class="tb-time">15–30</div>
+          <div class="tb-type demo">Demo</div>
+          <div class="tb-content">Три эры LLM (Riley Brown frame). Преподаватель показывает один и тот же запрос в Chat → Cowork → Code — видно эволюцию.</div>
+        </div>
+        <div class="timing-block">
+          <div class="tb-time">30–45</div>
+          <div class="tb-type discuss">Breakout</div>
+          <div class="tb-content">В тройках: каждый выписывает 5 рутин из своей работы. Возвращаемся в общий зал — share по 1 от каждой тройки.</div>
+        </div>
+        <div class="timing-block">
+          <div class="tb-time">45–60</div>
+          <div class="tb-type demo">Demo</div>
+          <div class="tb-content">Промпт-формула <em>Сцена + Задача + Правила</em> (Stage + Task + Rules). Преподаватель пишет 3 промпта на трёх примерах (отчёт, выжимка встречи, ресёрч).</div>
+        </div>
+        <div class="timing-block">
+          <div class="tb-time">60–75</div>
+          <div class="tb-type partial">Partial</div>
+          <div class="tb-content">Каждый берёт 1 рутину из списка → пишет промпт по формуле. Преподаватель ходит по комнате, корректирует. Стейт меняется через micro-share (2-3 примера в общий чат).</div>
+        </div>
+        <div class="timing-block">
+          <div class="tb-time">75–90</div>
+          <div class="tb-type wrap">Wrap</div>
+          <div class="tb-content">Q&A. Превью Чт-сессии: "В четверг переходим в Cowork — увидите AI, который не отвечает, а делает". Анонс HW1.</div>
+        </div>
+      </div>
+
+      <div class="scaffold-sequence">
+        <div class="scaffold-label">Worked example → fading scaffolding (CLT)</div>
+        <div class="scaffold-row"><div class="scaffold-stage worked">Worked</div><div class="scaffold-text">Преподаватель пишет 3 промпта по формуле полностью на экране</div></div>
+        <div class="scaffold-row"><div class="scaffold-stage partial">Partial</div><div class="scaffold-text">Участник пишет промпт под свою задачу с подсказками тренера в реальном времени</div></div>
+        <div class="scaffold-row"><div class="scaffold-stage self">Self</div><div class="scaffold-text">Дома: пишут 3 промпта без помощи (часть HW1)</div></div>
+      </div>
+    </div>
+
+    <div class="session">
+      <div class="session-head">
+        <span class="session-day">Чт · Лайв 2</span>
+        <span class="session-duration">90 мин · 6 блоков</span>
+      </div>
+      <div class="session-title">Переход в Cowork: AI, который делает</div>
+
+      <div class="retrieval">
+        <div class="retrieval-label">Retrieval moment (Make It Stick)</div>
+        Опрос: "Какую рутину вы выбрали для делегирования? Один промпт по формуле — на бумаге, без подсказок". 5 минут активного извлечения из памяти.
+      </div>
+
+      <div class="timing-blocks">
+        <div class="timing-block">
+          <div class="tb-time">0–15</div>
+          <div class="tb-type recap">Retrieval</div>
+          <div class="tb-content">Опрос (см. выше). 2-3 показывают свои промпты. Лёгкая коррекция от тренера.</div>
+        </div>
+        <div class="timing-block">
+          <div class="tb-time">15–30</div>
+          <div class="tb-type demo">Demo</div>
+          <div class="tb-content">Что меняется в Cowork. Преподаватель открывает Cowork, запускает "ресёрч-агента" под живую задачу — на экране агент идёт в браузер.</div>
+        </div>
+        <div class="timing-block">
+          <div class="tb-time">30–45</div>
+          <div class="tb-type demo">Demo</div>
+          <div class="tb-content">Каталог фич Claude как roadmap (Agent Teams, scheduled, memory) — просто как "что будет в W2-W6". Mini-show без погружения.</div>
+        </div>
+        <div class="timing-block">
+          <div class="tb-time">45–60</div>
+          <div class="tb-type partial">Partial</div>
+          <div class="tb-content">Live-сборка с одним из участников: его рутина → разворачиваем в Cowork прямо в эфире. Все остальные повторяют у себя.</div>
+        </div>
+        <div class="timing-block">
+          <div class="tb-time">60–75</div>
+          <div class="tb-type self">Self</div>
+          <div class="tb-content">Каждый разворачивает свою первую автоматизацию в Cowork (по своей рутине). Тренер + ассистент бегают по тройкам.</div>
+        </div>
+        <div class="timing-block">
+          <div class="tb-time">75–90</div>
+          <div class="tb-type wrap">Wrap</div>
+          <div class="tb-content">2-3 человека показывают результат. Анонс HW1. <em>"К концу W1 у вас уже есть агент, который что-то делает"</em>.</div>
+        </div>
+      </div>
+
+      <div class="scaffold-sequence">
+        <div class="scaffold-label">Worked example → fading scaffolding (CLT)</div>
+        <div class="scaffold-row"><div class="scaffold-stage worked">Worked</div><div class="scaffold-text">Тренер разворачивает ресёрч-агента полностью на экране</div></div>
+        <div class="scaffold-row"><div class="scaffold-stage partial">Partial</div><div class="scaffold-text">Live-сборка с участником на его задаче, тренер ведёт</div></div>
+        <div class="scaffold-row"><div class="scaffold-stage self">Self</div><div class="scaffold-text">Каждый — свою автоматизацию (HW1)</div></div>
+      </div>
+    </div>
+
+    <div class="block-label hero">Что записать (короткие ролики)</div>
+    <div class="rolls-grid">
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R1.1</span><span class="roll-duration">3-4 мин</span></div>
+        <div class="roll-title">Формула промпта Anthropic: Сцена + Задача + Правила (Stage + Task + Rules)</div>
+        <ul class="roll-outline">
+          <li>Что такое Сцена / Задача / Правила (Stage / Task / Rules)</li>
+          <li>Один до/после на реальной задаче (выжимка встречи)</li>
+          <li>Чек-лист "хорошего" промпта</li>
+        </ul>
+        <div class="roll-action">Action mapping pass: после ролика участник может написать промпт по формуле под свою задачу</div>
+        <div class="roll-source">Источник: Anthropic Claude.ai (0vZ_UVLhSQQ)</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R1.2</span><span class="roll-duration">4 мин</span></div>
+        <div class="roll-title">Какую модель выбрать: Opus, Sonnet, Extended Thinking</div>
+        <ul class="roll-outline">
+          <li>Простое правило: "сложно думать" vs "много делать"</li>
+          <li>Стоимость и скорость на 2-3 примерах</li>
+          <li>Как переключаться</li>
+        </ul>
+        <div class="roll-action">После: участник выбирает правильную модель под свою задачу</div>
+        <div class="roll-source">Источник: Anthropic Claude.ai (0vZ_UVLhSQQ)</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R1.3</span><span class="roll-duration">5 мин</span></div>
+        <div class="roll-title">Три уровня Claude: Chat / Cowork / Code</div>
+        <ul class="roll-outline">
+          <li>Каждый уровень в одной фразе</li>
+          <li>Когда нужен Cowork, а Chat недостаточно</li>
+          <li>Когда уже пора в Code (превью W2)</li>
+        </ul>
+        <div class="roll-action">После: участник понимает, какой уровень выбрать под задачу</div>
+        <div class="roll-source">Источник: Riley Brown (_5xDx_lL9fQ)</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R1.4</span><span class="roll-duration">3 мин</span></div>
+        <div class="roll-title">"Что я могу делегировать сегодня" — упражнение</div>
+        <ul class="roll-outline">
+          <li>Шаблон списка задач</li>
+          <li>Критерий "годится / не годится для AI"</li>
+          <li>Как выбрать одну для практики</li>
+        </ul>
+        <div class="roll-action">После: участник имеет список 5 рутин для делегирования + одну выбранную для W1</div>
+        <div class="roll-source">Mindset-блок (вдохновлено VA)</div>
+      </div>
+    </div>
+
+    <div class="block-label">Pre-watch (минимум, конкретные таймкоды)</div>
+    <div class="sources-row">
+      <div class="source-mini">
+        <div class="source-mini-author">Anthropic · официально</div>
+        <div class="source-mini-title">Getting started with Claude.ai (5 мин, целиком)</div>
+        <div class="source-mini-use">Перед Вт-сессией. Дублирует часть R1.1/R1.2 — закрепление через два канала.</div>
+        <a href="https://www.youtube.com/watch?v=0vZ_UVLhSQQ">youtube.com/watch?v=0vZ_UVLhSQQ</a>
+      </div>
+      <div class="source-mini">
+        <div class="source-mini-author">Riley Brown</div>
+        <div class="source-mini-title">Claude is Taking Over · клип 0–7 мин</div>
+        <div class="source-mini-use">Только три эры LLM. Остальное (37 мин) — опционально.</div>
+        <a href="https://www.youtube.com/watch?v=_5xDx_lL9fQ">youtube.com/watch?v=_5xDx_lL9fQ</a>
+      </div>
+    </div>
+
+    <div class="block-label">HW1 — Cowork под рутину</div>
+    <div class="assignment">
+      <div class="assignment-label">→ Сдать к концу W1 (вс 23:59)</div>
+      <div class="assignment-content">
+        Развернуть Cowork. Создать одну автоматизацию под выбранную в Вт-сессии рутину. Выложить в группу 30-сек видео-демо или скрин с результатом.
+        <ul class="assignment-checklist">
+          <li>☐ Cowork запускается</li>
+          <li>☐ Промпт по формуле Сцена + Задача + Правила использован</li>
+          <li>☐ Автоматизация решает реальную задачу из списка делегирования</li>
+          <li>☐ Видео/скрин выложен в группу до дедлайна</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ W2 ============ -->
+  <div class="week" id="w2">
+    <div class="week-header">
+      <div>
+        <span class="week-id">W2 · WIN MOMENT</span>
+        <span class="week-name">Vibe coding в Claude Code</span>
+        <div class="week-tagline">Знакомимся с кодинг-агентами как с классом инструментов. Глубоко идём в CC. К концу — рабочий mini-app с публичной ссылкой.</div>
+      </div>
+      <div class="week-outcome">
+        <strong>Week-level end-state</strong>
+        Mini-app задеплоен и доступен по живой ссылке. Опубликован share в Telegram-канале когорты.
+        <span class="observable">Observable: живой URL, который можно открыть с телефона</span>
+      </div>
+    </div>
+
+    <div class="pedagogy-panel">
+      <div class="pedagogy-label">Pedagogy framing</div>
+      <div class="pedagogy-grid">
+        <div class="pedagogy-item"><strong>Merrill stage:</strong> Demonstration + Application</div>
+        <div class="pedagogy-item"><strong>Win moment митигация:</strong> публичный деплой → социальный proof of work</div>
+        <div class="pedagogy-item"><strong>CLT:</strong> CC-интерфейс — высокий extraneous load → worked example критичен</div>
+        <div class="pedagogy-item"><strong>Action mapping:</strong> "после W2 я могу собрать и задеплоить простой mini-app"</div>
+      </div>
+    </div>
+
+    <div class="block-label hero">Лайв-сессии</div>
+
+    <div class="session">
+      <div class="session-head">
+        <span class="session-day">Вт · Лайв 3</span>
+        <span class="session-duration">90 мин · 6 блоков</span>
+      </div>
+      <div class="session-title">Кодинг-агенты как класс. CC / Codex / IDE</div>
+
+      <div class="retrieval">
+        <div class="retrieval-label">Retrieval moment</div>
+        "Что вы автоматизировали в Cowork на прошлой неделе? Покажите 2-3 человека". Recap + перенос: "Cowork решил X. Теперь нужно Y, и для этого мы спускаемся на уровень Code".
+      </div>
+
+      <div class="timing-blocks">
+        <div class="timing-block"><div class="tb-time">0–15</div><div class="tb-type recap">Retrieval</div><div class="tb-content">2-3 показывают W1 автоматизации. Что было трудно? Где Cowork оказался недостаточен?</div></div>
+        <div class="timing-block"><div class="tb-time">15–30</div><div class="tb-type demo">Demo</div><div class="tb-content">Зачем кодинг-агент не-разработчику. 3 кейса: лендинг за час, скрипт-помощник, прототип фичи. Установка CC live.</div></div>
+        <div class="timing-block"><div class="tb-time">30–45</div><div class="tb-type demo">Demo</div><div class="tb-content">Обзор IDE: VS Code / Cursor / Zed за 10 мин — без погружения. Почему мы выбрали CC для глубины.</div></div>
+        <div class="timing-block"><div class="tb-time">45–60</div><div class="tb-type partial">Partial</div><div class="tb-content">"Здравствуй мир" — каждый собирает простой Python-скрипт без знания Python. Тренер ведёт первый шаг, остальные — сами.</div></div>
+        <div class="timing-block"><div class="tb-time">60–75</div><div class="tb-type self">Self</div><div class="tb-content">git как страховка. Каждый делает init + commit перед агент-сессией. Мини-практика "как откатиться".</div></div>
+        <div class="timing-block"><div class="tb-time">75–90</div><div class="tb-type wrap">Wrap</div><div class="tb-content">Превью Чт: "Соберём задеплоенный mini-app". Анонс HW2.</div></div>
+      </div>
+    </div>
+
+    <div class="session">
+      <div class="session-head">
+        <span class="session-day">Чт · Лайв 4</span>
+        <span class="session-duration">90 мин · 6 блоков</span>
+      </div>
+      <div class="session-title">Vibe coding: 3 принципа + первый mini-app</div>
+
+      <div class="retrieval">
+        <div class="retrieval-label">Retrieval moment</div>
+        "Что было трудного в Вт? Кто столкнулся с проблемой git'а? Кто запустил скрипт?" — 5 мин активного recap.
+      </div>
+
+      <div class="timing-blocks">
+        <div class="timing-block"><div class="tb-time">0–15</div><div class="tb-type recap">Retrieval</div><div class="tb-content">Recap (см. выше). Решаем 1-2 общие проблемы публично.</div></div>
+        <div class="timing-block"><div class="tb-time">15–30</div><div class="tb-type demo">Demo</div><div class="tb-content">3 принципа vibe coding (Volo). Преподаватель строит лендинг полностью на экране, проговаривая принципы вслух.</div></div>
+        <div class="timing-block"><div class="tb-time">30–45</div><div class="tb-type demo">Demo</div><div class="tb-content">CLAUDE.md базово: 5 строк, которые работают. Демо "до/после" с примером и без.</div></div>
+        <div class="timing-block"><div class="tb-time">45–60</div><div class="tb-type partial">Partial</div><div class="tb-content">"3 варианта параллельно" (AI Jason). Тренер запускает, каждый делает у себя. Сравниваем варианты.</div></div>
+        <div class="timing-block"><div class="tb-time">60–75</div><div class="tb-type self">Self</div><div class="tb-content">Каждый собирает свой mini-app (заранее выбранную задачу). Деплой на Vercel/Netlify под конец блока.</div></div>
+        <div class="timing-block"><div class="tb-time">75–90</div><div class="tb-type wrap">Wrap</div><div class="tb-content">3-4 человека шарят живые ссылки. <strong>Win moment</strong>: общий пост в Telegram-канале с ссылками на все mini-apps.</div></div>
+      </div>
+
+      <div class="scaffold-sequence">
+        <div class="scaffold-label">Worked example → fading scaffolding</div>
+        <div class="scaffold-row"><div class="scaffold-stage worked">Worked</div><div class="scaffold-text">Тренер строит лендинг с нуля, проговаривает 3 принципа</div></div>
+        <div class="scaffold-row"><div class="scaffold-stage partial">Partial</div><div class="scaffold-text">"3 варианта" — структура задана, контент свой</div></div>
+        <div class="scaffold-row"><div class="scaffold-stage self">Self</div><div class="scaffold-text">Свой mini-app + деплой</div></div>
+      </div>
+    </div>
+
+    <div class="block-label hero">Что записать</div>
+    <div class="rolls-grid">
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R2.1</span><span class="roll-duration">5 мин</span></div>
+        <div class="roll-title">3 принципа vibe coding</div>
+        <ul class="roll-outline">
+          <li>Принцип 1: "первый результат — старт"</li>
+          <li>Принцип 2: "что хорошо + что починить"</li>
+          <li>Принцип 3: "новая фича — новый чат"</li>
+        </ul>
+        <div class="roll-action">После: участник умеет итерировать с CC по 3 принципам</div>
+        <div class="roll-source">Volo Builds (3289vhOUdKA)</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R2.2</span><span class="roll-duration">5 мин</span></div>
+        <div class="roll-title">CC vs Cursor vs Codex: что когда</div>
+        <ul class="roll-outline">
+          <li>Один день из жизни в каждом</li>
+          <li>Когда CC выигрывает</li>
+          <li>Когда стоит включить IDE-режим</li>
+        </ul>
+        <div class="roll-action">После: участник знает, в чём он будет работать</div>
+        <div class="roll-source">Авторский · обзор по нескольким источникам</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R2.3</span><span class="roll-duration">4 мин</span></div>
+        <div class="roll-title">CLAUDE.md в первый день: 5 строк</div>
+        <ul class="roll-outline">
+          <li>Что должно быть всегда</li>
+          <li>Что НЕ класть в CLAUDE.md</li>
+          <li>Когда переходить от 5 строк к "личной ОС" (превью W3)</li>
+        </ul>
+        <div class="roll-action">После: участник создаёт первый CLAUDE.md под свой проект</div>
+        <div class="roll-source">AI Jason (YJ3Z9XhlF5w) + IndyDevDan (Kf5)</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R2.4</span><span class="roll-duration">3 мин</span></div>
+        <div class="roll-title">git как страховка: 1 команда перед сессией</div>
+        <ul class="roll-outline">
+          <li>Зачем коммитить перед агентом</li>
+          <li>Как откатиться, если агент сломал</li>
+          <li>Минимальный git: init / add / commit / log</li>
+        </ul>
+        <div class="roll-action">После: участник делает commit перед каждой агент-сессией</div>
+        <div class="roll-source">Авторский · best practice</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R2.5</span><span class="roll-duration">5 мин</span></div>
+        <div class="roll-title">3 варианта одной страницы параллельно</div>
+        <ul class="roll-outline">
+          <li>Зачем сравнивать варианты, а не итерировать один</li>
+          <li>Как поручить CC сделать 3 версии</li>
+          <li>Как выбрать лучшую и продолжить</li>
+        </ul>
+        <div class="roll-action">После: участник умеет генерировать варианты вместо линейной итерации</div>
+        <div class="roll-source">AI Jason (YJ3Z9XhlF5w)</div>
+      </div>
+    </div>
+
+    <div class="block-label">Pre-watch</div>
+    <div class="sources-row">
+      <div class="source-mini">
+        <div class="source-mini-author">Volo Builds</div>
+        <div class="source-mini-title">Cursor Tutorial · клип "3 принципа" (мин 0–10)</div>
+        <div class="source-mini-use">Только первые 10 мин — три принципа.</div>
+        <a href="https://www.youtube.com/watch?v=3289vhOUdKA">youtube.com/watch?v=3289vhOUdKA</a>
+      </div>
+      <div class="source-mini">
+        <div class="source-mini-author">AI Jason</div>
+        <div class="source-mini-title">Claude Designer · клип "3 варианта параллельно"</div>
+        <div class="source-mini-use">Идея параллельных вариантов — для R2.5.</div>
+        <a href="https://www.youtube.com/watch?v=YJ3Z9XhlF5w">youtube.com/watch?v=YJ3Z9XhlF5w</a>
+      </div>
+    </div>
+
+    <div class="block-label">HW2 — задеплоенный mini-app + публичный share</div>
+    <div class="assignment">
+      <div class="assignment-label">→ Сдать к концу W2 (вс 23:59) · WIN MOMENT</div>
+      <div class="assignment-content">
+        Собрать и задеплоить mini-app или лендинг под свою задачу. Применить хотя бы 2 из 3 vibe-принципов. Выложить живую ссылку в Telegram-канал когорты.
+        <ul class="assignment-checklist">
+          <li>☐ Mini-app/лендинг открывается по живой ссылке</li>
+          <li>☐ Использован хотя бы 1 из 3 vibe-принципов (доказать в комментарии)</li>
+          <li>☐ git-репо инициализирован, есть commit перед агент-сессией</li>
+          <li>☐ Ссылка опубликована в общем канале — это <strong>митигация drop-on-W2</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ W3 ============ -->
+  <div class="week" id="w3">
+    <div class="week-header">
+      <div>
+        <span class="week-id">W3</span>
+        <span class="week-name">Context Engineering и Skills</span>
+        <div class="week-tagline">Учимся управлять контекстом — главный навык в эпоху агентов. Личная ОС в CLAUDE.md + первые Skills под свои задачи.</div>
+      </div>
+      <div class="week-outcome">
+        <strong>Week-level end-state</strong>
+        CLAUDE.md (5 разделов) собран. 2 рабочих Skills под регулярные задачи участника.
+        <span class="observable">Observable: ссылка на репо или скрин CLAUDE.md + работающие /команды</span>
+      </div>
+    </div>
+
+    <div class="pedagogy-panel">
+      <div class="pedagogy-label">Pedagogy framing</div>
+      <div class="pedagogy-grid">
+        <div class="pedagogy-item"><strong>Merrill stage:</strong> Application + Integration (контекст-инжиниринг = интеграция в реальную работу)</div>
+        <div class="pedagogy-item"><strong>Callback W3 ↔ W1:</strong> "возьмите промпт из W1 и заверните в Skill"</div>
+        <div class="pedagogy-item"><strong>Action mapping:</strong> "после W3 я переписываю свои промпты как переиспользуемые Skills"</div>
+        <div class="pedagogy-item"><strong>Andragogy:</strong> "personal OS" = self-directed обучение, контекст под себя</div>
+      </div>
+    </div>
+
+    <div class="block-label hero">Лайв-сессии</div>
+
+    <div class="session">
+      <div class="session-head">
+        <span class="session-day">Вт · Лайв 5</span>
+        <span class="session-duration">90 мин · 6 блоков</span>
+      </div>
+      <div class="session-title">Контекст как материал. R&D-подход</div>
+
+      <div class="retrieval">
+        <div class="retrieval-label">Retrieval moment</div>
+        "Что у вас в CLAUDE.md сейчас? Прочитайте друг другу в тройках". 5 мин — выясняем, кто пошёл за W2-минимумом, кто нет.
+      </div>
+
+      <div class="callback">
+        <div class="callback-label">Callback ↔ W1</div>
+        "Помните формулу Сцена + Задача + Правила? CLAUDE.md — это Stage и Rules в форме персистентного документа. Promotе ваши W1-промпты в Сцену + Правила."
+      </div>
+
+      <div class="timing-blocks">
+        <div class="timing-block"><div class="tb-time">0–15</div><div class="tb-type recap">Retrieval</div><div class="tb-content">Recap + callback на W1 (см. выше)</div></div>
+        <div class="timing-block"><div class="tb-time">15–30</div><div class="tb-type demo">Demo</div><div class="tb-content">Big Three (Context · Model · Prompt) + R&D мнемоника. Преподаватель показывает контекст-окно, замусоренное MCP, и чистит его.</div></div>
+        <div class="timing-block"><div class="tb-time">30–45</div><div class="tb-type demo">Demo</div><div class="tb-content">CLAUDE.md глубоко: 5 разделов (идентичность, проекты, правила, never-do, активные задачи). Преподаватель строит свою "личную ОС" с нуля.</div></div>
+        <div class="timing-block"><div class="tb-time">45–60</div><div class="tb-type partial">Partial</div><div class="tb-content">Каждый создаёт свой CLAUDE.md по шаблону 5 разделов. Заполняет минимум 3 раздела. Тренер по комнате.</div></div>
+        <div class="timing-block"><div class="tb-time">60–75</div><div class="tb-type self">Self</div><div class="tb-content">MCP audit: каждый смотрит, какие MCP подключены, отключает лишнее. Видим высвобождение контекста.</div></div>
+        <div class="timing-block"><div class="tb-time">75–90</div><div class="tb-type wrap">Wrap</div><div class="tb-content">Q&A. Превью Чт: "Сделаем первые Skills".</div></div>
+      </div>
+    </div>
+
+    <div class="session">
+      <div class="session-head">
+        <span class="session-day">Чт · Лайв 6</span>
+        <span class="session-duration">90 мин · 6 блоков</span>
+      </div>
+      <div class="session-title">Skills и Commands: четыре примитива CC</div>
+
+      <div class="retrieval">
+        <div class="retrieval-label">Retrieval moment</div>
+        "Какие 5 разделов в личной ОС? Назовите без подсказки". Активное извлечение перед новым материалом.
+      </div>
+
+      <div class="callback">
+        <div class="callback-label">Callback ↔ W1</div>
+        Live: "возьмите ваш W1-промпт под рутину → сейчас сделаем из него slash command, потом Skill".
+      </div>
+
+      <div class="timing-blocks">
+        <div class="timing-block"><div class="tb-time">0–15</div><div class="tb-type recap">Retrieval</div><div class="tb-content">Recap 5 разделов. Кто что добавил/убрал в CLAUDE.md за 2 дня?</div></div>
+        <div class="timing-block"><div class="tb-time">15–30</div><div class="tb-type demo">Demo</div><div class="tb-content">4-квадрантная карта: Skill / MCP / Slash / Subagent — когда что. Преподаватель показывает все 4 на одном репо.</div></div>
+        <div class="timing-block"><div class="tb-time">30–45</div><div class="tb-type demo">Demo</div><div class="tb-content">Slash command vs Skill. Преподаватель пишет /research-competitor (slash) → группирует с 2 другими в worktree-skill.</div></div>
+        <div class="timing-block"><div class="tb-time">45–60</div><div class="tb-type partial">Partial</div><div class="tb-content">Каждый берёт свой W1-промпт → превращает в slash command. Tренер ведёт первый шаг, остальные параллельно.</div></div>
+        <div class="timing-block"><div class="tb-time">60–75</div><div class="tb-type self">Self</div><div class="tb-content">Делают второй slash command под другую задачу + объединяют в Skill.</div></div>
+        <div class="timing-block"><div class="tb-time">75–90</div><div class="tb-type wrap">Wrap</div><div class="tb-content">Cons of Skills честно (reliability при цепочках). Анонс HW3.</div></div>
+      </div>
+
+      <div class="scaffold-sequence">
+        <div class="scaffold-label">Worked example → fading scaffolding</div>
+        <div class="scaffold-row"><div class="scaffold-stage worked">Worked</div><div class="scaffold-text">Тренер делает /research-competitor + worktree-skill полностью</div></div>
+        <div class="scaffold-row"><div class="scaffold-stage partial">Partial</div><div class="scaffold-text">Участник конвертирует свой W1-промпт в slash command по шаблону</div></div>
+        <div class="scaffold-row"><div class="scaffold-stage self">Self</div><div class="scaffold-text">Сам пишет 2-й command + объединяет в Skill</div></div>
+      </div>
+    </div>
+
+    <div class="block-label hero">Что записать</div>
+    <div class="rolls-grid">
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R3.1</span><span class="roll-duration">4 мин</span></div>
+        <div class="roll-title">Big Three: Context · Model · Prompt</div>
+        <ul class="roll-outline">
+          <li>Каждый элемент за 60 секунд</li>
+          <li>Что чаще ломается у новичков</li>
+          <li>Чек-лист "проверь Big Three" перед запуском</li>
+        </ul>
+        <div class="roll-action">После: участник чекает все три перед запуском CC</div>
+        <div class="roll-source">IndyDevDan (Kf5-HWJPTIE)</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R3.2</span><span class="roll-duration">5-6 мин</span></div>
+        <div class="roll-title">Карта решений: Skill, MCP, Command или Subagent?</div>
+        <ul class="roll-outline">
+          <li>4 квадранта на одной картинке</li>
+          <li>1 пример на каждый квадрант</li>
+          <li>Правило выбора в одной фразе</li>
+        </ul>
+        <div class="roll-action">После: участник выбирает правильный примитив под задачу</div>
+        <div class="roll-source">IndyDevDan (kFpLzCVLA20) — главный takeaway</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R3.3</span><span class="roll-duration">3 мин</span></div>
+        <div class="roll-title">MCP audit: убираем лишнее</div>
+        <ul class="roll-outline">
+          <li>Зачем чистить MCP</li>
+          <li>Команда + что искать</li>
+          <li>До/после на реальном проекте</li>
+        </ul>
+        <div class="roll-action">После: участник делает MCP audit раз в неделю</div>
+        <div class="roll-source">IndyDevDan (Kf5) — техника B2</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R3.4</span><span class="roll-duration">5 мин</span></div>
+        <div class="roll-title">Личная ОС в CLAUDE.md: 5 разделов</div>
+        <ul class="roll-outline">
+          <li>Идентичность пользователя</li>
+          <li>Текущие проекты</li>
+          <li>Правила и предпочтения</li>
+          <li>Never-do список</li>
+          <li>Активные задачи</li>
+        </ul>
+        <div class="roll-action">После: участник имеет рабочий CLAUDE.md по шаблону</div>
+        <div class="roll-source">VA дипдайв "Личная ОС" + наша адаптация</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R3.5</span><span class="roll-duration">5 мин</span></div>
+        <div class="roll-title">Первый Skill за 5 минут</div>
+        <ul class="roll-outline">
+          <li>SKILL.md структура</li>
+          <li>Конкретный пример: linkedin-scout-skill</li>
+          <li>Как Claude его подхватывает</li>
+        </ul>
+        <div class="roll-action">После: участник пишет свой первый Skill</div>
+        <div class="roll-source">IndyDevDan (kFpL)</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R3.6</span><span class="roll-duration">3 мин</span></div>
+        <div class="roll-title">Slash command vs Skill: одно правило</div>
+        <ul class="roll-outline">
+          <li>"Одно действие → command"</li>
+          <li>"Группа связанных → skill"</li>
+          <li>Антипаттерн: Skill для одного действия</li>
+        </ul>
+        <div class="roll-action">После: участник не делает Skill для одного действия</div>
+        <div class="roll-source">IndyDevDan (kFpL)</div>
+      </div>
+    </div>
+
+    <div class="block-label">Pre-watch</div>
+    <div class="sources-row">
+      <div class="source-mini">
+        <div class="source-mini-author">IndyDevDan</div>
+        <div class="source-mini-title">Elite Context Engineering · клип B2/B3/I2 (мин 0–17)</div>
+        <div class="source-mini-use">Только первые 17 мин (B2 MCP audit, B3 priming, I2 sub-agents).</div>
+        <a href="https://www.youtube.com/watch?v=Kf5-HWJPTIE">youtube.com/watch?v=Kf5-HWJPTIE</a>
+      </div>
+      <div class="source-mini">
+        <div class="source-mini-author">IndyDevDan</div>
+        <div class="source-mini-title">Agent Skills · клип "4 квадранта"</div>
+        <div class="source-mini-use">Только 4-квадрантная часть. Реклама TAC — пропускаем.</div>
+        <a href="https://www.youtube.com/watch?v=kFpLzCVLA20">youtube.com/watch?v=kFpLzCVLA20</a>
+      </div>
+    </div>
+
+    <div class="block-label">HW3 — Личная ОС + 2 Skills · PEER REVIEW #1</div>
+    <div class="assignment">
+      <div class="assignment-label">→ Сдать к концу W3 (вс 23:59)</div>
+      <div class="assignment-content">
+        Собрать "личную ОС" в CLAUDE.md (5 разделов по шаблону) + 2 рабочих Skill под свои регулярные задачи. Сдать ссылку на репо или скрин.
+        <ul class="assignment-checklist">
+          <li>☐ CLAUDE.md содержит все 5 разделов (минимум по 2 строки на раздел)</li>
+          <li>☐ MCP audit пройден — лишнее отключено</li>
+          <li>☐ 2 Skill реально работают (вызываются и дают результат)</li>
+          <li>☐ Хотя бы 1 Skill — это апгрейд W1-промпта</li>
+          <li>☐ Дать peer review двум участникам из своей тройки</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ W4 ============ -->
+  <div class="week" id="w4">
+    <div class="week-header">
+      <div>
+        <span class="week-id">W4</span>
+        <span class="week-name">Автоматизации, MCP, RAG, n8n</span>
+        <div class="week-tagline">Расширяем возможности агента: подключение к миру (MCP), память на больших объёмах (RAG), визуальное программирование (n8n) — обзорно.</div>
+      </div>
+      <div class="week-outcome">
+        <strong>Week-level end-state</strong>
+        Агент с подключённым MCP + RAG-базой знаний по своим документам. Read-only уровень доверия.
+        <span class="observable">Observable: 1-минутное видео-демо где агент отвечает на вопрос по своим документам</span>
+      </div>
+    </div>
+
+    <div class="pedagogy-panel">
+      <div class="pedagogy-label">Pedagogy framing</div>
+      <div class="pedagogy-grid">
+        <div class="pedagogy-item"><strong>Merrill stage:</strong> Application — расширяем агент за пределы локальных задач</div>
+        <div class="pedagogy-item"><strong>Andragogy:</strong> работа с СВОИМИ документами, своей CRM, своей аналитикой</div>
+        <div class="pedagogy-item"><strong>Action mapping:</strong> "после W4 я подключаю агента к своим источникам данных"</div>
+        <div class="pedagogy-item"><strong>RAG как gap-fix:</strong> темы, которой нет у конкурентов в нашем формате</div>
+      </div>
+    </div>
+
+    <div class="block-label hero">Лайв-сессии</div>
+
+    <div class="session">
+      <div class="session-head">
+        <span class="session-day">Вт · Лайв 7</span>
+        <span class="session-duration">90 мин · 6 блоков</span>
+      </div>
+      <div class="session-title">MCP и RAG: расширяем агента</div>
+
+      <div class="retrieval">
+        <div class="retrieval-label">Retrieval moment</div>
+        "Какой Skill вы написали в W3? Покажите 2-3 человека". Recap → переход: "Skill умеет промпты + slash commands. Теперь добавим внешние сервисы — это MCP".
+      </div>
+
+      <div class="timing-blocks">
+        <div class="timing-block"><div class="tb-time">0–15</div><div class="tb-type recap">Retrieval</div><div class="tb-content">Recap W3 Skills + переход к MCP</div></div>
+        <div class="timing-block"><div class="tb-time">15–30</div><div class="tb-type demo">Demo</div><div class="tb-content">MCP как "пачка инструментов" (Saraev frame). Тренер подключает Brave Search live, агент сразу ходит в веб.</div></div>
+        <div class="timing-block"><div class="tb-time">30–45</div><div class="tb-type demo">Demo</div><div class="tb-content">RAG для не-разработчиков. Подключаем Notion как knowledge source. Видим, как агент находит ответ в документах.</div></div>
+        <div class="timing-block"><div class="tb-time">45–60</div><div class="tb-type partial">Partial</div><div class="tb-content">Каждый подключает 1 MCP по выбору (Brave / Firecrawl / Notion). Тренер ведёт через первого.</div></div>
+        <div class="timing-block"><div class="tb-time">60–75</div><div class="tb-type self">Self</div><div class="tb-content">Каждый подключает свою базу знаний (свои документы / Notion / Drive). Делает первый retrieval-запрос.</div></div>
+        <div class="timing-block"><div class="tb-time">75–90</div><div class="tb-type wrap">Wrap</div><div class="tb-content">Превью Чт: "Делаем 24/7 ресёрч-агента с уровнем доверия read-only".</div></div>
+      </div>
+    </div>
+
+    <div class="session">
+      <div class="session-head">
+        <span class="session-day">Чт · Лайв 8</span>
+        <span class="session-duration">90 мин · 6 блоков</span>
+      </div>
+      <div class="session-title">Автоматизации 24/7 и визуальное программирование</div>
+
+      <div class="retrieval">
+        <div class="retrieval-label">Retrieval moment</div>
+        "Кто подключил какой MCP? Опросом по кругу — 1 предложение на человека". 5 мин — переключаем все в режим присутствия.
+      </div>
+
+      <div class="timing-blocks">
+        <div class="timing-block"><div class="tb-time">0–15</div><div class="tb-type recap">Retrieval</div><div class="tb-content">Опрос по MCP (см. выше)</div></div>
+        <div class="timing-block"><div class="tb-time">15–30</div><div class="tb-type demo">Demo</div><div class="tb-content">3 уровня доверия (Pope frame): read-only / soft / hard. Тренер показывает 3 архитектуры на одном кейсе.</div></div>
+        <div class="timing-block"><div class="tb-time">30–45</div><div class="tb-type demo">Demo</div><div class="tb-content">Что такое n8n. Преподаватель открывает n8n впервые при участниках, показывает 1 простой workflow.</div></div>
+        <div class="timing-block"><div class="tb-time">45–60</div><div class="tb-type discuss">Discuss</div><div class="tb-content">Когда n8n vs CC. Голосование "что бы вы выбрали" на 3 кейсах. Объяснение через анализ.</div></div>
+        <div class="timing-block"><div class="tb-time">60–75</div><div class="tb-type self">Self</div><div class="tb-content">Разворачиваем 24/7 ресёрч-агента с read-only (по шаблону Email Research от Saraev).</div></div>
+        <div class="timing-block"><div class="tb-time">75–90</div><div class="tb-type wrap">Wrap</div><div class="tb-content">Анонс материалов старого буткемпа на n8n как опции. Превью W5.</div></div>
+      </div>
+    </div>
+
+    <div class="block-label hero">Что записать</div>
+    <div class="rolls-grid">
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R4.1</span><span class="roll-duration">5 мин</span></div>
+        <div class="roll-title">MCP за 5 минут: Brave Search в CC</div>
+        <ul class="roll-outline">
+          <li>Что такое MCP в одной фразе</li>
+          <li>Подключение Brave Search</li>
+          <li>Первый запрос с веб-поиском</li>
+        </ul>
+        <div class="roll-action">После: участник подключает MCP сам</div>
+        <div class="roll-source">Saraev (5nA14JLCWfU)</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R4.2</span><span class="roll-duration">5 мин</span></div>
+        <div class="roll-title">RAG для не-разработчиков</div>
+        <ul class="roll-outline">
+          <li>Что такое "база знаний" агента</li>
+          <li>Когда нужно (1000+ документов)</li>
+          <li>Минимальный setup без кода</li>
+        </ul>
+        <div class="roll-action">После: участник понимает, нужен ли ему RAG в его кейсе</div>
+        <div class="roll-source">Авторский · gap-fix vs VA</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R4.3</span><span class="roll-duration">4 мин</span></div>
+        <div class="roll-title">3 уровня доверия к агенту</div>
+        <ul class="roll-outline">
+          <li>Read-only: безопасно</li>
+          <li>Soft writes: с проверкой</li>
+          <li>Hard writes: только с защитой (превью W6 hooks)</li>
+        </ul>
+        <div class="roll-action">После: участник выбирает уровень доверия осознанно</div>
+        <div class="roll-source">Pope (IpcYLLlJI4U)</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R4.4</span><span class="roll-duration">5 мин</span></div>
+        <div class="roll-title">n8n vs CC: когда что</div>
+        <ul class="roll-outline">
+          <li>Когда визуальные workflow выигрывают</li>
+          <li>Когда CC справится сам</li>
+          <li>Связка через MCP</li>
+        </ul>
+        <div class="roll-action">После: участник знает, когда лезть в n8n</div>
+        <div class="roll-source">Авторский · мост к материалам старого буткемпа</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R4.5</span><span class="roll-duration">6 мин</span></div>
+        <div class="roll-title">Шаблон ресёрч-агента (Email Research)</div>
+        <ul class="roll-outline">
+          <li>Системный промпт ресёрчера</li>
+          <li>Какие MCP подключить</li>
+          <li>Что отдаёт на выходе</li>
+        </ul>
+        <div class="roll-action">После: участник разворачивает шаблон у себя</div>
+        <div class="roll-source">Saraev (5nA14JLCWfU)</div>
+      </div>
+    </div>
+
+    <div class="block-label">Pre-watch</div>
+    <div class="sources-row">
+      <div class="source-mini">
+        <div class="source-mini-author">Nick Saraev</div>
+        <div class="source-mini-title">Firecrawl MCP + n8n (10 мин, целиком)</div>
+        <div class="source-mini-use">Короткое — смотрим целиком.</div>
+        <a href="https://www.youtube.com/watch?v=5nA14JLCWfU">youtube.com/watch?v=5nA14JLCWfU</a>
+      </div>
+      <div class="source-mini">
+        <div class="source-mini-author">Stephen G. Pope</div>
+        <div class="source-mini-title">Popebot · клип "уровни доверия" (мин 0–10)</div>
+        <div class="source-mini-use">Только концепт уровней доверия.</div>
+        <a href="https://www.youtube.com/watch?v=IpcYLLlJI4U">youtube.com/watch?v=IpcYLLlJI4U</a>
+      </div>
+      <div class="source-mini material">
+        <div class="source-mini-author">Материалы старого буткемпа</div>
+        <div class="source-mini-title">8 недель контента по n8n (опционально)</div>
+        <div class="source-mini-use">Доступ к видео и кейсам.</div>
+      </div>
+    </div>
+
+    <div class="block-label">HW4 — Ресёрч-агент с MCP + RAG</div>
+    <div class="assignment">
+      <div class="assignment-label">→ Сдать к концу W4 (вс 23:59)</div>
+      <div class="assignment-content">
+        Развернуть ресёрч-агента с 1 MCP + 1 базой знаний под свою задачу. Записать 1-минутное видео-демо.
+        <ul class="assignment-checklist">
+          <li>☐ Подключён 1 MCP (рабочий, делает запросы)</li>
+          <li>☐ Подключена база знаний (свои документы / Notion)</li>
+          <li>☐ Уровень доверия read-only — не имеет hard writes</li>
+          <li>☐ Видео-демо: задаём вопрос → агент отвечает по документам + веб-поиск</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ W5 ============ -->
+  <div class="week" id="w5">
+    <div class="week-header">
+      <div>
+        <span class="week-id">W5</span>
+        <span class="week-name">Доменные кейсы</span>
+        <div class="week-tagline">4 доменные зоны (маркетинг / продажи / продукт / аналитика). На лайвах — ключевые кейсы. Глубже — в коротких роликах и материалах для самостоятельного погружения.</div>
+      </div>
+      <div class="week-outcome">
+        <strong>Week-level end-state</strong>
+        1 рабочий кейс из своей доменной зоны развёрнут полностью. Готов к финальному демо.
+        <span class="observable">Observable: кейс работает на собственных данных участника, есть результат (отчёт / контент / лиды)</span>
+      </div>
+    </div>
+
+    <div class="pedagogy-panel">
+      <div class="pedagogy-label">Pedagogy framing</div>
+      <div class="pedagogy-grid">
+        <div class="pedagogy-item"><strong>Merrill stage:</strong> Integration — внедряем в реальную работу</div>
+        <div class="pedagogy-item"><strong>Callback W5 ↔ W2:</strong> "возьмите свой mini-app из W2 + добавьте MCP/RAG из W4 → доменный кейс"</div>
+        <div class="pedagogy-item"><strong>Andragogy:</strong> опора на профессиональный опыт участника, его доменные знания</div>
+        <div class="pedagogy-item"><strong>Action mapping:</strong> "после W5 у меня агент работает в моей зоне, не в учебной задаче"</div>
+      </div>
+    </div>
+
+    <div class="block-label hero">Лайв-сессии</div>
+
+    <div class="session">
+      <div class="session-head">
+        <span class="session-day">Вт · Лайв 9</span>
+        <span class="session-duration">90 мин · 6 блоков</span>
+      </div>
+      <div class="session-title">Маркетинг + продажи</div>
+
+      <div class="retrieval">
+        <div class="retrieval-label">Retrieval moment</div>
+        "Что ваш ресёрч-агент из W4 умеет? Покажите 2-3 человека". Recap + переход к "теперь подкручиваем под доменную задачу".
+      </div>
+
+      <div class="callback">
+        <div class="callback-label">Callback ↔ W2</div>
+        "Помните mini-app из W2? Добавим к нему ресёрч-агента из W4 → получим контент-фабрику. Это сегодняшняя демонстрация."
+      </div>
+
+      <div class="timing-blocks">
+        <div class="timing-block"><div class="tb-time">0–15</div><div class="tb-type recap">Retrieval</div><div class="tb-content">Recap W4 + callback на W2 (см. выше)</div></div>
+        <div class="timing-block"><div class="tb-time">15–30</div><div class="tb-type demo">Demo</div><div class="tb-content"><strong>Маркетинг:</strong> контент-фабрика. Преподаватель собирает агента, который генерит 4 поста по теме за 1 запуск. Использует материалы старого буткемпа.</div></div>
+        <div class="timing-block"><div class="tb-time">30–45</div><div class="tb-type demo">Demo</div><div class="tb-content"><strong>Маркетинг:</strong> SEO-агент (разбор готового кейса из старого буткемпа). + 60 секунд на упоминание Midjourney/Runway/HeyGen где они уместны.</div></div>
+        <div class="timing-block"><div class="tb-time">45–60</div><div class="tb-type demo">Demo</div><div class="tb-content"><strong>Продажи:</strong> Cold outreach с персонализацией на 5 фактах (фреймворк VA Кожемякина, реализация на CC).</div></div>
+        <div class="timing-block"><div class="tb-time">60–75</div><div class="tb-type partial">Partial</div><div class="tb-content">Каждый выбирает 1 кейс из показанных. Начинает разворачивать у себя на собственных данных. Тренер по тройкам.</div></div>
+        <div class="timing-block"><div class="tb-time">75–90</div><div class="tb-type wrap">Wrap</div><div class="tb-content">2-3 человека шарят, что получилось. Anонс Чт: "Продукт + аналитика".</div></div>
+      </div>
+    </div>
+
+    <div class="session">
+      <div class="session-head">
+        <span class="session-day">Чт · Лайв 10</span>
+        <span class="session-duration">90 мин · 6 блоков</span>
+      </div>
+      <div class="session-title">Продукт + аналитика</div>
+
+      <div class="retrieval">
+        <div class="retrieval-label">Retrieval moment</div>
+        "Какой кейс вы выбрали в Вт? Что развернули за 2 дня?". Каждый по 30 секунд. Митигация "пассивного потребления".
+      </div>
+
+      <div class="timing-blocks">
+        <div class="timing-block"><div class="tb-time">0–15</div><div class="tb-type recap">Retrieval</div><div class="tb-content">Расход по тройкам. Кто застрял — публично решаем</div></div>
+        <div class="timing-block"><div class="tb-time">15–30</div><div class="tb-type demo">Demo</div><div class="tb-content"><strong>Продукт:</strong> прототип за 30 минут (расширение vibe coding из W2). Преподаватель добавляет фичу к existing проекту.</div></div>
+        <div class="timing-block"><div class="tb-time">30–45</div><div class="tb-type demo">Demo</div><div class="tb-content"><strong>Аналитика:</strong> дашборд из CSV. Преподаватель показывает, как CC собирает Streamlit-дашборд за 30 мин. Аналитика звонков (старый буткемп) как 2-й кейс.</div></div>
+        <div class="timing-block"><div class="tb-time">45–60</div><div class="tb-type partial">Partial</div><div class="tb-content">Каждый возвращается к своему W5-кейсу. Добавляет 1 элемент из показанного сегодня (если это в его зоне).</div></div>
+        <div class="timing-block"><div class="tb-time">60–75</div><div class="tb-type self">Self</div><div class="tb-content">Финализация кейса. Тестим на реальных данных. Тренер ходит, помогает с конкретными блокерами.</div></div>
+        <div class="timing-block"><div class="tb-time">75–90</div><div class="tb-type wrap">Wrap</div><div class="tb-content">Превью W6: "На последней неделе делаем агента безопасным и готовимся к демо". Анонс HW5.</div></div>
+      </div>
+    </div>
+
+    <div class="block-label hero">Что записать (большой пак — отдаём как библиотеку для self-learning)</div>
+    <div class="rolls-grid">
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R5.1</span><span class="roll-duration">7-8 мин</span></div>
+        <div class="roll-title">Контент-фабрика: 4 поста за час</div>
+        <ul class="roll-outline">
+          <li>Шаблон промпта для контент-агента</li>
+          <li>Связка CC + Notion + Midjourney (упоминание)</li>
+          <li>Реальный прогон от темы до 4 постов</li>
+        </ul>
+        <div class="roll-action">После: участник запускает контент-фабрику у себя</div>
+        <div class="roll-source">Старый буткемп · Reels generator, контент-пайплайн</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R5.2</span><span class="roll-duration">8-10 мин</span></div>
+        <div class="roll-title">SEO-агент: разбор кейса</div>
+        <ul class="roll-outline">
+          <li>Что делает агент</li>
+          <li>Какие данные на входе и на выходе</li>
+          <li>Как адаптировать под свою нишу</li>
+        </ul>
+        <div class="roll-action">После: участник адаптирует SEO-агента под свою нишу</div>
+        <div class="roll-source">SEO-агент пример из старого буткемпа</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R5.3</span><span class="roll-duration">7 мин</span></div>
+        <div class="roll-title">Cold outreach: персонализация на 5 фактах</div>
+        <ul class="roll-outline">
+          <li>Шаблон ресёрча клиента</li>
+          <li>5 фактов, которые меняют конверсию</li>
+          <li>AI-цепочка из 3 писем</li>
+        </ul>
+        <div class="roll-action">После: участник делает свой outreach pipeline</div>
+        <div class="roll-source">Идея VA Кожемякин, реализация на CC</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R5.4</span><span class="roll-duration">6 мин</span></div>
+        <div class="roll-title">CRM-агент: автоматизация follow-up</div>
+        <ul class="roll-outline">
+          <li>Подключение CRM через MCP</li>
+          <li>Скрипт обновления статусов</li>
+          <li>Генерация follow-up по контексту</li>
+        </ul>
+        <div class="roll-action">После: участник автоматизирует follow-up в своей CRM</div>
+        <div class="roll-source">Авторский</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R5.5</span><span class="roll-duration">10 мин</span></div>
+        <div class="roll-title">Прототип сайта за 30 минут в CC</div>
+        <ul class="roll-outline">
+          <li>От ТЗ до кликабельного MVP</li>
+          <li>3 итерации с применением vibe-принципов</li>
+          <li>Деплой</li>
+        </ul>
+        <div class="roll-action">После: участник делает прототип под свою идею за час</div>
+        <div class="roll-source">Авторский</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R5.6</span><span class="roll-duration">7 мин</span></div>
+        <div class="roll-title">Дашборд из CSV: первый отчёт</div>
+        <ul class="roll-outline">
+          <li>CSV → CC → Streamlit-дашборд</li>
+          <li>Базовые виджеты</li>
+          <li>Деплой Streamlit Cloud</li>
+        </ul>
+        <div class="roll-action">После: участник делает дашборд по своим данным</div>
+        <div class="roll-source">Авторский</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R5.7</span><span class="roll-duration">8 мин</span></div>
+        <div class="roll-title">Аналитика звонков: транскрипты в инсайты</div>
+        <ul class="roll-outline">
+          <li>Pipeline: запись → транскрипт → выжимка → инсайты</li>
+          <li>Шаблоны промптов</li>
+          <li>Еженедельный отчёт</li>
+        </ul>
+        <div class="roll-action">После: участник запускает analyzer звонков</div>
+        <div class="roll-source">Старый буткемп · аналитика звонков</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R5.8</span><span class="roll-duration">5 мин</span></div>
+        <div class="roll-title">Когда нужен Midjourney / Runway / HeyGen</div>
+        <ul class="roll-outline">
+          <li>Каждый инструмент за 60 секунд</li>
+          <li>Какие задачи закрывает</li>
+          <li>Как звать из CC через MCP / API</li>
+        </ul>
+        <div class="roll-action">После: участник знает, какой внешний инструмент когда брать</div>
+        <div class="roll-source">Авторский · обзор</div>
+      </div>
+    </div>
+
+    <div class="block-label">Pre-watch + материалы для самостоятельного погружения</div>
+    <div class="sources-row">
+      <div class="source-mini material">
+        <div class="source-mini-author">Старый буткемп · 8 недель</div>
+        <div class="source-mini-title">SEO-агент, рекрутер, контент-пайплайн, аналитика звонков</div>
+        <div class="source-mini-use">Готовые материалы — основа W5 кейсов.</div>
+      </div>
+      <div class="source-mini material">
+        <div class="source-mini-author">Vibe Academy</div>
+        <div class="source-mini-title">Cold outreach · фабрика креативов (идеи)</div>
+        <div class="source-mini-use">Фреймворки оттуда. У нас — реализация на CC, не n8n.</div>
+      </div>
+    </div>
+
+    <div class="block-label">HW5 — Доменный кейс · PEER REVIEW #2</div>
+    <div class="assignment">
+      <div class="assignment-label">→ Сдать к концу W5 (вс 23:59) · ЯДРО ФИНАЛЬНОГО ДЕМО</div>
+      <div class="assignment-content">
+        Развернуть 1 кейс из своей доменной зоны (с CC + 1 MCP + базой знаний). Это будет ядро финального демо в W6.
+        <ul class="assignment-checklist">
+          <li>☐ Кейс работает на собственных данных, не учебных</li>
+          <li>☐ Использует ≥1 MCP + ≥1 источник знаний (RAG / Notion / документы)</li>
+          <li>☐ Есть видимый результат (отчёт / контент / лиды / транскрипт)</li>
+          <li>☐ Дать peer review двум участникам из своей доменной тройки</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ W6 ============ -->
+  <div class="week" id="w6">
+    <div class="week-header">
+      <div>
+        <span class="week-id">W6</span>
+        <span class="week-name">Production + Демо</span>
+        <div class="week-tagline">Безопасность агента (упрощённо, готовые шаблоны), обзор паттернов нескольких агентов (когда пригодится), демо-день.</div>
+      </div>
+      <div class="week-outcome">
+        <strong>Week-level end-state</strong>
+        Финальный проект защищён на демо-дне. Агент прошёл security audit + 2 хука установлены. Готов к 30-day метрике.
+        <span class="observable">Observable: запись 5-минутного питча + ссылка на работающий проект</span>
+      </div>
+    </div>
+
+    <div class="pedagogy-panel">
+      <div class="pedagogy-label">Pedagogy framing</div>
+      <div class="pedagogy-grid">
+        <div class="pedagogy-item"><strong>Merrill stage:</strong> Integration — публичное доказательство мастерства</div>
+        <div class="pedagogy-item"><strong>Kirkpatrick:</strong> демо-день — это L2 (learning) измерение для нас</div>
+        <div class="pedagogy-item"><strong>Action mapping:</strong> "после W6 я сам ставлю safety на агента и питчу проект 5 минут"</div>
+        <div class="pedagogy-item"><strong>30-day setup:</strong> закладываем check-in через 30 дней — это уже L3 (behavior)</div>
+      </div>
+    </div>
+
+    <div class="block-label hero">Лайв-сессии</div>
+
+    <div class="session">
+      <div class="session-head">
+        <span class="session-day">Вт · Лайв 11</span>
+        <span class="session-duration">90 мин · 6 блоков</span>
+      </div>
+      <div class="session-title">Безопасный агент + multi-agent (обзор)</div>
+
+      <div class="retrieval">
+        <div class="retrieval-label">Retrieval moment</div>
+        "Покажите свой W5-кейс в одном предложении. Что он делает в реальной работе?" — каждый по кругу.
+      </div>
+
+      <div class="timing-blocks">
+        <div class="timing-block"><div class="tb-time">0–15</div><div class="tb-type recap">Retrieval</div><div class="tb-content">Recap W5 + общий нарратив "вы дошли до production-готового агента"</div></div>
+        <div class="timing-block"><div class="tb-time">15–30</div><div class="tb-type demo">Demo</div><div class="tb-content">Glasswing-фрейм. "Тот же AI, что строит — найдёт дыры". Security audit 4 вопроса. Преподаватель прогоняет аудит на чужом примере.</div></div>
+        <div class="timing-block"><div class="tb-time">30–45</div><div class="tb-type demo">Demo</div><div class="tb-content">CC Hooks упрощённо. Преподаватель копипастит готовый guard.py + log.py из шаблона курса в свой .claude/. Видим, как rm -rf блокируется.</div></div>
+        <div class="timing-block"><div class="tb-time">45–60</div><div class="tb-type partial">Partial</div><div class="tb-content">Каждый прогоняет security audit на своём W5-кейсе + ставит 2 хука по шаблону.</div></div>
+        <div class="timing-block"><div class="tb-time">60–75</div><div class="tb-type demo">Demo</div><div class="tb-content">Multi-agent обзорно. Subagents vs Agent Teams (Cole frame). Иерархия Orchestrator → Leads → Specialists (IndyDevDan). <em>Не делаем сами — только понимаем, когда пригодится.</em></div></div>
+        <div class="timing-block"><div class="tb-time">75–90</div><div class="tb-type wrap">Wrap</div><div class="tb-content">Структура питча на демо: 4 слайда (задача · решение · демо · результат). 3-4 человека репетируют 1 минуту.</div></div>
+      </div>
+    </div>
+
+    <div class="session">
+      <div class="session-head">
+        <span class="session-day">Чт · Демо-день</span>
+        <span class="session-duration">120 мин · открытый формат</span>
+      </div>
+      <div class="session-title">Защита проектов</div>
+      <div class="timing-blocks">
+        <div class="timing-block"><div class="tb-time">0–10</div><div class="tb-type wrap">Open</div><div class="tb-content">Приветствие, формат, объявление гостей</div></div>
+        <div class="timing-block"><div class="tb-time">10–100</div><div class="tb-type self">Pitches</div><div class="tb-content">Каждый: 5 мин демо + 3 мин Q&A. ~10-12 участников за блок.</div></div>
+        <div class="timing-block"><div class="tb-time">100–115</div><div class="tb-type discuss">Awards</div><div class="tb-content">Голосование когорты (best demo / best UX / most ambitious). Сертификаты.</div></div>
+        <div class="timing-block"><div class="tb-time">115–120</div><div class="tb-type wrap">Wrap</div><div class="tb-content">Что дальше: alumni community, 30-day check-in анонс, материалы на самостоятельное углубление.</div></div>
+      </div>
+    </div>
+
+    <div class="block-label hero">Что записать</div>
+    <div class="rolls-grid">
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R6.1</span><span class="roll-duration">5 мин</span></div>
+        <div class="roll-title">Security audit агента за 5 минут</div>
+        <ul class="roll-outline">
+          <li>4 вопроса безопасности</li>
+          <li>Чек-лист на распечатку</li>
+          <li>Реальный прогон на одном кейсе</li>
+        </ul>
+        <div class="roll-action">После: участник делает audit перед production</div>
+        <div class="roll-source">Anthropic Glasswing (INGOC6-LLv0)</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R6.2</span><span class="roll-duration">5 мин</span></div>
+        <div class="roll-title">2 готовых хука: copy-paste в .claude/</div>
+        <ul class="roll-outline">
+          <li>Что такое Hooks за 60 секунд</li>
+          <li>guard.py — что блокирует</li>
+          <li>log.py — что пишет</li>
+          <li>Установка одним settings.json</li>
+        </ul>
+        <div class="roll-action">После: участник ставит хуки в свой проект</div>
+        <div class="roll-source">IndyDevDan (J5B9UGTuNoM) — упростили</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R6.3</span><span class="roll-duration">5 мин</span></div>
+        <div class="roll-title">Subagents vs Agent Teams: одна разница</div>
+        <ul class="roll-outline">
+          <li>Subagents — не общаются</li>
+          <li>Agent Teams — общаются + общая задача</li>
+          <li>Когда что выбрать</li>
+        </ul>
+        <div class="roll-action">После: участник понимает, когда ему нужна команда агентов</div>
+        <div class="roll-source">Cole Medin (-1K_ZWDKpU0)</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R6.4</span><span class="roll-duration">4 мин</span></div>
+        <div class="roll-title">Иерархия агентов = корпоративная</div>
+        <ul class="roll-outline">
+          <li>Orchestrator → Team Leads → Specialists</li>
+          <li>Opus решает, Sonnet делает</li>
+          <li>Когда такая структура нужна</li>
+        </ul>
+        <div class="roll-action">После: участник знает, когда нужна 3-уровневая иерархия</div>
+        <div class="roll-source">IndyDevDan (M30gp1315Y4)</div>
+      </div>
+      <div class="roll">
+        <div class="roll-head"><span class="roll-num">R6.5</span><span class="roll-duration">3 мин</span></div>
+        <div class="roll-title">Структура питча на демо: 4 слайда</div>
+        <ul class="roll-outline">
+          <li>Задача · решение · демо · результат</li>
+          <li>Что показать, что не показать</li>
+          <li>Время: 5 мин на каждый</li>
+        </ul>
+        <div class="roll-action">После: участник готовит свой 5-мин питч</div>
+        <div class="roll-source">Авторский</div>
+      </div>
+    </div>
+
+    <div class="block-label">Pre-watch</div>
+    <div class="sources-row">
+      <div class="source-mini">
+        <div class="source-mini-author">Anthropic · официально</div>
+        <div class="source-mini-title">Project Glasswing · клип 0–2 мин</div>
+        <div class="source-mini-use">Только intro — задаёт security-тон.</div>
+        <a href="https://www.youtube.com/watch?v=INGOC6-LLv0">youtube.com/watch?v=INGOC6-LLv0</a>
+      </div>
+      <div class="source-mini">
+        <div class="source-mini-author">IndyDevDan</div>
+        <div class="source-mini-title">CC Hooks · клип "guard + log"</div>
+        <div class="source-mini-use">Только 2 хука. Полное видео — опционально.</div>
+        <a href="https://www.youtube.com/watch?v=J5B9UGTuNoM">youtube.com/watch?v=J5B9UGTuNoM</a>
+      </div>
+      <div class="source-mini">
+        <div class="source-mini-author">Cole Medin</div>
+        <div class="source-mini-title">Agent Teams · клип "Subagents vs Teams"</div>
+        <div class="source-mini-use">Только сравнительная диаграмма (мин 9–15).</div>
+        <a href="https://www.youtube.com/watch?v=-1K_ZWDKpU0">youtube.com/watch?v=-1K_ZWDKpU0</a>
+      </div>
+      <div class="source-mini">
+        <div class="source-mini-author">IndyDevDan</div>
+        <div class="source-mini-title">One Agent Is Not Enough · клип "иерархия"</div>
+        <div class="source-mini-use">Картинка иерархии Orch → Leads → Specialists.</div>
+        <a href="https://www.youtube.com/watch?v=M30gp1315Y4">youtube.com/watch?v=M30gp1315Y4</a>
+      </div>
+    </div>
+
+    <div class="block-label">HW6 — Финальный проект + питч</div>
+    <div class="assignment">
+      <div class="assignment-label">→ Сдать к Чт · Демо-день</div>
+      <div class="assignment-content">
+        Финальный проект (на базе кейса из W5) с пройденным security audit и 2 хуками. Питч 5 мин по структуре "задача · решение · демо · результат".
+        <ul class="assignment-checklist">
+          <li>☐ Security audit пройден (4 вопроса)</li>
+          <li>☐ 2 хука установлены и работают</li>
+          <li>☐ Питч 5 мин подготовлен</li>
+          <li>☐ Зашёл в общий слот демо-дня</li>
+          <li>☐ Согласие на 30-day check-in</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 30-day check-in -->
+  <section>
+    <div class="section-title">30 дней после · L3 Behavior measurement (Kirkpatrick)</div>
+    <div class="end-state">
+      <div class="end-state-label">Что меряем</div>
+      <div class="end-state-text">
+        Через 30 дней после Демо-дня — short check-in (5 мин в LMS):
+        <ul style="padding-left: 20px; margin-top: 10px;">
+          <li>Сколько раз/неделю запускаешь своего CC-агента?</li>
+          <li>Что изменилось в твоей работе по сравнению с до-курса?</li>
+          <li>Что добавил/убрал в проект после курса?</li>
+          <li>Что бы посоветовал следующей когорте?</li>
+        </ul>
+      </div>
+      <div class="end-state-metric">
+        <strong>Целевая метрика:</strong> 70%+ участников отчитываются о ≥5 запусков в неделю на 30-й день. Это и есть наш L3 — реальный поведенческий сдвиг, а не "понравилось" (L1) или "сдал HW" (L2).
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

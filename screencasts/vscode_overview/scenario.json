@@ -1,0 +1,558 @@
+{
+  "meta": {
+    "title": "Знакомство с интерфейсом VS Code",
+    "duration_seconds": 240,
+    "resolution": "1920x1080",
+    "avatar_position": "bottom_right",
+    "avatar_size": 200,
+    "notes": "VS Code должен быть открыт на проекте с несколькими файлами. Рекомендуется открыть папку ai-agent-bootcamp или любой другой рабочий проект."
+  },
+  "steps": [
+    {
+      "id": 1,
+      "time_start": 0,
+      "time_end": 12,
+      "section": "Intro",
+      "speech": "Привет! Сегодня мы разберём интерфейс VS Code — главного инструмента, с которым ты будешь работать в этом курсе. Я покажу все ключевые панели и функции, которые ты будешь использовать каждый день.",
+      "cursor_actions": [
+        {
+          "action": "move_to",
+          "target": "center_screen",
+          "duration": 1.0,
+          "x_approx": 768,
+          "y_approx": 456
+        },
+        {
+          "action": "pause",
+          "seconds": 10
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "time_start": 12,
+      "time_end": 35,
+      "section": "Общий вид интерфейса",
+      "speech": "Посмотри на общий вид. VS Code состоит из пяти зон. Слева — узкая панель Activity Bar с иконками. Рядом — боковая панель Side Bar. По центру — редактор кода, где ты будешь проводить больше всего времени. Снизу — Panel с терминалом и логами. И самая нижняя полоска — Status Bar, она показывает статус проекта.",
+      "cursor_actions": [
+        {
+          "action": "move_to",
+          "target": "activity_bar",
+          "x_approx": 17,
+          "y_approx": 363,
+          "duration": 1.5
+        },
+        {
+          "action": "pause",
+          "seconds": 2
+        },
+        {
+          "action": "move_to",
+          "target": "side_bar",
+          "x_approx": 163,
+          "y_approx": 363,
+          "duration": 1.0
+        },
+        {
+          "action": "pause",
+          "seconds": 2
+        },
+        {
+          "action": "move_to",
+          "target": "editor_center",
+          "x_approx": 923,
+          "y_approx": 456,
+          "duration": 1.5
+        },
+        {
+          "action": "pause",
+          "seconds": 2
+        },
+        {
+          "action": "move_to",
+          "target": "panel_bottom",
+          "x_approx": 923,
+          "y_approx": 715,
+          "duration": 1.5
+        },
+        {
+          "action": "pause",
+          "seconds": 2
+        },
+        {
+          "action": "move_to",
+          "target": "status_bar",
+          "x_approx": 768,
+          "y_approx": 908,
+          "duration": 1.0
+        },
+        {
+          "action": "pause",
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "time_start": 35,
+      "time_end": 70,
+      "section": "Explorer — файловое дерево",
+      "speech": "Первая иконка в Activity Bar — это Explorer, файловое дерево. Открывается по Ctrl+Shift+E. Здесь ты видишь все файлы и папки твоего проекта. Можно создавать новые файлы, переименовывать, перетаскивать. Заметь вкладку Open Editors наверху — она показывает все открытые файлы. Кликнем на любой файл, чтобы открыть его в редакторе.",
+      "cursor_actions": [
+        {
+          "action": "move_to",
+          "target": "explorer_icon",
+          "x_approx": 17,
+          "y_approx": 45,
+          "duration": 1.0
+        },
+        {
+          "action": "click"
+        },
+        {
+          "action": "pause",
+          "seconds": 1
+        },
+        {
+          "action": "highlight_area",
+          "x": 0,
+          "y": 0,
+          "width": 300,
+          "height": 800,
+          "duration": 2.0
+        },
+        {
+          "action": "move_to",
+          "target": "first_folder",
+          "x_approx": 153,
+          "y_approx": 103,
+          "duration": 1.0
+        },
+        {
+          "action": "click"
+        },
+        {
+          "action": "pause",
+          "seconds": 1
+        },
+        {
+          "action": "move_to",
+          "target": "first_file",
+          "x_approx": 163,
+          "y_approx": 128,
+          "duration": 0.8
+        },
+        {
+          "action": "click"
+        },
+        {
+          "action": "pause",
+          "seconds": 2
+        },
+        {
+          "action": "move_to",
+          "target": "new_file_icon",
+          "x_approx": 263,
+          "y_approx": 36,
+          "duration": 1.0
+        },
+        {
+          "action": "pause",
+          "seconds": 1.5
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "time_start": 70,
+      "time_end": 95,
+      "section": "Search — глобальный поиск",
+      "speech": "Вторая иконка — глобальный поиск, Ctrl+Shift+F. Он ищет текст сразу по всем файлам проекта. Пишешь слово, и VS Code показывает все вхождения с контекстом. Ниже — поле замены. Это незаменимо, когда нужно переименовать переменную или найти все места, где что-то используется.",
+      "cursor_actions": [
+        {
+          "action": "move_to",
+          "target": "search_icon",
+          "x_approx": 17,
+          "y_approx": 93,
+          "duration": 1.0
+        },
+        {
+          "action": "click"
+        },
+        {
+          "action": "pause",
+          "seconds": 1
+        },
+        {
+          "action": "move_to",
+          "target": "search_input",
+          "x_approx": 163,
+          "y_approx": 58,
+          "duration": 0.8
+        },
+        {
+          "action": "click"
+        },
+        {
+          "action": "type",
+          "text": "function",
+          "delay_per_char": 0.08
+        },
+        {
+          "action": "pause",
+          "seconds": 2
+        },
+        {
+          "action": "move_to",
+          "target": "search_results",
+          "x_approx": 163,
+          "y_approx": 173,
+          "duration": 0.8
+        },
+        {
+          "action": "pause",
+          "seconds": 2
+        },
+        {
+          "action": "move_to",
+          "target": "replace_toggle",
+          "x_approx": 48,
+          "y_approx": 78,
+          "duration": 0.8
+        },
+        {
+          "action": "pause",
+          "seconds": 1.5
+        },
+        {
+          "action": "key",
+          "keys": [
+            "ctrl",
+            "shift",
+            "f"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "time_start": 95,
+      "time_end": 120,
+      "section": "Source Control — Git",
+      "speech": "Третья иконка — Source Control, это встроенный Git. Горячая клавиша Ctrl+Shift+G. Здесь видны все изменения в файлах — зелёные это новые строки, красные удалённые. Можно стейджить файлы, писать commit message прямо здесь и делать коммит. Всё без терминала.",
+      "cursor_actions": [
+        {
+          "action": "move_to",
+          "target": "source_control_icon",
+          "x_approx": 17,
+          "y_approx": 141,
+          "duration": 1.0
+        },
+        {
+          "action": "click"
+        },
+        {
+          "action": "pause",
+          "seconds": 1
+        },
+        {
+          "action": "move_to",
+          "target": "changed_files_list",
+          "x_approx": 163,
+          "y_approx": 173,
+          "duration": 0.8
+        },
+        {
+          "action": "pause",
+          "seconds": 2
+        },
+        {
+          "action": "move_to",
+          "target": "stage_button",
+          "x_approx": 273,
+          "y_approx": 173,
+          "duration": 0.8
+        },
+        {
+          "action": "pause",
+          "seconds": 1
+        },
+        {
+          "action": "move_to",
+          "target": "commit_message_input",
+          "x_approx": 163,
+          "y_approx": 68,
+          "duration": 0.8
+        },
+        {
+          "action": "pause",
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "time_start": 120,
+      "time_end": 145,
+      "section": "Extensions — расширения",
+      "speech": "Четвёртая иконка — Extensions, магазин расширений. Ctrl+Shift+X. Тут ты ставишь плагины: подсветку синтаксиса для новых языков, линтеры, темы, интеграции с сервисами. Для нашего курса понадобятся несколько конкретных расширений — мы установим их позже. Сейчас просто запомни где это находится.",
+      "cursor_actions": [
+        {
+          "action": "move_to",
+          "target": "extensions_icon",
+          "x_approx": 17,
+          "y_approx": 189,
+          "duration": 1.0
+        },
+        {
+          "action": "click"
+        },
+        {
+          "action": "pause",
+          "seconds": 1
+        },
+        {
+          "action": "move_to",
+          "target": "extensions_search",
+          "x_approx": 163,
+          "y_approx": 46,
+          "duration": 0.8
+        },
+        {
+          "action": "click"
+        },
+        {
+          "action": "type",
+          "text": "python",
+          "delay_per_char": 0.08
+        },
+        {
+          "action": "pause",
+          "seconds": 2
+        },
+        {
+          "action": "move_to",
+          "target": "first_extension_result",
+          "x_approx": 163,
+          "y_approx": 123,
+          "duration": 0.8
+        },
+        {
+          "action": "pause",
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "time_start": 145,
+      "time_end": 175,
+      "section": "Терминал",
+      "speech": "Теперь важнейшая функция — встроенный терминал. Открывается через Ctrl+тильда — вот эта клавиша под Escape. Терминал открывается прямо внутри VS Code, в корне твоего проекта. Ты можешь запускать Python-скрипты, git-команды, всё что угодно. Можно открыть несколько терминалов одновременно — вот плюсик справа.",
+      "cursor_actions": [
+        {
+          "action": "move_to",
+          "target": "explorer_icon",
+          "x_approx": 17,
+          "y_approx": 45,
+          "duration": 0.8
+        },
+        {
+          "action": "click"
+        },
+        {
+          "action": "key",
+          "keys": [
+            "ctrl",
+            "`"
+          ]
+        },
+        {
+          "action": "pause",
+          "seconds": 1.5
+        },
+        {
+          "action": "move_to",
+          "target": "terminal_panel",
+          "x_approx": 923,
+          "y_approx": 745,
+          "duration": 0.8
+        },
+        {
+          "action": "click"
+        },
+        {
+          "action": "type",
+          "text": "python --version",
+          "delay_per_char": 0.08
+        },
+        {
+          "action": "key",
+          "keys": [
+            "enter"
+          ]
+        },
+        {
+          "action": "pause",
+          "seconds": 1.5
+        },
+        {
+          "action": "move_to",
+          "target": "new_terminal_button",
+          "x_approx": 1310,
+          "y_approx": 700,
+          "duration": 0.8
+        },
+        {
+          "action": "pause",
+          "seconds": 1
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "time_start": 175,
+      "time_end": 200,
+      "section": "Command Palette",
+      "speech": "Самая мощная функция VS Code — Command Palette, палитра команд. Ctrl+Shift+P. Это универсальный поиск по всем командам редактора. Хочешь поменять тему, запустить тест, отформатировать файл — всё здесь. Не нужно запоминать меню. Просто открываешь и пишешь что хочешь сделать.",
+      "cursor_actions": [
+        {
+          "action": "key",
+          "keys": [
+            "ctrl",
+            "shift",
+            "p"
+          ]
+        },
+        {
+          "action": "pause",
+          "seconds": 1
+        },
+        {
+          "action": "type",
+          "text": "format document",
+          "delay_per_char": 0.07
+        },
+        {
+          "action": "pause",
+          "seconds": 1.5
+        },
+        {
+          "action": "key",
+          "keys": [
+            "escape"
+          ]
+        },
+        {
+          "action": "pause",
+          "seconds": 0.5
+        },
+        {
+          "action": "key",
+          "keys": [
+            "ctrl",
+            "shift",
+            "p"
+          ]
+        },
+        {
+          "action": "pause",
+          "seconds": 0.5
+        },
+        {
+          "action": "type",
+          "text": "color theme",
+          "delay_per_char": 0.07
+        },
+        {
+          "action": "pause",
+          "seconds": 2
+        },
+        {
+          "action": "key",
+          "keys": [
+            "escape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "time_start": 200,
+      "time_end": 220,
+      "section": "Split Editor",
+      "speech": "Ещё один полезный приём — разделённый редактор. Нажми Ctrl+\\ и файл откроется рядом с текущим. Очень удобно: слева смотришь на один файл, справа пишешь в другом. Например, слева HTML-шаблон, справа CSS. Или слева код, справа документация.",
+      "cursor_actions": [
+        {
+          "action": "move_to",
+          "target": "editor_tab",
+          "x_approx": 690,
+          "y_approx": 41,
+          "duration": 0.8
+        },
+        {
+          "action": "key",
+          "keys": [
+            "ctrl",
+            "\\"
+          ]
+        },
+        {
+          "action": "pause",
+          "seconds": 1.5
+        },
+        {
+          "action": "move_to",
+          "target": "left_editor",
+          "x_approx": 535,
+          "y_approx": 456,
+          "duration": 1.0
+        },
+        {
+          "action": "pause",
+          "seconds": 1
+        },
+        {
+          "action": "move_to",
+          "target": "right_editor",
+          "x_approx": 1078,
+          "y_approx": 456,
+          "duration": 1.0
+        },
+        {
+          "action": "pause",
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "time_start": 220,
+      "time_end": 240,
+      "section": "Outro",
+      "speech": "Вот и весь базовый интерфейс VS Code. Explorer для файлов, Search для поиска, Git для версионирования, Extensions для плагинов, встроенный терминал и Command Palette — твой главный инструмент. В следующем уроке мы откроем первый проект и начнём работать с Claude Code прямо отсюда.",
+      "cursor_actions": [
+        {
+          "action": "move_to",
+          "target": "center_screen",
+          "x_approx": 768,
+          "y_approx": 456,
+          "duration": 1.5
+        },
+        {
+          "action": "pause",
+          "seconds": 18
+        }
+      ]
+    }
+  ],
+  "hotkeys_reference": {
+    "Explorer": "Ctrl+Shift+E",
+    "Search": "Ctrl+Shift+F",
+    "Source Control": "Ctrl+Shift+G",
+    "Extensions": "Ctrl+Shift+X",
+    "Terminal": "Ctrl+`",
+    "Command Palette": "Ctrl+Shift+P",
+    "Split Editor": "Ctrl+\\"
+  }
+}

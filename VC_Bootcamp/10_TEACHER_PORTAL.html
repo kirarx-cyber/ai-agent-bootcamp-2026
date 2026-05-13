@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Портал подготовки преподавателя · AI Agent Bootcamp</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f8fafc; color: #1e293b;
+    line-height: 1.6;
+  }
+
+  /* ── Layout ── */
+  .top-bar {
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 14px 32px;
+    display: flex; align-items: center;
+    justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: #ffffff; font-size: 0.92rem;
+    flex-shrink: 0;
+  }
+  .brand-text h1 { font-size: 1rem; font-weight: 700; color: #0f172a; }
+  .brand-text .subtitle { font-size: 0.74rem; color: #94a3b8; }
+
+  .week-selector {
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 8px 32px;
+    display: flex; gap: 6px;
+    align-items: flex-start;
+  }
+  .week-pill {
+    display: block;
+    padding: 0;
+    margin: 0;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #64748b;
+    font-size: 0.72rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s;
+    width: 40px;
+    height: 26px;
+    line-height: 26px;
+    text-align: center;
+    flex: 0 0 auto;
+  }
+  .week-pill:hover { border-color: #c7d2fe; color: #4f46e5; }
+  .week-pill.active {
+    background: #4f46e5;
+    color: #ffffff;
+    border-color: #4f46e5;
+  }
+  .week-pill.disabled {
+    color: #cbd5e1;
+    border-color: #e2e8f0;
+    background: #f8fafc;
+    cursor: default;
+  }
+  .week-pill.disabled:hover { color: #cbd5e1; border-color: #e2e8f0; }
+
+  .session-tabs {
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0 24px;
+    display: flex; gap: 4px;
+  }
+  .session-tab {
+    padding: 14px 18px;
+    color: #94a3b8;
+    font-size: 0.86rem; font-weight: 500;
+    cursor: pointer;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: none;
+    font-family: inherit;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .session-tab:hover { color: #334155; background: #f8fafc; }
+  .session-tab.active {
+    color: #4f46e5;
+    border-bottom-color: #4f46e5;
+    background: #f8fafc;
+  }
+
+  .content {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px 32px 60px;
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── Cards ── */
+  .card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex; justify-content: space-between;
+    align-items: baseline;
+  }
+  .card-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .card-meta {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+  .card-body {
+    padding: 16px 20px;
+    font-size: 0.88rem;
+    color: #334155;
+  }
+  .card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #4f46e5;
+    font-size: 0.82rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  .card-link:hover { color: #4338ca; }
+  .card.accent-red { border-left: 3px solid #ef4444; }
+  .card.accent-green { border-left: 3px solid #22c55e; }
+  .card.accent-amber { border-left: 3px solid #f59e0b; }
+
+  /* ── Timeline blocks ── */
+  .timeline-block {
+    display: flex;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .timeline-block:last-child { border-bottom: none; }
+  .timeline-time {
+    flex-shrink: 0;
+    width: 52px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #94a3b8;
+    padding-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .timeline-body { flex: 1; min-width: 0; }
+  .timeline-body .card-body { padding: 0; font-size: 0.8rem; }
+  .timeline-title {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 4px;
+  }
+
+  .phase-tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .phase-open       { background: #dbeafe; color: #1d4ed8; }
+  .phase-demo       { background: #fce7f3; color: #be185d; }
+  .phase-demo-anchor { background: #ec4899; color: #ffffff; }
+  .phase-breakout   { background: #fef3c7; color: #92400e; }
+  .phase-partial    { background: #dcfce7; color: #15803d; }
+  .phase-wrap       { background: #f1f5f9; color: #64748b; }
+  .phase-retrieval  { background: #ede9fe; color: #4f46e5; }
+  .phase-self       { background: #d1fae5; color: #065f46; }
+
+  /* ── Board link ── */
+  .board-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 16px;
+    background: #ede9fe;
+    color: #4f46e5;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s;
+  }
+  .board-link:hover { background: #ddd6fe; }
+
+  /* ── Key phrases & warnings ── */
+  .key-phrase {
+    font-style: italic;
+    border-left: 3px solid #4f46e5;
+    padding-left: 12px;
+    margin: 10px 0;
+    color: #334155;
+    font-size: 0.88rem;
+  }
+  .dont {
+    color: #dc2626;
+    font-size: 0.76rem;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+
+  /* ── Checklist ── */
+  .checklist {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .checklist li {
+    padding: 6px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.86rem;
+  }
+  .check-box {
+    flex-shrink: 0;
+    width: 16px; height: 16px;
+    border: 2px solid #cbd5e1;
+    border-radius: 3px;
+    margin-top: 2px;
+  }
+
+  /* ── Section label ── */
+  .section-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 12px;
+    margin-top: 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #e2e8f0;
+  }
+
+  /* ── Stub (W2-W6 placeholders) ── */
+  .stub {
+    text-align: center;
+    padding: 60px 20px;
+    color: #94a3b8;
+  }
+  .stub-icon {
+    font-size: 2.4rem;
+    margin-bottom: 12px;
+    opacity: 0.5;
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="top-bar">
+  <div class="brand">
+    <div class="brand-logo">AI</div>
+    <div class="brand-text">
+      <h1>Портал подготовки преподавателя</h1>
+      <div class="subtitle">AI Agent Bootcamp · 6 недель · Claude Code</div>
+    </div>
+  </div>
+</div>
+
+<!-- Week selector -->
+<div class="week-selector">
+  <span class="week-pill active">W1</span>
+  <span class="week-pill disabled">W2</span>
+  <span class="week-pill disabled">W3</span>
+  <span class="week-pill disabled">W4</span>
+  <span class="week-pill disabled">W5</span>
+  <span class="week-pill disabled">W6</span>
+</div>
+
+<!-- Session tabs -->
+<div class="session-tabs">
+  <button class="session-tab active" onclick="showTab('overview')">Обзор W1</button>
+  <button class="session-tab" onclick="showTab('live1')">Лайв 1 · Вт</button>
+  <button class="session-tab" onclick="showTab('live2')">Лайв 2 · Чт</button>
+</div>
+
+<!-- Content with 3 tab divs -->
+<div class="content">
+  <div id="tab-overview" class="tab-content active">
+
+    <!-- Посыл недели -->
+    <div class="card" style="border-left: 4px solid #4f46e5;">
+      <div class="card-header">
+        <span class="card-title">W1 · AI Mindset + Chat → Cowork</span>
+        <span class="card-meta">Вт 12 мая – Чт 14 мая</span>
+      </div>
+      <div class="card-body">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div style="background: #f5f3ff; border-radius: 8px; padding: 12px;">
+            <div style="font-size: 0.7rem; color: #4f46e5; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;">Отчуждаемый результат</div>
+            <div style="font-size: 0.84rem; color: #334155;">У каждого участника развёрнут Cowork и работает одна автоматизация под его реальную рутину. Видео/скрин в группе.</div>
+          </div>
+          <div style="background: #f0fdf4; border-radius: 8px; padding: 12px;">
+            <div style="font-size: 0.7rem; color: #15803d; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;">Какую проблему решаем</div>
+            <div style="font-size: 0.84rem; color: #334155;">«Пишу AI — получаю не то». Даём формулу Сцена + Задача + Правила. Переводим из Chat в Cowork.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Навыки недели -->
+    <div class="section-label">Навыки недели</div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;">
+      <div class="card" style="margin-bottom: 0;">
+        <div class="card-body" style="padding: 14px 18px;">
+          <div style="font-size: 0.72rem; color: #4f46e5; font-weight: 700; margin-bottom: 4px;">S01 · AI Mindset & Prompting → L1</div>
+          <div style="font-size: 0.82rem; color: #334155;">Знает формулу Сцена + Задача + Правила, выбирает уровень Claude под задачу</div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom: 0;">
+        <div class="card-body" style="padding: 14px 18px;">
+          <div style="font-size: 0.72rem; color: #4f46e5; font-weight: 700; margin-bottom: 4px;">S02 · Claude Ecosystem Navigation → L1</div>
+          <div style="font-size: 0.82rem; color: #334155;">Различает Chat / Cowork / Code, развернул Cowork, запустил первую автоматизацию</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- К изучению спикеру -->
+    <div class="section-label">К изучению спикеру</div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Теория W1</span>
+        <span class="card-meta">~20 мин</span>
+      </div>
+      <div class="card-body">
+        <p style="margin-bottom: 10px;"><strong>Фреймворк Anthropic 4D</strong> — Delegation (что отдать AI), Description (как объяснить задачу — якорь блока 45–60), Discernment (как оценить результат), Diligence (ответственность на человеке).</p>
+        <p style="margin-bottom: 10px;"><strong>Три эры LLM:</strong> Chat → Cowork → Code. Один запрос — три поведения. Не разные модели, а разная степень автономности AI.</p>
+        <p style="margin-bottom: 10px;"><strong>Формула Сцена + Задача + Правила.</strong> Сцена = кто, для кого, контекст. Задача = что сделать, вход, ожидаемый шаг. Правила = формат, ограничения, чего НЕ делать.</p>
+        <p><strong>Cowork:</strong> тот же промпт, но AI идёт в браузер и делает руками. Каталог фич (Memory, Scheduled, Subagents, Skills, MCP) — показываем обзорно, глубина в W3–W5.</p>
+        <a class="card-link" href="javascript:void(0)" onclick="openMd('teaching_kits/W1/theory.md')" style="margin-top: 8px;">Полный текст theory.md →</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Настольный план обоих лайвов</span>
+        <span class="card-meta">~15 мин</span>
+      </div>
+      <div class="card-body">
+        Тайминги, опорные фразы на каждый блок, демо-сценарии, три worked examples. Что говорить, что показывать, чего не касаться.
+        <a class="card-link" href="javascript:void(0)" onclick="openMd('teaching_kits/W1/speaker_brief.md')" style="margin-top: 8px;">Полный текст speaker_brief.md →</a>
+      </div>
+    </div>
+
+    <!-- R-роллы -->
+    <div class="section-label">R-роллы — отправить участникам</div>
+
+    <div class="card accent-amber">
+      <div class="card-header">
+        <span class="card-title">R1.1 · Формула промпта: Сцена + Задача + Правила</span>
+        <span class="card-meta">3–4 мин</span>
+      </div>
+      <div class="card-body">
+        Участник может написать промпт по формуле под свою задачу.
+        <div style="margin-top: 6px; font-size: 0.78rem; color: #b45309; font-weight: 600;">Отправить до 11 мая (вс) · pre-watch + соцсети</div>
+      </div>
+    </div>
+
+    <div class="card accent-amber">
+      <div class="card-header">
+        <span class="card-title">R1.2 · Какую модель выбрать: Opus / Sonnet / Extended Thinking</span>
+        <span class="card-meta">4 мин</span>
+      </div>
+      <div class="card-body">
+        Участник выбирает правильную модель под задачу.
+        <div style="margin-top: 6px; font-size: 0.78rem; color: #b45309; font-weight: 600;">Отправить до 11 мая (вс) · pre-watch</div>
+      </div>
+    </div>
+
+    <div class="card accent-amber">
+      <div class="card-header">
+        <span class="card-title">R1.3 · Три уровня Claude: Chat / Cowork / Code</span>
+        <span class="card-meta">5 мин</span>
+      </div>
+      <div class="card-body">
+        Участник понимает, какой уровень нужен под задачу.
+        <div style="margin-top: 6px; font-size: 0.78rem; color: #b45309; font-weight: 600;">Отправить до 11 мая (вс) · pre-watch + соцсети</div>
+      </div>
+    </div>
+
+    <div class="card accent-amber">
+      <div class="card-header">
+        <span class="card-title">R1.4 · «Что я могу делегировать сегодня» — упражнение</span>
+        <span class="card-meta">3 мин</span>
+      </div>
+      <div class="card-body">
+        Участник имеет список 5 рутин + одну выбранную для W1.
+        <div style="margin-top: 6px; font-size: 0.78rem; color: #b45309; font-weight: 600;">Отправить до 11 мая (вс) · pre-watch</div>
+      </div>
+    </div>
+
+    <!-- ═══ Video Tips — контент-план ═══ -->
+    <div class="section-label">Video Tips & Tricks — контент-план</div>
+
+    <div class="card" style="border-left: 4px solid #8b5cf6;">
+      <div class="card-header">
+        <span class="card-title">Три формата производства</span>
+      </div>
+      <div class="card-body" style="padding: 12px 20px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+          <div style="background: #f5f3ff; border-radius: 8px; padding: 10px;">
+            <div style="font-size: 0.7rem; color: #7c3aed; font-weight: 700; margin-bottom: 4px;">А · AVATAR</div>
+            <div style="font-size: 0.78rem; color: #334155;">Аватар HeyGen на весь кадр. Кейсы, mindset. Полностью автоматизировано.</div>
+          </div>
+          <div style="background: #eff6ff; border-radius: 8px; padding: 10px;">
+            <div style="font-size: 0.7rem; color: #2563eb; font-weight: 700; margin-bottom: 4px;">Б · СКРИНКАСТ</div>
+            <div style="font-size: 0.78rem; color: #334155;">Запись экрана + аватар PiP. Детали интерфейса. Запись вручную → HeyGen собирает.</div>
+          </div>
+          <div style="background: #f0fdf4; border-radius: 8px; padding: 10px;">
+            <div style="font-size: 0.7rem; color: #15803d; font-weight: 700; margin-bottom: 4px;">В · VLOG</div>
+            <div style="font-size: 0.78rem; color: #334155;">Телефоном снимаешь ноутбук + селфи. CLI-демо. Снимаешь по сценарию.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- W1 tips -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">W1 · AI Mindset + Claude.ai</span>
+        <span class="card-meta">5 видео</span>
+      </div>
+      <div class="card-body" style="padding: 0;">
+        <table style="width: 100%; font-size: 0.82rem; border-collapse: collapse;">
+          <thead>
+            <tr style="background: #f8fafc; text-align: left;">
+              <th style="padding: 8px 12px; font-weight: 600; color: #64748b; font-size: 0.72rem;">#</th>
+              <th style="padding: 8px 12px; font-weight: 600; color: #64748b; font-size: 0.72rem;">ТЕМА</th>
+              <th style="padding: 8px 12px; font-weight: 600; color: #64748b; font-size: 0.72rem;">ТИП</th>
+              <th style="padding: 8px 12px; font-weight: 600; color: #64748b; font-size: 0.72rem;">ИНТЕРФЕЙС</th>
+              <th style="padding: 8px 12px; font-weight: 600; color: #64748b; font-size: 0.72rem;">СТАТУС</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-top: 1px solid #f1f5f9;">
+              <td style="padding: 8px 12px; color: #94a3b8;">T06</td>
+              <td style="padding: 8px 12px;">Extended Thinking: кнопка за $0</td>
+              <td style="padding: 8px 12px;"><span style="background: #eff6ff; color: #2563eb; font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 4px;">Б · Скринкаст</span></td>
+              <td style="padding: 8px 12px; color: #64748b; font-size: 0.78rem;">Claude.ai</td>
+              <td style="padding: 8px 12px;"><span style="color: #f59e0b; font-size: 0.78rem;">⏳ сценарий</span></td>
+            </tr>
+            <tr style="border-top: 1px solid #f1f5f9;">
+              <td style="padding: 8px 12px; color: #94a3b8;">T07</td>
+              <td style="padding: 8px 12px;">Projects: контекст не пропадает</td>
+              <td style="padding: 8px 12px;"><span style="background: #eff6ff; color: #2563eb; font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 4px;">Б · Скринкаст</span></td>
+              <td style="padding: 8px 12px; color: #64748b; font-size: 0.78rem;">Claude.ai</td>
+              <td style="padding: 8px 12px;"><span style="color: #f59e0b; font-size: 0.78rem;">⏳ сценарий</span></td>
+            </tr>
+            <tr style="border-top: 1px solid #f1f5f9;">
+              <td style="padding: 8px 12px; color: #94a3b8;">T09</td>
+              <td style="padding: 8px 12px;">Opus vs Sonnet: когда переключать</td>
+              <td style="padding: 8px 12px;"><span style="background: #f5f3ff; color: #7c3aed; font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 4px;">А · Avatar</span></td>
+              <td style="padding: 8px 12px; color: #94a3b8;">—</td>
+              <td style="padding: 8px 12px;"><span style="color: #f59e0b; font-size: 0.78rem;">⏳ скрипт</span></td>
+            </tr>
+            <tr style="border-top: 1px solid #f1f5f9;">
+              <td style="padding: 8px 12px; color: #94a3b8;">T11</td>
+              <td style="padding: 8px 12px;">Три варианта — потом выбирай</td>
+              <td style="padding: 8px 12px;"><span style="background: #f5f3ff; color: #7c3aed; font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 4px;">А · Avatar</span></td>
+              <td style="padding: 8px 12px; color: #94a3b8;">—</td>
+              <td style="padding: 8px 12px;"><span style="color: #f59e0b; font-size: 0.78rem;">⏳ скрипт</span></td>
+            </tr>
+            <tr style="border-top: 1px solid #f1f5f9;">
+              <td style="padding: 8px 12px; color: #94a3b8;">T13</td>
+              <td style="padding: 8px 12px;">80% за 5 минут</td>
+              <td style="padding: 8px 12px;"><span style="background: #f5f3ff; color: #7c3aed; font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 4px;">А · Avatar</span></td>
+              <td style="padding: 8px 12px; color: #94a3b8;">—</td>
+              <td style="padding: 8px 12px;"><span style="color: #f59e0b; font-size: 0.78rem;">⏳ скрипт</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- W2 tips -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">W2 · Claude Code + Vibe Coding</span>
+        <span class="card-meta">4 видео</span>
+      </div>
+      <div class="card-body" style="padding: 0;">
+        <table style="width: 100%; font-size: 0.82rem; border-collapse: collapse;">
+          <thead>
+            <tr style="background: #f8fafc; text-align: left;">
+              <th style="padding: 8px 12px; font-weight: 600; color: #64748b; font-size: 0.72rem;">#</th>
+              <th style="padding: 8px 12px; font-weight: 600; color: #64748b; font-size: 0.72rem;">ТЕМА</th>
+              <th style="padding: 8px 12px; font-weight: 600; color: #64748b; font-size: 0.72rem;">ТИП</th>
+              <th style="padding: 8px 12px; font-weight: 600; color: #64748b; font-size: 0.72rem;">ИНТЕРФЕЙС</th>
+              <th style="padding: 8px 12px; font-weight: 600; color: #64748b; font-size: 0.72rem;">СТАТУС</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-top: 1px solid #f1f5f9;">
+              <td style="padding: 8px 12px; color: #94a3b8;">T10</td>
+              <td style="padding: 8px 12px;">Claude Code: не чат, а коллега</td>
+              <td style="padding: 8px 12px;"><span style="background: #f0fdf4; color: #15803d; font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 4px;">В · Vlog</span></td>
+              <td style="padding: 8px 12px; color: #64748b; font-size: 0.78rem;">Claude Code CLI</td>
+              <td style="padding: 8px 12px;"><span style="color: #f59e0b; font-size: 0.78rem;">⏳ сценарий</span></td>
+            </tr>
+            <tr style="border-top: 1px solid #f1f5f9;">
+              <td style="padding: 8px 12px; color: #94a3b8;">T08</td>
+              <td style="padding: 8px 12px;">Артефакты: Claude рисует, а не описывает</td>
+              <td style="padding: 8px 12px;"><span style="background: #eff6ff; color: #2563eb; font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 4px;">Б · Скринкаст</span></td>
+              <td style="padding: 8px 12px; color: #64748b; font-size: 0.78rem;">Claude.ai</td>
+              <td style="padding: 8px 12px;"><span style="color: #f59e0b; font-size: 0.78rem;">⏳ сценарий</span></td>
+            </tr>
+            <tr style="border-top: 1px solid #f1f5f9;">
+              <td style="padding: 8px 12px; color: #94a3b8;">T01</td>
+              <td style="padding: 8px 12px;">21 млн токенов за месяц</td>
+              <td style="padding: 8px 12px;"><span style="background: #f0fdf4; color: #15803d; font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 4px;">В · Vlog</span></td>
+              <td style="padding: 8px 12px; color: #64748b; font-size: 0.78rem;">Claude Code CLI</td>
+              <td style="padding: 8px 12px;"><span style="color: #f59e0b; font-size: 0.78rem;">⏳ сценарий</span></td>
+            </tr>
+            <tr style="border-top: 1px solid #f1f5f9;">
+              <td style="padding: 8px 12px; color: #94a3b8;">T02</td>
+              <td style="padding: 8px 12px;">Сайт буткемпа за 1 сессию</td>
+              <td style="padding: 8px 12px;"><span style="background: #f5f3ff; color: #7c3aed; font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 4px;">А · Avatar</span></td>
+              <td style="padding: 8px 12px; color: #94a3b8;">—</td>
+              <td style="padding: 8px 12px;"><span style="color: #f59e0b; font-size: 0.78rem;">⏳ скрипт</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- W3-W6 tips -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">W3–W6 · Контекст, MCP, Кейсы, Безопасность</span>
+        <span class="card-meta">6 видео</span>
+      </div>
+      <div class="card-body" style="padding: 0;">
+        <table style="width: 100%; font-size: 0.82rem; border-collapse: collapse;">
+          <thead>
+            <tr style="background: #f8fafc; text-align: left;">
+              <th style="padding: 8px 12px; font-weight: 600; color: #64748b; font-size: 0.72rem;">#</th>
+              <th style="padding: 8px 12px; font-weight: 600; color: #64748b; font-size: 0.72rem;">ТЕМА</th>
+              <th style="padding: 8px 12px; font-weight: 600; color: #64748b; font-size: 0.72rem;">ТИП</th>
+              <th style="padding: 8px 12px; font-weight: 600; color: #64748b; font-size: 0.72rem;">ИНТЕРФЕЙС</th>
+              <th style="padding: 8px 12px; font-weight: 600; color: #64748b; font-size: 0.72rem;">НЕД.</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-top: 1px solid #f1f5f9;">
+              <td style="padding: 8px 12px; color: #94a3b8;">T13</td>
+              <td style="padding: 8px 12px;">CLAUDE.md: 5 строк = другой Claude</td>
+              <td style="padding: 8px 12px;"><span style="background: #eff6ff; color: #2563eb; font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 4px;">Б · Скринкаст</span></td>
+              <td style="padding: 8px 12px; color: #64748b; font-size: 0.78rem;">VS Code</td>
+              <td style="padding: 8px 12px; color: #94a3b8;">W3</td>
+            </tr>
+            <tr style="border-top: 1px solid #f1f5f9;">
+              <td style="padding: 8px 12px; color: #94a3b8;">T12</td>
+              <td style="padding: 8px 12px;">Claude пишет, Codex ревьюит</td>
+              <td style="padding: 8px 12px;"><span style="background: #f5f3ff; color: #7c3aed; font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 4px;">А · Avatar</span></td>
+              <td style="padding: 8px 12px; color: #94a3b8;">—</td>
+              <td style="padding: 8px 12px; color: #94a3b8;">W3</td>
+            </tr>
+            <tr style="border-top: 1px solid #f1f5f9;">
+              <td style="padding: 8px 12px; color: #94a3b8;">T04</td>
+              <td style="padding: 8px 12px;">SEO-аудит за 3 минуты</td>
+              <td style="padding: 8px 12px;"><span style="background: #f0fdf4; color: #15803d; font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 4px;">В · Vlog</span></td>
+              <td style="padding: 8px 12px; color: #64748b; font-size: 0.78rem;">Claude Code CLI</td>
+              <td style="padding: 8px 12px; color: #94a3b8;">W4</td>
+            </tr>
+            <tr style="border-top: 1px solid #f1f5f9;">
+              <td style="padding: 8px 12px; color: #94a3b8;">T05</td>
+              <td style="padding: 8px 12px;">6 параллельных агентов</td>
+              <td style="padding: 8px 12px;"><span style="background: #f0fdf4; color: #15803d; font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 4px;">В · Vlog</span></td>
+              <td style="padding: 8px 12px; color: #64748b; font-size: 0.78rem;">Claude Code CLI</td>
+              <td style="padding: 8px 12px; color: #94a3b8;">W4</td>
+            </tr>
+            <tr style="border-top: 1px solid #f1f5f9;">
+              <td style="padding: 8px 12px; color: #94a3b8;">T03</td>
+              <td style="padding: 8px 12px;">КП за 20 минут вместо 3 дней</td>
+              <td style="padding: 8px 12px;"><span style="background: #f5f3ff; color: #7c3aed; font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 4px;">А · Avatar</span></td>
+              <td style="padding: 8px 12px; color: #94a3b8;">—</td>
+              <td style="padding: 8px 12px; color: #94a3b8;">W4</td>
+            </tr>
+            <tr style="border-top: 1px solid #f1f5f9;">
+              <td style="padding: 8px 12px; color: #94a3b8;">T14</td>
+              <td style="padding: 8px 12px;">Scheduled: Claude работает ночью</td>
+              <td style="padding: 8px 12px;"><span style="background: #eff6ff; color: #2563eb; font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 4px;">Б · Скринкаст</span></td>
+              <td style="padding: 8px 12px; color: #64748b; font-size: 0.78rem;">Claude Code CLI</td>
+              <td style="padding: 8px 12px; color: #94a3b8;">W5</td>
+            </tr>
+            <tr style="border-top: 1px solid #f1f5f9;">
+              <td style="padding: 8px 12px; color: #94a3b8;">T15</td>
+              <td style="padding: 8px 12px;">Hooks: Claude сам себя проверяет</td>
+              <td style="padding: 8px 12px;"><span style="background: #eff6ff; color: #2563eb; font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 4px;">Б · Скринкаст</span></td>
+              <td style="padding: 8px 12px; color: #64748b; font-size: 0.78rem;">VS Code</td>
+              <td style="padding: 8px 12px; color: #94a3b8;">W6</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Сводка -->
+    <div class="card" style="background: #fafafa;">
+      <div class="card-body" style="padding: 14px 20px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; text-align: center;">
+          <div>
+            <div style="font-size: 1.4rem; font-weight: 700; color: #7c3aed;">5</div>
+            <div style="font-size: 0.72rem; color: #64748b;">А · Avatar<br>автоматически</div>
+          </div>
+          <div>
+            <div style="font-size: 1.4rem; font-weight: 700; color: #2563eb;">5</div>
+            <div style="font-size: 0.72rem; color: #64748b;">Б · Скринкаст<br>запись + HeyGen</div>
+          </div>
+          <div>
+            <div style="font-size: 1.4rem; font-weight: 700; color: #15803d;">5</div>
+            <div style="font-size: 0.72rem; color: #64748b;">В · Vlog<br>снимаешь по сценарию</div>
+          </div>
+        </div>
+        <div style="text-align: center; margin-top: 10px; font-size: 0.78rem; color: #94a3b8;">
+          Полный план: <a href="production/CONTENT_PLAN.md" target="_blank" style="color: #4f46e5;">production/CONTENT_PLAN.md</a> ·
+          Список tips: <a href="production/SHORTS_TIPS.md" target="_blank" style="color: #4f46e5;">production/SHORTS_TIPS.md</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div id="tab-live1" class="tab-content">
+
+    <!-- ═══ К изучению ═══ -->
+    <div class="section-label">К изучению перед Лайв 1 · Вт 12 мая</div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Теория: Anthropic 4D + формула промпта</span>
+        <span class="card-meta">~20 мин</span>
+      </div>
+      <div class="card-body">
+        <p style="margin-bottom: 8px;"><strong>4D фреймворк</strong> — Delegation (что отдать AI), Description (как объяснить — якорь блока 45–60), Discernment (оценка результата), Diligence (ответственность на человеке).</p>
+        <p style="margin-bottom: 8px;"><strong>Три эры</strong> — Chat → Cowork → Code. Один запрос, три поведения. Не модели, а степень автономности.</p>
+        <p><strong>Формула</strong> — Сцена (кто, для кого) + Задача (что сделать) + Правила (формат, ограничения). Golden Rule: коллега не понял промпт → Claude тоже не поймёт.</p>
+        <a class="card-link" href="javascript:void(0)" onclick="openMd('teaching_kits/W1/theory.md')" style="margin-top: 8px;">Полный текст theory.md →</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Speaker brief: план Лайв 1</span>
+        <span class="card-meta">~15 мин</span>
+      </div>
+      <div class="card-body">
+        <p style="margin-bottom: 8px;"><strong>0–15 Open</strong> — тон-сеттинг «работать иначе», карта курса на 6 недель, общая канва рынка (Anthropic / OpenAI / Google).</p>
+        <p style="margin-bottom: 8px;"><strong>15–30 Demo</strong> — один запрос в Chat / Cowork / Code: выжимка встречи в Notion. 3 × 4 мин + reflection.</p>
+        <p style="margin-bottom: 8px;"><strong>30–45 Breakout</strong> — тройки, 5 рутин, 3-вопросный фильтр. По 1 от тройки в общий чат.</p>
+        <p style="margin-bottom: 8px;"><strong>45–60 Demo ★</strong> — формула Сцена+Задача+Правила. Три worked examples вживую (выжимка / отчёт / ресёрч).</p>
+        <p style="margin-bottom: 8px;"><strong>60–75 Partial</strong> — каждый пишет промпт под свою рутину. Тренер корректирует в тройках.</p>
+        <p><strong>75–90 Wrap</strong> — Q&A, анонс HW1, превью Лайв 2.</p>
+        <a class="card-link" href="javascript:void(0)" onclick="openMd('teaching_kits/W1/speaker_brief.md')" style="margin-top: 8px;">Полный текст speaker_brief.md →</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Видео к просмотру</span>
+      </div>
+      <div class="card-body">
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <span><a href="https://www.youtube.com/watch?v=_5xDx_lL9fQ" target="_blank" style="color: #4f46e5; text-decoration: none; font-weight: 500;">Riley Brown · Claude is Taking Over</a> — frame трёх эр, для блока 15–30</span>
+            <span style="color: #94a3b8; font-size: 0.78rem; white-space: nowrap; margin-left: 12px;">7 мин</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <span><a href="https://www.youtube.com/watch?v=ysPbXH0LpIE" target="_blank" style="color: #4f46e5; text-decoration: none; font-weight: 500;">Anthropic Prompting 101</a> — Golden Rule и промпт-формула</span>
+            <span style="color: #94a3b8; font-size: 0.78rem; white-space: nowrap; margin-left: 12px;">pre-watch</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card accent-red">
+      <div class="card-header">
+        <span class="card-title">Демо-репетиция</span>
+        <span class="card-meta">за день до Лайв 1</span>
+      </div>
+      <div class="card-body">
+        <ul style="margin: 0; padding-left: 20px;">
+          <li>Блок 15–30: один запрос в Chat / Cowork / Code — отрепетировать переключение</li>
+          <li>Блок 45–60: три промпта по формуле — заготовить в текстовом виде</li>
+          <li>Проверить, что Cowork не спросит permissions посреди эфира</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══ Артефакты к уроку ═══ -->
+    <div class="section-label">Артефакты Лайв 1 — всё что нужно для эфира</div>
+
+    <div class="card" style="border-left: 4px solid #4f46e5;">
+      <div class="card-header">
+        <span class="card-title">Доски Excalidraw</span>
+        <span class="card-meta">7 досок · открыть в табах заранее</span>
+      </div>
+      <div class="card-body" style="padding: 10px 20px;">
+        <div style="display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem;">
+          <div><a class="board-link" href="boards/W1/W1-L1-1_three-tiers-claude.excalidraw">W1-L1-1</a> · Три уровня Claude <span style="color:#94a3b8;">— блок 0–15</span></div>
+          <div><a class="board-link" href="boards/W1/W1-L1-2_three-eras-of-llm.excalidraw">W1-L1-2</a> · Три эры LLM <span style="color:#94a3b8;">— блок 15–30</span></div>
+          <div><a class="board-link" href="boards/W1/W1-L1-3_stage-task-rules.excalidraw">W1-L1-3</a> · Сцена + Задача + Правила <span style="color:#94a3b8;">— блок 45–60</span></div>
+          <div><a class="board-link" href="boards/W1/W1-L1-4_prompt-engineering.excalidraw">W1-L1-4</a> · Prompt Engineering: пример + чек-листы <span style="color:#94a3b8;">— блок 45–60</span></div>
+          <div><a class="board-link" href="boards/W1/W1-L2-3_hw1-checklist.excalidraw">W1-L2-3</a> · HW1 чек-лист <span style="color:#94a3b8;">— блок 75–90</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="border-left: 4px solid #15803d;">
+      <div class="card-header" style="cursor: pointer;" onclick="this.parentElement.querySelector('.prompts-body').style.display = this.parentElement.querySelector('.prompts-body').style.display === 'none' ? 'block' : 'none'">
+        <span class="card-title">Промпты для демо (блок 45–60) ▾</span>
+        <span class="card-meta">3 worked examples</span>
+      </div>
+      <div class="prompts-body" style="display: none;">
+        <div class="card-body" style="padding: 12px 20px; border-bottom: 1px solid #f1f5f9;">
+          <div style="font-size: 0.75rem; color: #4f46e5; font-weight: 700; margin-bottom: 8px;">ПРОМПТ 1 · Выжимка 60-мин встречи (ОСНОВНОЙ)</div>
+          <pre style="background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 8px; font-size: 0.76rem; line-height: 1.5; overflow-x: auto; white-space: pre-wrap;">[СЦЕНА]
+Ты — ассистент руководителя продаж в B2B SaaS. Я только что вышел с 60-минутной
+встречи с клиентом (расшифровка ниже). Мне нужно за 5 минут понять статус
+сделки и что я должен сделать на этой неделе.
+
+[ЗАДАЧА]
+Сделай выжимку расшифровки в формате:
+1. Текущий статус сделки (1 предложение)
+2. Возражения клиента (буллетами, дословно если есть)
+3. Мои next steps на эту неделю (с дедлайнами)
+
+[ПРАВИЛА]
+- Не интерпретируй то, чего нет в расшифровке. Если данных нет — пиши «не упомянуто».
+- Дедлайны бери из расшифровки, не выдумывай.
+- Максимум 200 слов.
+
+[РАСШИФРОВКА]
+&lt;вставить из demo_transcripts.md&gt;</pre>
+        </div>
+        <div class="card-body" style="padding: 12px 20px; border-bottom: 1px solid #f1f5f9;">
+          <div style="font-size: 0.75rem; color: #15803d; font-weight: 700; margin-bottom: 8px;">ПРОМПТ 2 · Отчёт за неделю (короткий, 3 мин)</div>
+          <pre style="background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 8px; font-size: 0.76rem; line-height: 1.5; overflow-x: auto; white-space: pre-wrap;">[СЦЕНА]
+Ты — мой ассистент. Я руководитель отдела, пишу еженедельный отчёт для CEO.
+
+[ЗАДАЧА]
+На основе моих заметок за неделю сделай отчёт из 3 буллетов:
+1. Achieved — что сделано
+2. Blocked — что заблокировано и чем
+3. Asks — что нужно от руководства
+
+[ПРАВИЛА]
+- Только из моих заметок, не додумывай.
+- Каждый буллет — 1-2 предложения максимум.
+- Тон: деловой, без воды.</pre>
+        </div>
+        <div class="card-body" style="padding: 12px 20px;">
+          <div style="font-size: 0.75rem; color: #d97706; font-weight: 700; margin-bottom: 8px;">ПРОМПТ 3 · Ресёрч 5 поставщиков (3 мин)</div>
+          <pre style="background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 8px; font-size: 0.76rem; line-height: 1.5; overflow-x: auto; white-space: pre-wrap;">[СЦЕНА]
+Ты — ассистент по procurement. Я ищу поставщика CRM для компании на 50 человек.
+
+[ЗАДАЧА]
+Найди 5 CRM-систем и сведи в таблицу:
+| Название | Цена/мес за 50 users | Русский язык | Интеграция с 1С | Облако/on-premise |
+
+[ПРАВИЛА]
+- Только публичные источники. Не выдумывай цены.
+- Если цена не опубликована — пиши «по запросу».
+- Отсортируй по цене от дешёвой к дорогой.</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="border-left: 4px solid #d97706;">
+      <div class="card-header" style="cursor: pointer;" onclick="this.parentElement.querySelector('.transcript-body').style.display = this.parentElement.querySelector('.transcript-body').style.display === 'none' ? 'block' : 'none'">
+        <span class="card-title">Расшифровка для демо (блок 45–60) ▾</span>
+        <span class="card-meta">вставляется после Промпта 1</span>
+      </div>
+      <div class="transcript-body" style="display: none;">
+        <div class="card-body" style="padding: 12px 20px;">
+          <div style="font-size: 0.75rem; color: #b45309; font-weight: 700; margin-bottom: 8px;">Сценарий 1 · B2B sales встреча · Statera × ВостокЛогистик</div>
+          <div style="font-size: 0.78rem; color: #64748b; margin-bottom: 10px;">Синтетическая расшифровка с запинками и перебиваниями — чтобы Claude реально работал, а не получал стерильный вход.</div>
+          <pre style="background: #1e293b; color: #fbbf24; padding: 14px; border-radius: 8px; font-size: 0.72rem; line-height: 1.6; overflow-x: auto; max-height: 300px; overflow-y: auto; white-space: pre-wrap;">[00:02] Алексей: Марина, добрый день. Слышимость нормальная?
+
+[00:04] Марина: Да, всё в порядке. Только секунду — закрою дверь, у нас тут шумно. Так, поехали. У меня где-то час, дальше зум с финдиректором.
+
+[00:18] Алексей: Окей, спасибо что нашли время. Давайте я коротко: у вас на прошлом звонке Денис из вашей команды ставил задачу — найти что-то для управления тендерным процессом, потому что у вас 30+ тендеров в месяц и Excel уже не держит. Вы взяли наш демо, неделю поразбирались. Хочу узнать, как впечатления.
+
+[00:48] Марина: Слушайте, в целом неплохо. Денис показал команде в среду, ребята по большей части поняли. Но есть вопросы. Главный: интеграция с нашим 1С — вы говорили, что есть. Я попросила Дениса проверить. Он говорит, что коннектор есть, но он только под 1С 8.3, а у нас 8.2. Это критично.
+
+[01:32] Алексей: Понял, понял. По 8.2 — у нас прямо сейчас в roadmap её нет, но я уточню у продакта. Один из наших клиентов недавно мигрировал с 8.2 на 8.3, у них была опция через middleware. Я могу прислать кейс.
+
+[01:55] Марина: Кейс не нужен. Нам нужна работающая интеграция. Если её нет — у нас нет основания идти дальше. Это первый блок.
+
+[02:10] Алексей: Зафиксировал. Что ещё?
+
+[02:14] Марина: Второе — цена. Вы прислали предложение на 850 тысяч в год за 25 пользователей. У нас сейчас бюджет на этот проект — 600. Денис говорит, что вы готовы обсуждать по объёму. Но 600 — это 600, не больше.
+
+[02:38] Алексей: 600 на 25 пользователей — это получается 24 тысячи на seat. У нас обычно 34 идёт. Но я понимаю, что у вас закупка, у вас свой процесс. Я могу прийти к вам с пакетом за 600, но там будет сужение по фичам — например, аналитический модуль не войдёт. Это для вас критично?
+
+[03:12] Марина: Аналитика нам нужна. Без неё вообще нет смысла менять Excel — там у нас отчёты руками сводят, и весь профит в том, чтобы это автоматизировать.
+
+[03:28] Алексей: Хорошо. Тогда давайте я посчитаю: что я могу убрать, чтобы цена была 600, а аналитика осталась. У меня будет ответ в среду.
+
+[03:42] Марина: В среду — нормально. Но не позже четверга, потому что в пятницу у нас совет директоров и мне надо уже идти с готовым предложением.
+
+[03:56] Алексей: Принял. Что ещё?
+
+[04:02] Марина: Третий момент. Безопасность. У нас служба безопасности требует, чтобы всё хранилось в России. Где у вас сервера?
+
+[04:16] Алексей: AWS, Франкфурт. У нас есть опция on-premise за дополнительные деньги.
+
+[04:34] Марина: On-premise — это сильно дороже?
+
+[04:38] Алексей: 1.5x от облачной версии. То есть к 600 надо добавить ~300 в год.
+
+[04:48] Марина: Это не входит в наш бюджет. Есть другая опция?</pre>
+          <a class="card-link" href="javascript:void(0)" onclick="openMd('teaching_kits/W1/demo_transcripts.md')" style="margin-top: 10px; display: inline-block;">Полная расшифровка (все 3 сценария) →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="border-left: 4px solid #64748b;">
+      <div class="card-header">
+        <span class="card-title">Что подготовить руками</span>
+      </div>
+      <div class="card-body" style="padding: 10px 20px; font-size: 0.82rem;">
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <div>☐ Claude.ai — Pro+ аккаунт, залогинен, Cowork протестирован</div>
+          <div>☐ Excalidraw — 5 досок открыты в табах (см. выше)</div>
+          <div>☐ 3 промпта скопированы в текстовый файл / заметки (на случай stuck)</div>
+          <div>☐ Расшифровка встречи загружена и готова к вставке</div>
+          <div>☐ Cowork не спрашивает permissions посреди демо (проверить!)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Тайминг сессии · 90 мин ═══ -->
+    <div class="section-label">Тайминг сессии · 90 мин</div>
+
+    <div class="timeline-block">
+      <div class="timeline-time">0–15</div>
+      <div class="timeline-body">
+        <div class="timeline-title">Знакомство, цели, карта курса <span class="phase-tag phase-open">Open</span></div>
+        <a class="board-link" href="boards/W1/W1-L1-1_three-tiers-claude.excalidraw">W1-L1-1 · Три уровня Claude</a>
+        <div class="key-phrase">«Сегодня — про mindset. Это не про "научиться писать промпты". Это про "что я перестану делать сам".»</div>
+        <div class="dont">⊘ Не уходить в: transformer, parameters, scaling laws</div>
+      </div>
+    </div>
+
+    <div class="timeline-block">
+      <div class="timeline-time">15–30</div>
+      <div class="timeline-body">
+        <div class="timeline-title">Три эры LLM: Chat → Cowork → Code <span class="phase-tag phase-demo">Demo</span></div>
+        <a class="board-link" href="boards/W1/W1-L1-2_three-eras-of-llm.excalidraw">W1-L1-2 · Три эры</a>
+        <div class="key-phrase">«Один и тот же запрос ведёт себя радикально по-разному в трёх продуктах.»</div>
+        <div class="dont">⊘ Не уходить в: pricing, latency, лимиты. Это R1.2</div>
+      </div>
+    </div>
+
+    <div class="timeline-block">
+      <div class="timeline-time">30–45</div>
+      <div class="timeline-body">
+        <div class="timeline-title">Карта рутин <span class="phase-tag phase-breakout">Breakout</span></div>
+        <div class="card-body" style="margin-top: 4px; font-size: 0.8rem;">Тройки, 8 мин. 5 рутин → 3-вопросный фильтр (<a class="board-link" href="boards/W1/W1-L1-4_prompt-engineering.excalidraw" style="font-size: 0.8rem;">доска W1-L1-4, секция «Критерий годится для AI»</a>). Возврат: по 1 рутине от тройки.</div>
+        <div class="key-phrase">«Запомните свою выбранную рутину. Через 15 минут мы напишем под неё промпт.»</div>
+        <div class="dont">⊘ Не уходить в: ROI, экономию времени, KPI</div>
+      </div>
+    </div>
+
+    <div class="timeline-block">
+      <div class="timeline-time">45–60</div>
+      <div class="timeline-body">
+        <div class="timeline-title">Промпт-формула: Сцена + Задача + Правила <span class="phase-tag phase-demo-anchor">Demo ★</span></div>
+        <a class="board-link" href="boards/W1/W1-L1-3_stage-task-rules.excalidraw">W1-L1-3 · Stage+Task+Rules</a>
+        <a class="board-link" href="boards/W1/W1-L1-4_prompt-engineering.excalidraw">W1-L1-4 · Пример + чек-листы</a>
+        <div style="margin-top: 6px; font-size: 0.78rem; color: #334155;">3 worked examples: ▸ Выжимка встречи (промпт 1 + расшифровка) ▸ Отчёт за неделю (промпт 2) ▸ Ресёрч поставщиков (промпт 3). Все промпты — в карточке «Промпты для демо» выше.</div>
+        <div class="key-phrase">«Покажи промпт коллеге. Если он запутается — Claude тоже запутается.»</div>
+        <div class="dont">⊘ Не уходить в: few-shot, Chain-of-Thought, XML-теги. Это W3</div>
+      </div>
+    </div>
+
+    <div class="timeline-block">
+      <div class="timeline-time">60–75</div>
+      <div class="timeline-body">
+        <div class="timeline-title">Каждый пишет промпт под свою рутину <span class="phase-tag phase-partial">Partial</span></div>
+        <div class="card-body" style="margin-top: 4px; font-size: 0.8rem;">12 мин на письмо. Тренер ходит по тройкам, корректирует. Фокус: <a class="board-link" href="boards/W1/W1-L1-4_prompt-engineering.excalidraw" style="font-size: 0.8rem;">чек-лист из W1-L1-4</a> — есть ли Stage? Один ли Task? Есть ли Rules?</div>
+        <div class="key-phrase">«Этот промпт — не финал. Это черновик. На Чт мы возьмём его и развернём в Cowork.»</div>
+      </div>
+    </div>
+
+    <div class="timeline-block">
+      <div class="timeline-time">75–90</div>
+      <div class="timeline-body">
+        <div class="timeline-title">Q&A + анонс HW1 + превью Чт <span class="phase-tag phase-wrap">Wrap</span></div>
+        <a class="board-link" href="boards/W1/W1-L2-3_hw1-checklist.excalidraw">W1-L2-3 · HW1 чек-лист</a>
+        <div class="card-body" style="margin-top: 4px; font-size: 0.8rem;">7 мин Q&A (MCP/агенты/RAG → parking lot). 5 мин HW1 чек-лист. 3 мин превью Лайв 2.</div>
+        <div class="key-phrase">«К концу этой недели — у вас уже есть агент, который что-то делает. Не учебный. Ваш.»</div>
+      </div>
+    </div>
+
+  </div>
+  <div id="tab-live2" class="tab-content">
+
+    <!-- ═══ К изучению ═══ -->
+    <div class="section-label">К изучению перед Лайв 2 · Чт 14 мая</div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Теория: Cowork + каталог фич Claude</span>
+        <span class="card-meta">~10 мин</span>
+      </div>
+      <div class="card-body">
+        <p style="margin-bottom: 8px;"><strong>Cowork</strong> — тот же промпт по формуле Сцена + Задача + Правила, но AI получает доступ к браузеру и действует руками. Ключевое отличие от Chat: не текст, а действия.</p>
+        <p style="margin-bottom: 8px;"><strong>Каталог фич Claude</strong> — Memory (W3), Scheduled (W4/W6), Subagents (W5), Skills (W3), MCP (W4). На Лайв 2 показываем обзорно — по 1 экрану, без глубины.</p>
+        <p><strong>Retrieval-проверка</strong> — начнём с мини-теста по формуле из Лайв 1. Цель — закрепление, не оценка.</p>
+        <a class="card-link" href="javascript:void(0)" onclick="openMd('teaching_kits/W1/theory.md')" style="margin-top: 8px;">Полный текст theory.md →</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Speaker brief: план Лайв 2</span>
+        <span class="card-meta">~10 мин</span>
+      </div>
+      <div class="card-body">
+        <p style="margin-bottom: 8px;"><strong>0–15 Retrieval</strong> — опрос по формуле на бумаге без подсказок. «Общие болезни»: Stage слипся с Task, Rules как пожелания.</p>
+        <p style="margin-bottom: 8px;"><strong>15–30 Demo</strong> — тот же промпт из Лайв 1, но в Cowork. AI идёт в браузер, делает руками. Ошибки не скрывать.</p>
+        <p style="margin-bottom: 8px;"><strong>30–45 Demo</strong> — каталог фич Claude: Memory, Scheduled, Subagents, Skills, MCP. По 1 экрану, без глубины.</p>
+        <p style="margin-bottom: 8px;"><strong>45–60 Partial</strong> — live-сборка с одним участником. Спикер пишет промпт в Cowork вживую.</p>
+        <p style="margin-bottom: 8px;"><strong>60–75 Self</strong> — каждый разворачивает автоматизацию. Маркер: видео/скрин «AI что-то сделал».</p>
+        <p><strong>75–90 Wrap</strong> — 2–3 показывают, анонс HW1. Доска-чеклист W1-L2-3.</p>
+        <a class="card-link" href="javascript:void(0)" onclick="openMd('teaching_kits/W1/speaker_brief.md')" style="margin-top: 8px;">Полный текст speaker_brief.md →</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Видео к просмотру</span>
+      </div>
+      <div class="card-body">
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <span><a href="https://www.youtube.com/watch?v=_5xDx_lL9fQ" target="_blank" style="color: #4f46e5; text-decoration: none; font-weight: 500;">Riley Brown · Claude is Taking Over</a> — если не смотрел к Лайв 1, обязательно</span>
+            <span style="color: #94a3b8; font-size: 0.78rem; white-space: nowrap; margin-left: 12px;">7 мин</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card accent-red">
+      <div class="card-header">
+        <span class="card-title">Выбрать участника для Partial (блок 45–60)</span>
+        <span class="card-meta">до Лайв 2</span>
+      </div>
+      <div class="card-body">
+        Кто-то с рутиной с ВЫСОКОЙ вероятностью сработать в эфире (текст-вход, понятный результат). Спросить согласие заранее.
+      </div>
+    </div>
+
+    <div class="card accent-red">
+      <div class="card-header">
+        <span class="card-title">Демо-репетиция</span>
+        <span class="card-meta">за день до Лайв 2</span>
+      </div>
+      <div class="card-body">
+        <ul style="margin: 0; padding-left: 20px;">
+          <li>Блок 15–30: промпт в Cowork — «найди и сравни 5 поставщиков X». Убедиться, что браузер открывается</li>
+          <li>Блок 45–60: живая задача с участником — выбрать задачу, которую AI ТОЧНО справится за 8–10 мин</li>
+          <li>Запасная задача для блока 45–60 (на случай stuck)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══ Тайминг сессии · 90 мин ═══ -->
+    <div class="section-label">Тайминг сессии · 90 мин</div>
+
+    <div class="timeline-block">
+      <div class="timeline-time">0–15</div>
+      <div class="timeline-body">
+        <div class="timeline-title">Опрос по Stage+Task+Rules <span class="phase-tag phase-retrieval">Retrieval</span></div>
+        <div class="card-body" style="margin-top: 4px; font-size: 0.8rem;">5 мин: промпт на бумаге без подсказок. 5 мин: 2–3 показывают. 5 мин: «общие болезни».</div>
+        <div class="key-phrase">«Цель этого блока — НЕ оценить вас. Цель — чтобы формула стала автоматической.»</div>
+      </div>
+    </div>
+
+    <div class="timeline-block">
+      <div class="timeline-time">15–30</div>
+      <div class="timeline-body">
+        <div class="timeline-title">Что меняется в Cowork <span class="phase-tag phase-demo">Demo</span></div>
+        <a class="board-link" href="boards/W1/W1-L2-1_cowork-in-action.excalidraw">W1-L2-1 · Cowork в действии</a>
+        <div class="key-phrase">«Тот же промпт. Но Cowork идёт в браузер и делает руками.»</div>
+        <div class="dont">⊘ Если ошибка — НЕ ПРАВИТЬ молча. Остановить, проговорить, скорректировать</div>
+      </div>
+    </div>
+
+    <div class="timeline-block">
+      <div class="timeline-time">30–45</div>
+      <div class="timeline-body">
+        <div class="timeline-title">Каталог фич Claude (mini-show) <span class="phase-tag phase-demo">Demo</span></div>
+        <a class="board-link" href="boards/W1/W1-L2-2_claude-features-catalog.excalidraw">W1-L2-2 · Каталог фич</a>
+        <div class="card-body" style="margin-top: 4px; font-size: 0.8rem;">5 фич × 1 экран: Memory (W3), Scheduled (W4/W6), Subagents (W5), Skills (W3), MCP (W4).</div>
+        <div class="key-phrase">«Не запоминайте всё это. Запомните, что эти инструменты есть.»</div>
+        <div class="dont">⊘ MCP server architecture, subagent prompting, cron syntax. Это W4–W5</div>
+      </div>
+    </div>
+
+    <div class="timeline-block">
+      <div class="timeline-time">45–60</div>
+      <div class="timeline-body">
+        <div class="timeline-title">Live-сборка с одним участником <span class="phase-tag phase-partial">Partial</span></div>
+        <div class="card-body" style="margin-top: 4px; font-size: 0.8rem;">3 мин: участник рассказывает рутину. 8 мин: спикер пишет промпт в Cowork. 4 мин: обсуждение результата.</div>
+        <div class="key-phrase">«Комментарий о том, что не так — важнее самого результата.»</div>
+      </div>
+    </div>
+
+    <div class="timeline-block">
+      <div class="timeline-time">60–75</div>
+      <div class="timeline-body">
+        <div class="timeline-title">Каждый разворачивает свою автоматизацию <span class="phase-tag phase-self">Self</span></div>
+        <div class="card-body" style="margin-top: 4px; font-size: 0.8rem;">12 мин на свою задачу. Маркер успеха: видео/скрин «AI что-то сделал по моему промпту». Если не запускается — работают в тройке.</div>
+      </div>
+    </div>
+
+    <div class="timeline-block">
+      <div class="timeline-time">75–90</div>
+      <div class="timeline-body">
+        <div class="timeline-title">2–3 показывают результат + анонс HW1 <span class="phase-tag phase-wrap">Wrap</span></div>
+        <a class="board-link" href="boards/W1/W1-L2-3_hw1-checklist.excalidraw">W1-L2-3 · HW1 чеклист</a>
+        <div class="card-body" style="margin-top: 4px; font-size: 0.8rem;">Минимум 1 success story (предупредить, спросить согласие на запись). 1 пример «не сработало → зачем».</div>
+        <div class="key-phrase">«К концу этой недели у тебя есть один работающий агент. Не учебный — твой.»</div>
+      </div>
+    </div>
+
+    <!-- ═══ Домашнее задание ═══ -->
+    <div class="section-label">Домашнее задание</div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">HW1 — что задано студентам</span>
+        <span class="card-meta">дедлайн: вс 18 мая, 23:59</span>
+      </div>
+      <div class="card-body">
+        5 шагов: развернуть Cowork → взять рутину → промпт по формуле → запустить → 30-сек видео в группу.
+        <a class="card-link" href="javascript:void(0)" onclick="openMd('teaching_kits/W1/homework_brief.md')" style="margin-top: 8px;">Полный текст homework_brief.md →</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MD Viewer Modal -->
+<div id="md-modal" style="display:none; position:fixed; inset:0; z-index:1000; background:rgba(0,0,0,0.5); backdrop-filter:blur(4px);" onclick="if(event.target===this)closeMd()">
+  <div style="position:relative; max-width:780px; margin:40px auto; max-height:calc(100vh - 80px); background:#fff; border-radius:12px; box-shadow:0 20px 60px rgba(0,0,0,0.3); display:flex; flex-direction:column; overflow:hidden;">
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 24px; border-bottom:1px solid #e2e8f0; flex-shrink:0;">
+      <span id="md-title" style="font-weight:700; font-size:0.95rem; color:#0f172a;"></span>
+      <button onclick="closeMd()" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:#94a3b8; padding:0 4px; line-height:1;">&times;</button>
+    </div>
+    <div id="md-body" style="padding:24px 32px; overflow-y:auto; font-size:0.88rem; line-height:1.7; color:#334155;"></div>
+  </div>
+</div>
+
+<style>
+  #md-body h1 { font-size:1.3rem; font-weight:700; color:#0f172a; margin:24px 0 12px; border-bottom:1px solid #e2e8f0; padding-bottom:8px; }
+  #md-body h1:first-child { margin-top:0; }
+  #md-body h2 { font-size:1.1rem; font-weight:700; color:#1e293b; margin:20px 0 10px; }
+  #md-body h3 { font-size:0.95rem; font-weight:700; color:#334155; margin:16px 0 8px; }
+  #md-body p { margin:0 0 12px; }
+  #md-body ul, #md-body ol { margin:0 0 12px; padding-left:24px; }
+  #md-body li { margin-bottom:4px; }
+  #md-body strong { color:#0f172a; }
+  #md-body code { background:#f1f5f9; padding:2px 6px; border-radius:4px; font-size:0.82rem; color:#e11d48; }
+  #md-body pre { background:#0f172a; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto; margin:0 0 16px; font-size:0.8rem; line-height:1.5; }
+  #md-body pre code { background:none; color:inherit; padding:0; }
+  #md-body blockquote { border-left:3px solid #c7d2fe; padding:8px 16px; margin:0 0 12px; background:#f8fafc; color:#475569; font-style:italic; border-radius:0 6px 6px 0; }
+  #md-body table { width:100%; border-collapse:collapse; margin:0 0 16px; font-size:0.82rem; }
+  #md-body th { background:#f8fafc; font-weight:600; text-align:left; padding:8px 12px; border-bottom:2px solid #e2e8f0; color:#64748b; font-size:0.75rem; }
+  #md-body td { padding:8px 12px; border-bottom:1px solid #f1f5f9; }
+  #md-body hr { border:none; border-top:1px solid #e2e8f0; margin:20px 0; }
+  #md-body a { color:#4f46e5; text-decoration:none; }
+  #md-body a:hover { text-decoration:underline; }
+</style>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.session-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  window.scrollTo(0, 0);
+}
+function selectWeek(n) {
+  if (n !== 1) return;
+}
+
+function renderMd(text) {
+  text = text.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+  text = text.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+  text = text.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+  text = text.replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>');
+  text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+  text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+  text = text.replace(/^---$/gm, '<hr>');
+
+  // code blocks
+  text = text.replace(/```(\w*)\n([\s\S]*?)```/g, (m, lang, code) =>
+    '<pre><code>' + code.replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</code></pre>');
+
+  // tables
+  text = text.replace(/^\|(.+)\|\n\|[-| :]+\|\n((?:\|.+\|\n?)*)/gm, (m, header, rows) => {
+    const ths = header.split('|').map(h => '<th>' + h.trim() + '</th>').join('');
+    const trs = rows.trim().split('\n').map(r => {
+      const tds = r.replace(/^\||\|$/g, '').split('|').map(c => '<td>' + c.trim() + '</td>').join('');
+      return '<tr>' + tds + '</tr>';
+    }).join('');
+    return '<table><thead><tr>' + ths + '</tr></thead><tbody>' + trs + '</tbody></table>';
+  });
+
+  // lists
+  text = text.replace(/^- (.+)$/gm, '<li>$1</li>');
+  text = text.replace(/^(\d+)\. (.+)$/gm, '<li>$2</li>');
+  text = text.replace(/((?:<li>.*<\/li>\n?)+)/g, '<ul>$1</ul>');
+
+  // paragraphs
+  const lines = text.split('\n');
+  let out = '';
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i].trim();
+    if (!l) { out += '\n'; continue; }
+    if (/^<(h[1-6]|ul|ol|li|table|thead|tbody|tr|th|td|pre|blockquote|hr|div)/.test(l)) { out += l + '\n'; continue; }
+    out += '<p>' + l + '</p>\n';
+  }
+  return out;
+}
+
+function openMd(url) {
+  const name = url.split('/').pop();
+  document.getElementById('md-title').textContent = name;
+  document.getElementById('md-body').innerHTML = '<p style="color:#94a3b8;">Загрузка...</p>';
+  document.getElementById('md-modal').style.display = 'block';
+  document.body.style.overflow = 'hidden';
+  fetch(url).then(r => r.text()).then(text => {
+    document.getElementById('md-body').innerHTML = renderMd(text);
+  }).catch(e => {
+    document.getElementById('md-body').innerHTML = '<p style="color:#ef4444;">Ошибка загрузки: ' + e.message + '</p>';
+  });
+}
+
+function closeMd() {
+  document.getElementById('md-modal').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMd(); });
+</script>
+
+</body>
+</html>

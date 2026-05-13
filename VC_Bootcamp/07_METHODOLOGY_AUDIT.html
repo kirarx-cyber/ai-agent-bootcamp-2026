@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>v2 Methodology Audit · что переиспользуем, что адаптируем</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f8fafc; color: #1e293b; line-height: 1.6;
+    padding: 40px 20px 80px;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+
+  .header { text-align: center; margin-bottom: 40px; }
+  .header h1 { font-size: 2rem; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+  .header .subtitle { color: #4f46e5; font-size: 1rem; font-weight: 500; }
+  .header .meta { font-size: 0.82rem; color: #94a3b8; margin-top: 6px; }
+
+  section { margin-bottom: 56px; }
+  .section-title {
+    font-size: 1.05rem; font-weight: 600; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: #cbd5e1; }
+
+  /* Audit table */
+  .audit-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  .audit-table th {
+    text-align: left; padding: 10px 12px;
+    font-size: 0.74rem; color: #94a3b8; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .audit-table td {
+    padding: 12px; border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+  .audit-table tr:hover td { background: #f1f5f9; }
+  .audit-table .doc-name { font-weight: 600; color: #1e293b; }
+  .audit-table .doc-id { font-family: monospace; font-size: 0.8rem; color: #94a3b8; }
+  .audit-table .what { font-size: 0.82rem; color: #94a3b8; }
+  .audit-table .action { font-size: 0.82rem; color: #334155; }
+
+  .pill-keep { display: inline-block; background: #dcfce7; color: #15803d; border-radius: 6px; padding: 2px 9px; font-size: 0.74rem; font-weight: 600; }
+  .pill-adapt { display: inline-block; background: #fef3c7; color: #b45309; border-radius: 6px; padding: 2px 9px; font-size: 0.74rem; font-weight: 600; }
+  .pill-rewrite { display: inline-block; background: #fee2e2; color: #b91c1c; border-radius: 6px; padding: 2px 9px; font-size: 0.74rem; font-weight: 600; }
+  .pill-state { display: inline-block; background: #ffffff; color: #94a3b8; border-radius: 6px; padding: 2px 9px; font-size: 0.74rem; font-weight: 500; border: 1px solid #cbd5e1; }
+
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8rem; color: #94a3b8; }
+  .legend > div { display: flex; align-items: center; gap: 8px; }
+
+  /* Frameworks */
+  .frameworks-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .fw-card {
+    background: #ffffff; border-radius: 10px;
+    padding: 16px 18px; border-left: 3px solid #4338ca;
+  }
+  .fw-name { font-size: 0.92rem; color: #0f172a; font-weight: 600; margin-bottom: 4px; }
+  .fw-author { font-size: 0.74rem; color: #94a3b8; margin-bottom: 8px; }
+  .fw-essence { font-size: 0.82rem; color: #94a3b8; line-height: 1.55; }
+
+  /* Upgrades */
+  .upgrades { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .upg-card {
+    background: #f1f5f9; border: 1px solid #e2e8f0;
+    border-radius: 10px; padding: 16px 18px;
+  }
+  .upg-num {
+    display: inline-block; background: #ede9fe; color: #4f46e5;
+    border-radius: 50%; width: 22px; height: 22px;
+    text-align: center; font-size: 0.72rem; font-weight: 700;
+    line-height: 22px; margin-right: 8px;
+  }
+  .upg-title { font-size: 0.92rem; color: #0f172a; font-weight: 600; margin-bottom: 8px; }
+  .upg-old, .upg-new {
+    font-size: 0.8rem; padding: 8px 10px;
+    border-radius: 6px; margin-top: 8px;
+  }
+  .upg-old { background: #ffffff; color: #94a3b8; border-left: 2px solid #cbd5e1; }
+  .upg-new { background: #dcfce722; color: #334155; border-left: 2px solid #22c55e; }
+  .upg-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+  .upg-old .upg-label { color: #94a3b8; }
+  .upg-new .upg-label { color: #15803d; }
+
+  /* Phases */
+  .phase {
+    background: #ffffff; border-radius: 10px;
+    padding: 18px 20px; margin-bottom: 14px;
+    border-left: 3px solid #818cf8;
+  }
+  .phase-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .phase-num { font-size: 0.74rem; color: #4f46e5; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+  .phase-effort { font-size: 0.74rem; color: #94a3b8; }
+  .phase-title { font-size: 1rem; color: #0f172a; font-weight: 600; margin-bottom: 8px; }
+  .phase-output { font-size: 0.84rem; color: #94a3b8; line-height: 1.55; }
+  .phase-output strong { color: #334155; }
+  .phase-output ul { margin-top: 4px; padding-left: 18px; }
+
+  .summary {
+    background: linear-gradient(135deg, #f5f3ff 0%, #ffffff 100%);
+    border: 1px solid #c7d2fe; border-radius: 12px;
+    padding: 20px; margin-bottom: 24px;
+  }
+  .summary-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .sum-stat { text-align: center; }
+  .sum-stat .num { font-size: 1.8rem; font-weight: 700; color: #4f46e5; line-height: 1; margin-bottom: 4px; }
+  .sum-stat .lbl { font-size: 0.74rem; color: #94a3b8; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>v2 Methodology Audit</h1>
+    <div class="subtitle">Что переиспользуем, что адаптируем, что переписываем заново</div>
+    <div class="meta">2026-04-27 · применяем методологические фреймворки к программе v2</div>
+  </div>
+
+  <!-- Summary stats -->
+  <section>
+    <div class="summary">
+      <div class="summary-stats">
+        <div class="sum-stat"><div class="num">8</div><div class="lbl">фреймворков<br>переиспользуем 1:1</div></div>
+        <div class="sum-stat"><div class="num">6</div><div class="lbl">документов<br>адаптируем под v2</div></div>
+        <div class="sum-stat"><div class="num">5</div><div class="lbl">документов<br>переписываем</div></div>
+        <div class="sum-stat"><div class="num">3</div><div class="lbl">таблицы<br>переразмечаем</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. Frameworks to preserve -->
+  <section>
+    <div class="section-title">1. Методологические фреймворки — сохраняем как призму для v2</div>
+    <div class="frameworks-grid">
+      <div class="fw-card">
+        <div class="fw-name">Backward Design (Understanding by Design)</div>
+        <div class="fw-author">Wiggins & McTighe</div>
+        <div class="fw-essence">Проектирование от итога. Сначала "что выпускник должен уметь", потом критерии "сделано", только потом активности и контент.</div>
+      </div>
+      <div class="fw-card">
+        <div class="fw-name">Action Mapping</div>
+        <div class="fw-author">Cathy Moore</div>
+        <div class="fw-essence">Тренинг как изменение поведения. Жёстко режет "приятный, но бесполезный" контент через вопрос "какое действие участник сможет совершить ПОСЛЕ".</div>
+      </div>
+      <div class="fw-card">
+        <div class="fw-name">Merrill's First Principles</div>
+        <div class="fw-author">M. David Merrill</div>
+        <div class="fw-essence">Шаблон одной недели: задача в центре → активация прежнего опыта → демонстрация → применение → интеграция в реальную работу.</div>
+      </div>
+      <div class="fw-card">
+        <div class="fw-name">Andragogy</div>
+        <div class="fw-author">Malcolm Knowles</div>
+        <div class="fw-essence">Взрослые учатся проблемно-ориентированно. Need-to-know, опора на опыт, self-direction, внутренняя мотивация. Ценностный фильтр всех решений.</div>
+      </div>
+      <div class="fw-card">
+        <div class="fw-name">Cognitive Load Theory + Worked Examples</div>
+        <div class="fw-author">John Sweller</div>
+        <div class="fw-essence">Worked example → fading scaffolding → самостоятельно. Критично для не-инженеров: сначала полностью разобранный пример, потом частично заполненный.</div>
+      </div>
+      <div class="fw-card">
+        <div class="fw-name">Make It Stick / Retrieval Practice</div>
+        <div class="fw-author">Brown, Roediger, McDaniel</div>
+        <div class="fw-essence">Эффективное обучение — извлечение из памяти + interleaving + распределение во времени. Low-stakes тесты, callback-упражнения.</div>
+      </div>
+      <div class="fw-card">
+        <div class="fw-name">Wes Kao / Maven CBC Playbook</div>
+        <div class="fw-author">Wes Kao</div>
+        <div class="fw-essence">Super Specific How — 80% live-сессии = точный показ "как делать". State Change каждые 10–15 мин: внимание на Zoom без переключения формата разваливается.</div>
+      </div>
+      <div class="fw-card">
+        <div class="fw-name">Kirkpatrick Levels (вспомогательно)</div>
+        <div class="fw-author">Kirkpatrick Partners</div>
+        <div class="fw-essence">Reaction → Learning → Behavior → Results. Структура опросников для оценки эффекта курса.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Audit table -->
+  <section>
+    <div class="section-title">2. Что есть в docs/current — статус и действие</div>
+    <div class="legend">
+      <div><span class="pill-keep">KEEP</span> — методология, переиспользуем 1:1</div>
+      <div><span class="pill-adapt">ADAPT</span> — каркас сохраняется, контент перепривязываем под v2</div>
+      <div><span class="pill-rewrite">REWRITE</span> — переписываем под новую программу</div>
+      <div><span class="pill-state">STATE</span> — снимок состояния, не трогаем</div>
+    </div>
+    <table class="audit-table">
+      <thead>
+        <tr>
+          <th style="width:30%">Документ</th>
+          <th style="width:8%">Статус</th>
+          <th style="width:32%">Что внутри</th>
+          <th style="width:30%">Действие для v2</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><div class="doc-name">11_PEDAGOGY.md</div><div class="doc-id">Методология</div></td>
+          <td><span class="pill-keep">KEEP</span></td>
+          <td class="what">7 фреймворков + 5 принципов + 5 паттернов провала + 7 апгрейдов</td>
+          <td class="action">Используем как призму для всего v2. Не правим — это контракт методологии.</td>
+        </tr>
+        <tr>
+          <td><div class="doc-name">05_CONTENT_MAP_evergreen_vs_volatile.md</div><div class="doc-id">Контент-стратегия</div></td>
+          <td><span class="pill-keep">KEEP</span></td>
+          <td class="what">60/40 evergreen/volatile, чек-лист обновлений</td>
+          <td class="action">Принципы остаются. Список конкретных artifacts перезаполним по v2 контенту.</td>
+        </tr>
+        <tr>
+          <td><div class="doc-name">09_UPDATE_POLICY.md</div><div class="doc-id">Operations</div></td>
+          <td><span class="pill-keep">KEEP</span></td>
+          <td class="what">Release cycles, QA, RACI, SLA, version bumps</td>
+          <td class="action">Универсальный фреймворк operations. Список инструментов чуть подкрутим (CC вместо n8n-фокуса).</td>
+        </tr>
+        <tr>
+          <td><div class="doc-name">10_ENGAGEMENT_PLAYBOOK.md</div><div class="doc-id">Engagement</div></td>
+          <td><span class="pill-adapt">ADAPT</span></td>
+          <td class="what">Demo Day, Peer Review, Weekly Milestones, Office Hours, Certificate</td>
+          <td class="action">Все механики переиспользуем. Перенумеровать недели W1–W8 → W1–W6, обновить календарь.</td>
+        </tr>
+        <tr>
+          <td><div class="doc-name">07_INTERACTIVITY_SYSTEM.md</div><div class="doc-id">Геймификация</div></td>
+          <td><span class="pill-adapt">ADAPT</span></td>
+          <td class="what">Points, badges, quests, leaderboard. 10 badge-типов max</td>
+          <td class="action">Каркас остаётся. Названия уровней (Builder → Automator → AI Engineer) — пересмотреть под CC. Weekly challenges переписать под W1-W6 v2.</td>
+        </tr>
+        <tr>
+          <td><div class="doc-name">08_PACKAGING_cohort_vs_selfpaced.md</div><div class="doc-id">Продукт</div></td>
+          <td><span class="pill-adapt">ADAPT</span></td>
+          <td class="what">4 tier (Basic → VIP), цены, completion benchmarks, conversion funnel</td>
+          <td class="action">Каркас + 4-tier структура остаются. 8 недель → 6, цены — отдельное решение, конкуренты — добавить VA в позиционирование.</td>
+        </tr>
+        <tr>
+          <td><div class="doc-name">06_ASSIGNMENTS_RUBRICS.md</div><div class="doc-id">Оценка</div></td>
+          <td><span class="pill-rewrite">REWRITE</span></td>
+          <td class="what">3-уровневая шкала (Needs Work / Meets / Exceeds), HW01-HW08 с рубриками, capstone</td>
+          <td class="action">Шкала и формат рубрик остаются. Содержимое HW01-HW08 (n8n / Calendar Agent / Recruiter) переписать под HW1-HW6 v2 (Cowork → Mini-app → Личная ОС → Агент с базой → Кейс → Демо).</td>
+        </tr>
+        <tr>
+          <td><div class="doc-name">03_SKILL_MATRIX.md</div><div class="doc-id">Навыки</div></td>
+          <td><span class="pill-rewrite">REWRITE</span></td>
+          <td class="what">9 skills × 3 levels (L1/L2/L3). S01-S09: Agent Fundamentals → Workflow → Integrations → Data/RAG → Content → Conv. AI → Security → Evals → Operations</td>
+          <td class="action">Структура (skills × 3 уровня) остаётся. Список навыков пересоставить: добавить Context Engineering, Skills Authoring, Domain Application; убрать Workflow Engineering n8n-сорт.</td>
+        </tr>
+        <tr>
+          <td><div class="doc-name">04_CURRICULUM_8W.md</div><div class="doc-id">Учебный план</div></td>
+          <td><span class="pill-rewrite">REWRITE</span></td>
+          <td class="what">8 недель с n8n-фокусом, lessons.csv привязка</td>
+          <td class="action">Заменить на 04_CURRICULUM_6W_v2.md на основе 15_BOOTCAMP_PROGRAM_v2.html. Старый — снимок в milestones.</td>
+        </tr>
+        <tr>
+          <td><div class="doc-name">02_AUDIT_REPORT.md</div><div class="doc-id">Аудит интейка</div></td>
+          <td><span class="pill-state">STATE</span></td>
+          <td class="what">Оценка материалов старого буткемпа (январь 2026)</td>
+          <td class="action">Не трогаем. Возможно нужен 02b_AUDIT_REPORT_v2.md с переоценкой материалов под CC-курс.</td>
+        </tr>
+        <tr>
+          <td><div class="doc-name">04_MARKET_RESEARCH.md</div><div class="doc-id">Рынок</div></td>
+          <td><span class="pill-state">STATE</span></td>
+          <td class="what">Исследование конкурентов (январь 2026)</td>
+          <td class="action">Не трогаем. Дополняется 14_GAP_ANALYSIS_VibeAcademy (уже сделан).</td>
+        </tr>
+        <tr>
+          <td><div class="doc-name">12_CONTENT_SOURCES.md</div><div class="doc-id">YouTube-источники</div></td>
+          <td><span class="pill-state">STATE</span></td>
+          <td class="what">Карта каналов и видео, правовая рамка, видео по неделям</td>
+          <td class="action">Не трогаем — уже под v2. Внутри есть W1-W6 mapping.</td>
+        </tr>
+        <tr>
+          <td><div class="doc-name">13_YT_DOWNLOAD_SHORTLIST.md</div><div class="doc-id">Шортлист</div></td>
+          <td><span class="pill-state">STATE</span></td>
+          <td class="what">Финальный список видео для загрузки и анализа</td>
+          <td class="action">Не трогаем — уже исполнен (12 видео проанализировано).</td>
+        </tr>
+        <tr>
+          <td><div class="doc-name">00_MASTER_PLAN.md / 01_RESEARCH_SUMMARY.md</div><div class="doc-id">Стратегия</div></td>
+          <td><span class="pill-state">STATE</span></td>
+          <td class="what">Высокоуровневые планы стартового этапа</td>
+          <td class="action">Снимок состояния, не правим. v2 живёт в 15_BOOTCAMP_PROGRAM_v2.</td>
+        </tr>
+        <tr>
+          <td><div class="doc-name">tables/skills.csv</div><div class="doc-id">28 строк</div></td>
+          <td><span class="pill-rewrite">REWRITE</span></td>
+          <td class="what">9 skills × 3 levels = 27 + 1 header</td>
+          <td class="action">Перезаполним под новый Skill Matrix (см. фазу 1).</td>
+        </tr>
+        <tr>
+          <td><div class="doc-name">tables/lessons.csv</div><div class="doc-id">17 строк</div></td>
+          <td><span class="pill-rewrite">REWRITE</span></td>
+          <td class="what">~16 lessons под старую W1-W8 структуру</td>
+          <td class="action">Перезаполним 12 lessons + Demo Day + ассертивные блоки под v2.</td>
+        </tr>
+        <tr>
+          <td><div class="doc-name">tables/assignments.csv</div><div class="doc-id">10 строк</div></td>
+          <td><span class="pill-rewrite">REWRITE</span></td>
+          <td class="what">HW01-HW08 + Capstone</td>
+          <td class="action">HW1-HW6 v2 + capstone (см. фазу 2).</td>
+        </tr>
+        <tr>
+          <td><div class="doc-name">tables/assets.csv</div><div class="doc-id">224 строк</div></td>
+          <td><span class="pill-state">STATE</span></td>
+          <td class="what">Артефакты старого буткемпа (n8n blueprints, видео, шаблоны)</td>
+          <td class="action">Не трогаем — это inventory старого. Для v2 заведём новый раздел или новую таблицу assets_v2.csv.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 3. Pedagogy applied to v2 -->
+  <section>
+    <div class="section-title">3. Применяем 7 апгрейдов pedagogy к программе v2</div>
+    <div class="upgrades">
+      <div class="upg-card">
+        <div class="upg-title"><span class="upg-num">1</span>End-state определение выпускника + 30-day метрика</div>
+        <div class="upg-old"><span class="upg-label">Было</span><br>"К концу 8 недель — production-ready агент"</div>
+        <div class="upg-new"><span class="upg-label">Под v2</span><br>"Через 6 недель: участник имеет работающий CC-агент в своей доменной зоне (маркетинг/продажи/продукт/аналитика), использует его 5+ раз/неделю через 30 дней после курса. Метрика: self-report + LMS check-in на 30-й день."</div>
+      </div>
+
+      <div class="upg-card">
+        <div class="upg-title"><span class="upg-num">2</span>Worked example → fading scaffolding</div>
+        <div class="upg-old"><span class="upg-label">Было</span><br>Принцип прописан, но не привязан к конкретным неделям</div>
+        <div class="upg-new"><span class="upg-label">Под v2</span><br>Каждая Чт-сессия: <strong>worked example</strong> (преподаватель пишет с нуля) → <strong>partial</strong> (участник заполняет 1-2 шага) → <strong>self</strong> (свой проект). Прописать в каждой неделе детально.</div>
+      </div>
+
+      <div class="upg-card">
+        <div class="upg-title"><span class="upg-num">3</span>Action mapping audit pre-watch и роликов</div>
+        <div class="upg-old"><span class="upg-label">Было</span><br>Принцип, но без чек-листа</div>
+        <div class="upg-new"><span class="upg-label">Под v2</span><br>Каждый из ~25 коротких роликов и 12 pre-watch-таймкодов прогнать через вопрос: "Какое конкретное действие участник сможет совершить ПОСЛЕ этого?" Если ответ "поймёт концепцию" → переписать или убрать.</div>
+      </div>
+
+      <div class="upg-card">
+        <div class="upg-title"><span class="upg-num">4</span>Retrieval-моменты в начале каждой Чт-встречи</div>
+        <div class="upg-old"><span class="upg-label">Было</span><br>5–7 мин в начале Чт</div>
+        <div class="upg-new"><span class="upg-label">Под v2</span><br>Конкретно: W2 Чт начинается с "вспомните, как назвали свою рутину в W1 для делегирования". W3 Чт — "что в вашем CLAUDE.md уже сейчас". W5 Чт — "ваш агент из W4: что он умеет?". Итого 5 retrieval-моментов.</div>
+      </div>
+
+      <div class="upg-card">
+        <div class="upg-title"><span class="upg-num">5</span>Callback-упражнения W3↔W1, W5↔W2</div>
+        <div class="upg-old"><span class="upg-label">Было</span><br>Принцип</div>
+        <div class="upg-new"><span class="upg-label">Под v2</span><br>W3 Чт практика: "вернитесь к промпту из W1, перепишите его как Skill". W5 практика: "возьмите mini-app из W2, добавьте к нему MCP из W4 → доменный кейс". Это interleaving между ранними и поздними неделями.</div>
+      </div>
+
+      <div class="upg-card">
+        <div class="upg-title"><span class="upg-num">6</span>State change каждые 15 мин на live</div>
+        <div class="upg-old"><span class="upg-label">Было</span><br>1 час слот = 4 состояния</div>
+        <div class="upg-new"><span class="upg-label">Под v2</span><br>90-минутная сессия = 6 блоков по 15 мин. Шаблон: <em>poll → демо → breakout (3-5 мин) → discussion → демо → assignment preview</em>. Прописать тайминг в каждой сессии PROGRAM_v2.</div>
+      </div>
+
+      <div class="upg-card" style="grid-column: span 2;">
+        <div class="upg-title"><span class="upg-num">7</span>Митигации 5 паттернов провала</div>
+        <div class="upg-old"><span class="upg-label">Было (общее)</span><br>Win moment W2 + peer review + re-engagement протокол</div>
+        <div class="upg-new"><span class="upg-label">Под v2 (конкретно)</span>
+          <ul style="padding-left:18px; margin-top:6px;">
+            <li><strong>W2 win moment</strong>: задеплоенный mini-app + публичный share в Telegram-канале когорты</li>
+            <li><strong>Drop на W2</strong>: митигация — практическая ценность уже к концу W1 (Cowork-автоматизация), W2 не "первый успех", а "второй"</li>
+            <li><strong>Peer-review группы</strong>: фиксированные тройки на 6 недель, формируем после W1 по доменной зоне (маркетологи к маркетологам)</li>
+            <li><strong>Re-engagement</strong>: куратор пишет в течение 48ч после первого пропуска. Триггер — отсутствие активности в LMS более 3 дней</li>
+            <li><strong>Метрики курса</strong>: pre/during/post + 30-day check-in, NPS, completion по неделям, использование артефакта через 30 дней</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Phase plan -->
+  <section>
+    <div class="section-title">4. План регенерации — 7 фаз</div>
+    <div class="phase">
+      <div class="phase-head"><span class="phase-num">Фаза 1</span><span class="phase-effort">~1ч</span></div>
+      <div class="phase-title">Skill Matrix v2</div>
+      <div class="phase-output">
+        <strong>Output:</strong> новый <code>03_SKILL_MATRIX_v2.md</code> + перезаписанный <code>tables/skills.csv</code><br>
+        Новые навыки под CC-стек (черновик):
+        <ul>
+          <li>S01 AI Mindset & Prompting (Stage+Task+Rules)</li>
+          <li>S02 Claude Ecosystem (Chat / Cowork / Code)</li>
+          <li>S03 Vibe Coding в CC (3 принципа)</li>
+          <li>S04 Context Engineering (CLAUDE.md, R&D)</li>
+          <li>S05 CC Skills & Commands (4-квадрантная карта)</li>
+          <li>S06 MCP & RAG Integration</li>
+          <li>S07 Domain Application (маркетинг/продажи/продукт/аналитика)</li>
+          <li>S08 Production Safety (Hooks, security audit)</li>
+          <li>S09 Multi-agent (только L1 — обзор)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-head"><span class="phase-num">Фаза 2</span><span class="phase-effort">~1.5ч</span></div>
+      <div class="phase-title">Assignments v2 + рубрики</div>
+      <div class="phase-output">
+        <strong>Output:</strong> <code>06_ASSIGNMENTS_RUBRICS_v2.md</code> + <code>tables/assignments.csv</code><br>
+        HW1: первая Cowork-автоматизация · HW2: задеплоенный mini-app · HW3: личная ОС в CLAUDE.md + 2 Skills · HW4: ресёрч-агент с MCP+RAG · HW5: доменный кейс · HW6: финальный проект с safety + демо.<br>
+        Каждый HW: чек-лист + рубрика 3 уровня + Action Mapping проверка.
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-head"><span class="phase-num">Фаза 3</span><span class="phase-effort">~30 мин</span></div>
+      <div class="phase-title">Engagement Playbook v2</div>
+      <div class="phase-output">
+        <strong>Output:</strong> <code>10_ENGAGEMENT_PLAYBOOK_v2.md</code><br>
+        Перенумеровать W1-W8 → W1-W6. Demo Day переехал на Чт W6. Peer review остаётся (W3 + W5). Office Hours — между Вт и Чт. Календарь когорты с конкретными датами от 12 мая 2026.
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-head"><span class="phase-num">Фаза 4</span><span class="phase-effort">~30 мин</span></div>
+      <div class="phase-title">Interactivity v2 (геймификация)</div>
+      <div class="phase-output">
+        <strong>Output:</strong> <code>07_INTERACTIVITY_SYSTEM_v2.md</code><br>
+        Уровни: Starter → Operator → Builder → CC Native → Agent Designer (5 уровней под 6 недель). Weekly challenges перепривязать. Badges: First Cowork, Vibe Coder, Context Master, RAG Wrangler, Domain Hero, Demo Star.
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-head"><span class="phase-num">Фаза 5</span><span class="phase-effort">~2ч</span></div>
+      <div class="phase-title">Pedagogy lens на PROGRAM_v2</div>
+      <div class="phase-output">
+        <strong>Output:</strong> обогатить <code>15_BOOTCAMP_PROGRAM_v2.html</code> новыми блоками:
+        <ul>
+          <li>В каждой неделе — worked-example sequence (что показывает преподаватель → что заполняет участник → что делает сам)</li>
+          <li>15-минутный тайминг внутри каждой сессии (6 блоков по 15 мин)</li>
+          <li>Retrieval-моменты в начале Чт</li>
+          <li>Callback-упражнения с явными ссылками между неделями</li>
+          <li>End-state метрика недели + связь с финальной 30-day метрикой</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-head"><span class="phase-num">Фаза 6</span><span class="phase-effort">~1ч</span></div>
+      <div class="phase-title">Lessons CSV + Assets v2</div>
+      <div class="phase-output">
+        <strong>Output:</strong> новый <code>tables/lessons_v2.csv</code> + <code>tables/assets_v2.csv</code><br>
+        12 lessons + Demo Day + async-блоки + ~25 коротких роликов из PROGRAM_v2 → структурированный inventory с evergreen/volatile разметкой.
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-head"><span class="phase-num">Фаза 7</span><span class="phase-effort">~1ч</span></div>
+      <div class="phase-title">Packaging v2 + Output specs</div>
+      <div class="phase-output">
+        <strong>Output:</strong> <code>08_PACKAGING_v2.md</code> + новый <code>output/cohort_v2/PACKAGE_SPEC.md</code> + <code>output/self_paced_v2/PACKAGE_SPEC.md</code><br>
+        4-tier (Basic / Plus / Premium / VIP) сохраняем, переразмечаем что включено: 6 недель, Cowork-доступ, материалы старого буткемпа на n8n как опциональный ресурс. Позиционирование против VA из gap-analysis.
+      </div>
+    </div>
+  </section>
+
+  <!-- Total -->
+  <section>
+    <div class="section-title">Сводка</div>
+    <div class="summary">
+      <div style="font-size:0.92rem; color: #334155; line-height:1.6;">
+        Полная регенерация v2 = <strong style="color: #0f172a;">~7-8 часов работы</strong>. На выходе:
+        <ul style="margin-top:8px; padding-left:20px;">
+          <li>9 обновлённых документов в <code>docs/current/</code> (с суффиксом _v2 или прямой апдейт там, где KEEP)</li>
+          <li>3 переразмеченных таблицы (skills, lessons, assignments)</li>
+          <li>Обогащённый <code>15_BOOTCAMP_PROGRAM_v2.html</code> с pedagogy-аннотациями</li>
+          <li>2 новых package spec для cohort/self-paced</li>
+        </ul>
+        Старые версии остаются как историческая запись (фиксируем как M8-снимок при необходимости).
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

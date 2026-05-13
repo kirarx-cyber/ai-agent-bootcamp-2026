@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactivity v2 · геймификация под 6 недель</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f8fafc; color: #1e293b; line-height: 1.6;
+    padding: 40px 20px 80px;
+  }
+  .container { max-width: 1280px; margin: 0 auto; }
+
+  .header { text-align: center; margin-bottom: 40px; }
+  .header h1 { font-size: 2rem; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+  .header .subtitle { color: #4f46e5; font-size: 1rem; font-weight: 500; }
+  .header .meta { font-size: 0.82rem; color: #94a3b8; margin-top: 6px; }
+
+  section { margin-bottom: 48px; }
+  .section-title {
+    font-size: 1.05rem; font-weight: 600; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: #cbd5e1; }
+
+  /* Principles */
+  .principles {
+    background: #ffffff; border-radius: 10px; padding: 16px 20px;
+    border-left: 3px solid #4338ca;
+    font-size: 0.86rem; color: #334155;
+  }
+  .principles ul { padding-left: 20px; margin-top: 8px; }
+  .principles li { padding: 3px 0; line-height: 1.5; }
+  .principles strong { color: #4f46e5; }
+
+  /* Points table */
+  .pts-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  .pts-table th {
+    padding: 10px 12px; text-align: left;
+    font-size: 0.72rem; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .pts-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+  }
+  .pts-table tr:last-child td { border-bottom: none; }
+  .pts-table .pts-num { color: #15803d; font-weight: 700; font-family: monospace; }
+
+  /* Levels */
+  .levels-progress { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .level-pill {
+    background: #ffffff; border-radius: 10px; padding: 16px 12px;
+    text-align: center; border-top: 3px solid;
+  }
+  .level-pill.l1 { border-top-color: #4338ca; }
+  .level-pill.l2 { border-top-color: #4f46e5; }
+  .level-pill.l3 { border-top-color: #d97706; }
+  .level-pill.l4 { border-top-color: #ea580c; }
+  .level-pill.l5 { border-top-color: #15803d; }
+  .level-num { font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+  .level-name { font-size: 0.95rem; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+  .level-pts { font-size: 0.72rem; color: #94a3b8; font-family: monospace; margin-bottom: 6px; }
+  .level-when { font-size: 0.74rem; color: #94a3b8; line-height: 1.4; }
+
+  /* Badge grid */
+  .badge-section { margin-bottom: 24px; }
+  .badge-section-title {
+    font-size: 0.82rem; color: #4f46e5; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 10px;
+  }
+  .badge-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .badge {
+    background: #ffffff; border-radius: 10px;
+    padding: 12px 14px;
+    border-left: 3px solid;
+    font-size: 0.84rem;
+  }
+  .badge.start { border-left-color: #4f46e5; }
+  .badge.streak { border-left-color: #d97706; }
+  .badge.community { border-left-color: #be185d; }
+  .badge.mastery { border-left-color: #15803d; }
+  .badge.special { border-left-color: #7e22ce; }
+  .badge-name { font-size: 0.9rem; color: #0f172a; font-weight: 700; margin-bottom: 4px; }
+  .badge-cond { font-size: 0.78rem; color: #94a3b8; line-height: 1.5; }
+  .badge-rarity {
+    display: inline-block;
+    background: #f1f5f9; border-radius: 4px;
+    padding: 1px 6px; margin-top: 6px;
+    font-size: 0.7rem; color: #94a3b8; font-weight: 600;
+  }
+  .badge-rarity.rare { color: #d97706; }
+  .badge-rarity.epic { color: #7e22ce; }
+  .badge-rarity.legend { color: #b45309; background: #fef3c7; }
+
+  /* Weekly challenges */
+  .challenge-row { display: grid; grid-template-columns: 80px 1fr 100px; gap: 12px; padding: 10px 0; border-bottom: 1px solid #e2e8f0; align-items: center; }
+  .challenge-row:last-child { border-bottom: none; }
+  .ch-week { font-size: 0.74rem; color: #4f46e5; font-weight: 700; }
+  .ch-title { font-size: 0.86rem; color: #334155; }
+  .ch-reward { font-size: 0.78rem; color: #15803d; text-align: right; font-family: monospace; }
+
+  /* Quests */
+  .quest-card {
+    background: #ffffff; border-radius: 10px;
+    padding: 14px 16px; margin-bottom: 10px;
+    border-left: 3px solid #a855f7;
+  }
+  .quest-name { font-size: 0.92rem; color: #0f172a; font-weight: 700; margin-bottom: 4px; }
+  .quest-cond { font-size: 0.82rem; color: #94a3b8; margin-bottom: 6px; line-height: 1.5; }
+  .quest-meta { display: flex; gap: 14px; font-size: 0.74rem; color: #94a3b8; }
+  .quest-meta strong { color: #7e22ce; }
+
+  /* Anti-gaming */
+  .anti-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  .anti-table th, .anti-table td {
+    padding: 9px 12px; text-align: left;
+    color: #334155;
+  }
+  .anti-table th {
+    color: #94a3b8; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em;
+    border-bottom: 1px solid #e2e8f0;
+    font-weight: 600;
+  }
+  .anti-table td { border-bottom: 1px solid #e2e8f0; }
+  .anti-table tr:last-child td { border-bottom: none; }
+
+  /* Metrics */
+  .metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .metric-card {
+    background: #ffffff; border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    border: 1px solid #cbd5e1;
+  }
+  .metric-num { font-size: 1.6rem; color: #15803d; font-weight: 700; }
+  .metric-label { font-size: 0.78rem; color: #94a3b8; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Interactivity v2</h1>
+    <div class="subtitle">Геймификация под 6 недель · Points · Badges · Quests · Leaderboard</div>
+    <div class="meta">2026-04-28 · Phase 4 of regeneration</div>
+  </div>
+
+  <!-- Principles -->
+  <section>
+    <div class="section-title">Принципы</div>
+    <div class="principles">
+      <ul>
+        <li><strong>Не перегружать.</strong> Максимум 12 badge-типов, 5 уровней, 4 квеста. Простота важнее количества.</li>
+        <li><strong>Опциональность.</strong> Курс полностью проходим без геймификации — это слой поверх обучения, не его условие.</li>
+        <li><strong>Мотивация, не соревнование.</strong> Фокус на личный прогресс. Leaderboard опциональный, opt-out поддерживается.</li>
+        <li><strong>Прозрачность.</strong> Чёткие условия начисления, видимая система — никаких скрытых формул.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Points -->
+  <section>
+    <div class="section-title">Система очков (Points)</div>
+    <table class="pts-table">
+      <thead>
+        <tr><th>Действие</th><th>Очки</th><th>Описание</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>HW сдан вовремя</strong></td><td class="pts-num">100</td><td>За каждое из 6 HW</td></tr>
+        <tr><td>HW поздно (24ч)</td><td class="pts-num">90</td><td>−10%</td></tr>
+        <tr><td>HW поздно (48ч)</td><td class="pts-num">75</td><td>−25%</td></tr>
+        <tr><td>HW поздно (72ч)</td><td class="pts-num">50</td><td>−50%</td></tr>
+        <tr><td><strong>Peer Review дан</strong></td><td class="pts-num">25</td><td>За каждый качественный feedback (HW3 + HW5 = до 4 ревью)</td></tr>
+        <tr><td>Peer Review (high quality)</td><td class="pts-num">+10</td><td>Бонус за выдающийся feedback (по оценке автора)</td></tr>
+        <tr><td>Office Hours присутствие</td><td class="pts-num">15</td><td>За каждую из 5 сессий</td></tr>
+        <tr><td>Office Hours вопрос</td><td class="pts-num">+5</td><td>За живой вопрос</td></tr>
+        <tr><td>Win Moment share (W2)</td><td class="pts-num">50</td><td>Публичный share mini-app в Telegram</td></tr>
+        <tr><td><strong>Demo Day защита</strong></td><td class="pts-num">200</td><td>Финальный питч</td></tr>
+        <tr><td>Demo "Exceeds" по рубрике</td><td class="pts-num">+100</td><td>80%+ по итоговой рубрике</td></tr>
+        <tr><td>30-day check-in</td><td class="pts-num">+50</td><td>Заполненный опрос через 30 дней + active use</td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top: 12px; font-size: 0.84rem; color: #94a3b8;">
+      Максимум за курс: ~1300+ очков (при идеальном прохождении + бонусы).
+    </div>
+  </section>
+
+  <!-- Levels -->
+  <section>
+    <div class="section-title">5 уровней (под 6 недель)</div>
+    <div class="levels-progress">
+      <div class="level-pill l1">
+        <div class="level-num">Level 1</div>
+        <div class="level-name">Starter</div>
+        <div class="level-pts">0–199</div>
+        <div class="level-when">Старт. После W1.</div>
+      </div>
+      <div class="level-pill l2">
+        <div class="level-num">Level 2</div>
+        <div class="level-name">Operator</div>
+        <div class="level-pts">200–399</div>
+        <div class="level-when">Mini-app задеплоен. После W2.</div>
+      </div>
+      <div class="level-pill l3">
+        <div class="level-num">Level 3</div>
+        <div class="level-name">Builder</div>
+        <div class="level-pts">400–599</div>
+        <div class="level-when">Personal OS + Skills + MCP. После W3-W4.</div>
+      </div>
+      <div class="level-pill l4">
+        <div class="level-num">Level 4</div>
+        <div class="level-name">CC Native</div>
+        <div class="level-pts">600–899</div>
+        <div class="level-when">Доменный кейс работает. После W5.</div>
+      </div>
+      <div class="level-pill l5">
+        <div class="level-num">Level 5</div>
+        <div class="level-name">Agent Designer</div>
+        <div class="level-pts">900+</div>
+        <div class="level-when">Защитил демо + 30-day active use.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Badges -->
+  <section>
+    <div class="section-title">Бейджи (12 типов)</div>
+
+    <div class="badge-section">
+      <div class="badge-section-title">Старт</div>
+      <div class="badge-grid">
+        <div class="badge start">
+          <div class="badge-name">First Cowork</div>
+          <div class="badge-cond">Первая работающая Cowork-автоматизация · HW1 сдан</div>
+          <div class="badge-rarity">Common · 90%+</div>
+        </div>
+        <div class="badge start">
+          <div class="badge-name">Public Builder</div>
+          <div class="badge-cond">Mini-app опубликован в Telegram-канале · HW2 win moment</div>
+          <div class="badge-rarity">Common · 80%+</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="badge-section">
+      <div class="badge-section-title">Постоянство</div>
+      <div class="badge-grid">
+        <div class="badge streak">
+          <div class="badge-name">Streak 3</div>
+          <div class="badge-cond">3 HW подряд сданы вовремя</div>
+          <div class="badge-rarity">Uncommon · 60%</div>
+        </div>
+        <div class="badge streak">
+          <div class="badge-name">Full Streak</div>
+          <div class="badge-cond">6/6 HW сданы вовремя</div>
+          <div class="badge-rarity rare">Rare · 25%</div>
+        </div>
+        <div class="badge streak">
+          <div class="badge-name">Early Bird</div>
+          <div class="badge-cond">≥3 HW сданы за 24+ часа до дедлайна</div>
+          <div class="badge-rarity">Uncommon · 40%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="badge-section">
+      <div class="badge-section-title">Сообщество</div>
+      <div class="badge-grid">
+        <div class="badge community">
+          <div class="badge-name">Peer Helper</div>
+          <div class="badge-cond">4 качественных peer review (полный набор HW3 + HW5)</div>
+          <div class="badge-rarity">Uncommon · 50%</div>
+        </div>
+        <div class="badge community">
+          <div class="badge-name">Domain Mentor</div>
+          <div class="badge-cond">Помог 3+ участникам в Telegram-чате (по фактам)</div>
+          <div class="badge-rarity rare">Rare · 20%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="badge-section">
+      <div class="badge-section-title">Мастерство</div>
+      <div class="badge-grid">
+        <div class="badge mastery">
+          <div class="badge-name">Context Master</div>
+          <div class="badge-cond">CLAUDE.md (5 разделов) + 2 рабочих Skill · HW3 Exceeds</div>
+          <div class="badge-rarity">Uncommon · 50%</div>
+        </div>
+        <div class="badge mastery">
+          <div class="badge-name">RAG Wrangler</div>
+          <div class="badge-cond">Агент с RAG-базой работает на собственных документах · HW4 Exceeds</div>
+          <div class="badge-rarity">Uncommon · 40%</div>
+        </div>
+        <div class="badge mastery">
+          <div class="badge-name">Domain Hero</div>
+          <div class="badge-cond">Доменный кейс развёрнут на собственных данных · HW5 Exceeds</div>
+          <div class="badge-rarity rare">Rare · 30%</div>
+        </div>
+        <div class="badge mastery">
+          <div class="badge-name">Demo Star</div>
+          <div class="badge-cond">Защитил проект на Demo Day с оценкой Exceeds</div>
+          <div class="badge-rarity epic">Epic · 15%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="badge-section">
+      <div class="badge-section-title">Особые</div>
+      <div class="badge-grid">
+        <div class="badge special">
+          <div class="badge-name">With Distinction</div>
+          <div class="badge-cond">Средняя оценка по HW ≥80% + Demo Exceeds</div>
+          <div class="badge-rarity epic">Epic · 15%</div>
+        </div>
+        <div class="badge special">
+          <div class="badge-name">30-Day Active</div>
+          <div class="badge-cond">Заполнил 30-day check-in + использует агента ≥5 раз/нед</div>
+          <div class="badge-rarity rare">Rare · 25%</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quests -->
+  <section>
+    <div class="section-title">Квесты (4 шт. на весь курс)</div>
+    <div class="quest-card">
+      <div class="quest-name">Multi-MCP Master</div>
+      <div class="quest-cond">Подключить ≥3 MCP-интеграции к одному проекту (Brave / Firecrawl / Notion / GitHub / любой)</div>
+      <div class="quest-meta">Срок: к концу W5 · Награда: <strong>+50 pts</strong> + badge "Multi-MCP"</div>
+    </div>
+    <div class="quest-card">
+      <div class="quest-name">Cross-Domain</div>
+      <div class="quest-cond">Финальный кейс охватывает 2+ доменные зоны (например, маркетинг + аналитика)</div>
+      <div class="quest-meta">Срок: к Demo Day · Награда: <strong>+75 pts</strong> + badge "Cross-Domain"</div>
+    </div>
+    <div class="quest-card">
+      <div class="quest-name">Mentor</div>
+      <div class="quest-cond">Помочь 3+ коллегам решить блокеры в Telegram (по их подтверждению)</div>
+      <div class="quest-meta">Срок: всю когорту · Награда: <strong>+75 pts</strong> + badge "Domain Mentor"</div>
+    </div>
+    <div class="quest-card">
+      <div class="quest-name">Production Grade</div>
+      <div class="quest-cond">Полный security audit + кастомизированные хуки (не из шаблона) + 2+ slash commands в финальном проекте</div>
+      <div class="quest-meta">Срок: HW6 · Награда: <strong>+100 pts</strong> + продвинутый бейдж</div>
+    </div>
+  </section>
+
+  <!-- Weekly challenges -->
+  <section>
+    <div class="section-title">Weekly Challenges (опционально)</div>
+    <div class="challenge-row">
+      <div class="ch-week">W1</div>
+      <div class="ch-title">Сдать HW1 за 24+ часа до дедлайна (до 16.05 23:59)</div>
+      <div class="ch-reward">Early Bird +20</div>
+    </div>
+    <div class="challenge-row">
+      <div class="ch-week">W2</div>
+      <div class="ch-title">Опубликовать mini-app до Чт-сессии (а не в воскресенье)</div>
+      <div class="ch-reward">+30 pts</div>
+    </div>
+    <div class="challenge-row">
+      <div class="ch-week">W3</div>
+      <div class="ch-title">Skill вызывается через slash command, не через прямой промпт</div>
+      <div class="ch-reward">+25 pts</div>
+    </div>
+    <div class="challenge-row">
+      <div class="ch-week">W4</div>
+      <div class="ch-title">Подключить 2 MCP к ресёрч-агенту (вместо 1)</div>
+      <div class="ch-reward">+30 pts</div>
+    </div>
+    <div class="challenge-row">
+      <div class="ch-week">W5</div>
+      <div class="ch-title">Доменный кейс на ≥10 единицах реальных данных (а не на 1-2 примерах)</div>
+      <div class="ch-reward">+35 pts</div>
+    </div>
+    <div class="challenge-row">
+      <div class="ch-week">W6</div>
+      <div class="ch-title">Питч уложен ровно в 5 минут (±15 сек)</div>
+      <div class="ch-reward">+40 pts</div>
+    </div>
+  </section>
+
+  <!-- Anti-gaming -->
+  <section>
+    <div class="section-title">Anti-gaming правила</div>
+    <table class="anti-table">
+      <thead>
+        <tr><th>Что НЕ засчитывается</th><th>Последствие</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Peer review копипастом / меньше 50 символов / без конкретики</td><td>−25 pts (отмена награды)</td></tr>
+        <tr><td>Office Hours AFK без участия</td><td>Не засчитывается</td></tr>
+        <tr><td>HW: плагиат / чужая работа</td><td>−100 pts + warning</td></tr>
+        <tr><td>Повторное нарушение</td><td>−200 pts + исключение из leaderboard</td></tr>
+        <tr><td>Серьёзное нарушение (этика)</td><td>Возможное исключение из когорты</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Privacy -->
+  <section>
+    <div class="section-title">Privacy и opt-out</div>
+    <div class="principles">
+      <ul>
+        <li><strong>Leaderboard opt-out:</strong> участник может полностью отказаться, сохранив личный progress tracking.</li>
+        <li><strong>Никнейм вместо имени:</strong> можно отображаться под ником.</li>
+        <li><strong>Скрыть точный rank:</strong> опция показывать только tier, без позиции в топе.</li>
+        <li><strong>Бейджи private:</strong> можно скрыть от других, оставив видимыми только для себя.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Метрики -->
+  <section>
+    <div class="section-title">Метрики успеха геймификации</div>
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-num">70%+</div>
+        <div class="metric-label">участников получили ≥3 бейджа</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-num">&lt;20%</div>
+        <div class="metric-label">opt-out из leaderboard</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-num">r &gt; 0.5</div>
+        <div class="metric-label">корреляция points ↔ completion</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

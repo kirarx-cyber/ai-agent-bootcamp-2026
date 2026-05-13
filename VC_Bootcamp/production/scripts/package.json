@@ -1,0 +1,13 @@
+{
+  "name": "bootcamp-production",
+  "version": "1.0.0",
+  "description": "Pipeline для генерации видео-контента (Type A нарезка + Type B Playwright tutorial)",
+  "private": true,
+  "scripts": {
+    "auth": "node auth_setup.js",
+    "tutorial": "node make_tutorial.js"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}

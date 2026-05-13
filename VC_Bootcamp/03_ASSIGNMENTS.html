@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assignments v2 · 6 HW + рубрики</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f8fafc; color: #1e293b; line-height: 1.6;
+    padding: 40px 20px 80px;
+  }
+  .container { max-width: 1280px; margin: 0 auto; }
+
+  .header { text-align: center; margin-bottom: 40px; }
+  .header h1 { font-size: 2rem; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+  .header .subtitle { color: #4f46e5; font-size: 1rem; font-weight: 500; }
+  .header .meta { font-size: 0.82rem; color: #94a3b8; margin-top: 6px; }
+
+  section { margin-bottom: 56px; }
+  .section-title {
+    font-size: 1.05rem; font-weight: 600; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: #cbd5e1; }
+
+  /* Principles */
+  .principles-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .principle {
+    background: #ffffff; border-radius: 10px; padding: 16px 18px;
+    border-left: 3px solid #4338ca;
+  }
+  .principle-title { font-size: 0.92rem; color: #0f172a; font-weight: 700; margin-bottom: 6px; }
+  .principle-text { font-size: 0.84rem; color: #94a3b8; line-height: 1.55; }
+
+  /* Scale */
+  .scale-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .scale-cell {
+    background: #ffffff; border-radius: 10px; padding: 16px 18px;
+  }
+  .scale-cell.nw { border-left: 3px solid #ef4444; }
+  .scale-cell.meets { border-left: 3px solid #f59e0b; }
+  .scale-cell.exceeds { border-left: 3px solid #22c55e; }
+  .scale-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .nw .scale-label { color: #b91c1c; }
+  .meets .scale-label { color: #b45309; }
+  .exceeds .scale-label { color: #15803d; }
+  .scale-pct { font-size: 0.74rem; color: #94a3b8; margin-bottom: 6px; }
+  .scale-desc { font-size: 0.84rem; color: #334155; line-height: 1.55; }
+
+  /* HW card */
+  .hw-card {
+    background: #f1f5f9; border: 1px solid #e2e8f0;
+    border-radius: 14px; padding: 28px;
+    margin-bottom: 24px;
+  }
+  .hw-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 20px; padding-bottom: 18px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .hw-id-badge {
+    background: #ede9fe; color: #4f46e5;
+    border-radius: 6px; padding: 4px 10px;
+    font-size: 0.74rem; font-weight: 700;
+    margin-right: 12px; vertical-align: middle;
+    font-family: monospace;
+  }
+  .hw-id-badge.win { background: #dcfce7; color: #15803d; }
+  .hw-id-badge.peer { background: #fef3c7; color: #b45309; }
+  .hw-id-badge.demo { background: #ede9fe; color: #4338ca; }
+  .hw-name { font-size: 1.2rem; font-weight: 700; color: #0f172a; display: inline-block; vertical-align: middle; }
+  .hw-tagline { font-size: 0.85rem; color: #94a3b8; margin-top: 6px; }
+  .hw-meta { display: flex; gap: 18px; flex-shrink: 0; flex-wrap: wrap; }
+  .hw-meta-item { text-align: right; }
+  .hw-meta-label { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; }
+  .hw-meta-value { font-size: 0.84rem; color: #334155; font-weight: 600; font-family: monospace; }
+
+  /* Action mapping callout */
+  .action-mapping {
+    background: linear-gradient(135deg, #ede9fe 0%, #f0fdf4 100%);
+    border-radius: 8px; padding: 12px 16px;
+    margin-bottom: 16px;
+    font-size: 0.86rem;
+  }
+  .am-label { font-size: 0.7rem; color: #4f46e5; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .am-text { color: #4338ca; line-height: 1.55; }
+  .am-text strong { color: #15803d; }
+
+  .block-label {
+    font-size: 0.74rem; color: #94a3b8; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 12px; margin-top: 20px;
+  }
+
+  /* Deliverable */
+  .deliverable {
+    background: #ffffff; border-radius: 8px;
+    padding: 14px 16px;
+    border-left: 3px solid #4338ca;
+    font-size: 0.88rem; color: #334155; line-height: 1.55;
+  }
+  .deliverable strong { color: #0f172a; }
+
+  /* Variants (if any) */
+  .variants-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+  .variant {
+    background: #f8fafc; border-radius: 6px; padding: 8px 12px;
+    font-size: 0.82rem; color: #94a3b8;
+    border-left: 2px solid #cbd5e1;
+  }
+  .variant strong { color: #334155; display: block; font-size: 0.84rem; margin-bottom: 2px; }
+
+  /* Checklist */
+  .checklist {
+    background: #f8fafc; border-radius: 8px;
+    padding: 12px 16px;
+    list-style: none;
+  }
+  .checklist li {
+    padding: 4px 0;
+    font-size: 0.84rem; color: #334155;
+    line-height: 1.5;
+  }
+  .checklist li::before {
+    content: '☐ ';
+    color: #94a3b8; font-weight: 700;
+    margin-right: 4px;
+  }
+
+  /* Rubric table */
+  .rubric-table {
+    width: 100%; border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  .rubric-table th {
+    padding: 10px 12px; text-align: left;
+    font-size: 0.72rem; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    font-weight: 600;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f1f5f9;
+  }
+  .rubric-table th:nth-child(2) { color: #b91c1c; }
+  .rubric-table th:nth-child(3) { color: #b45309; }
+  .rubric-table th:nth-child(4) { color: #15803d; }
+  .rubric-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+    color: #334155;
+  }
+  .rubric-table td:first-child {
+    color: #0f172a; font-weight: 600;
+    background: #f1f5f9;
+    width: 22%;
+  }
+  .rubric-table tr:last-child td { border-bottom: none; }
+
+  /* Skills tags */
+  .skills-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .skill-tag {
+    background: #ede9fe; color: #4f46e5;
+    border-radius: 5px; padding: 2px 7px;
+    font-size: 0.72rem; font-weight: 600;
+    font-family: monospace;
+  }
+
+  /* Peer review */
+  .peer-review-block {
+    background: #fef3c7; border-radius: 8px;
+    padding: 14px 16px;
+    margin-top: 16px;
+    font-size: 0.84rem;
+    border-left: 3px solid #f59e0b;
+  }
+  .pr-label { font-size: 0.7rem; color: #b45309; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .pr-text { color: #b45309; line-height: 1.55; }
+
+  /* Late policy */
+  .policy-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  .policy-table th {
+    padding: 10px 14px; text-align: left;
+    font-size: 0.72rem; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .policy-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+  }
+  .policy-table tr:last-child td { border-bottom: none; }
+
+  /* Skills overview */
+  .skills-overview-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  .skills-overview-table th {
+    padding: 10px 14px; text-align: left;
+    font-size: 0.72rem; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .skills-overview-table td {
+    padding: 9px 14px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+  }
+  .skills-overview-table tr:last-child td { border-bottom: none; }
+
+  /* Peer review template */
+  .pr-template {
+    background: #f8fafc; border-radius: 8px;
+    padding: 16px 18px;
+    font-size: 0.82rem; color: #334155;
+    font-family: monospace;
+    line-height: 1.7;
+    white-space: pre-wrap;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Assignments v2</h1>
+    <div class="subtitle">6 еженедельных HW + рубрики · построено через Action Mapping</div>
+    <div class="meta">2026-04-27 · Phase 2 of regeneration</div>
+  </div>
+
+  <!-- Principles -->
+  <section>
+    <div class="section-title">Принципы оценки (методологическая призма)</div>
+    <div class="principles-grid">
+      <div class="principle">
+        <div class="principle-title">Action Mapping (Cathy Moore)</div>
+        <div class="principle-text">Каждое HW спроектировано через вопрос "после сдачи участник сможет совершить какое конкретное действие в работе?". HW = инструмент изменения поведения, не упражнение для оценки.</div>
+      </div>
+      <div class="principle">
+        <div class="principle-title">Backward Design (Wiggins & McTighe)</div>
+        <div class="principle-text">Финальный проект (HW6) задаёт ожидаемый end-state. HW1-HW5 — building blocks к нему, не отдельные упражнения.</div>
+      </div>
+      <div class="principle">
+        <div class="principle-title">Worked Example → Fading (CLT, Sweller)</div>
+        <div class="principle-text">Каждое HW идёт после демонстрации в лайве: тренер показал → участник доделал в партнёрстве → сам делает дома.</div>
+      </div>
+      <div class="principle">
+        <div class="principle-title">Observable Evidence</div>
+        <div class="principle-text">Deliverable всегда — артефакт, который можно открыть/запустить/посмотреть. Не "сдал отчёт", а "опубликовал ссылку".</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scale -->
+  <section>
+    <div class="section-title">Шкала оценки (3 уровня)</div>
+    <div class="scale-row">
+      <div class="scale-cell nw">
+        <div class="scale-label">Needs Work</div>
+        <div class="scale-pct">0–59%</div>
+        <div class="scale-desc">Не запускается / критические ошибки / не закрывает базовое требование. Возвращается на доработку.</div>
+      </div>
+      <div class="scale-cell meets">
+        <div class="scale-label">Meets</div>
+        <div class="scale-pct">60–79%</div>
+        <div class="scale-desc">Соответствует требованиям. Решает задачу. Чек-лист пройден.</div>
+      </div>
+      <div class="scale-cell exceeds">
+        <div class="scale-label">Exceeds</div>
+        <div class="scale-pct">80–100%</div>
+        <div class="scale-desc">Превосходит ожидания. Готовность к реальному использованию + дополнительные элементы качества.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HW1 -->
+  <section>
+    <div class="section-title">Weekly Assignments</div>
+
+    <div class="hw-card">
+      <div class="hw-header">
+        <div>
+          <span class="hw-id-badge">HW1</span>
+          <span class="hw-name">Первая Cowork-автоматизация</span>
+          <div class="hw-tagline">Развернуть Cowork и создать одну автоматизацию под рутинную задачу из своей работы</div>
+        </div>
+        <div class="hw-meta">
+          <div class="hw-meta-item"><div class="hw-meta-label">Неделя</div><div class="hw-meta-value">W1</div></div>
+          <div class="hw-meta-item"><div class="hw-meta-label">Дедлайн</div><div class="hw-meta-value">Вс 23:59</div></div>
+        </div>
+      </div>
+
+      <div class="action-mapping">
+        <div class="am-label">Action Mapping pass</div>
+        <div class="am-text">После сдачи участник может <strong>самостоятельно настроить Cowork-автоматизацию под рутинную задачу</strong> и не возвращаться к ручному выполнению.</div>
+      </div>
+
+      <div class="block-label">Deliverable</div>
+      <div class="deliverable">
+        <strong>30-секундное видео-демо или скрин</strong> работающей Cowork-автоматизации, выложенный в общий канал когорты.
+      </div>
+
+      <div class="block-label">Skills (прогресс)</div>
+      <div class="skills-tags">
+        <span class="skill-tag">S01 L1→L2</span>
+        <span class="skill-tag">S02 L1→L2</span>
+      </div>
+
+      <div class="block-label">Чек-лист</div>
+      <ul class="checklist">
+        <li>Cowork запускается, среда развёрнута</li>
+        <li>Промпт по формуле Stage + Task + Rules использован</li>
+        <li>Автоматизация решает реальную задачу из списка делегирования (не учебную)</li>
+        <li>Видео или скрин выложен в группу до дедлайна</li>
+      </ul>
+
+      <div class="block-label">Рубрика</div>
+      <table class="rubric-table">
+        <thead>
+          <tr>
+            <th>Критерий</th>
+            <th>Needs Work</th>
+            <th>Meets</th>
+            <th>Exceeds</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Функциональность</td>
+            <td>Cowork не запускается или автоматизация не работает</td>
+            <td>Автоматизация решает заявленную задачу</td>
+            <td>Стабильно работает + обработаны частые edge cases</td>
+          </tr>
+          <tr>
+            <td>Качество промпта</td>
+            <td>Нет структуры или формула не применена</td>
+            <td>Stage / Task / Rules видны</td>
+            <td>Промпт явно итеративно улучшался, есть Rules под edge cases</td>
+          </tr>
+          <tr>
+            <td>Применимость</td>
+            <td>Учебная задача из примеров</td>
+            <td>Реальная рутина из работы участника</td>
+            <td>Реальная задача + участник заявил намерение использовать дальше</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- HW2 -->
+    <div class="hw-card">
+      <div class="hw-header">
+        <div>
+          <span class="hw-id-badge win">HW2 · WIN</span>
+          <span class="hw-name">Задеплоенный mini-app</span>
+          <div class="hw-tagline">Собрать в Claude Code mini-app или лендинг под свою задачу, задеплоить, опубликовать живую ссылку — митигация drop-on-W2</div>
+        </div>
+        <div class="hw-meta">
+          <div class="hw-meta-item"><div class="hw-meta-label">Неделя</div><div class="hw-meta-value">W2</div></div>
+          <div class="hw-meta-item"><div class="hw-meta-label">Дедлайн</div><div class="hw-meta-value">Вс 23:59</div></div>
+        </div>
+      </div>
+
+      <div class="action-mapping">
+        <div class="am-label">Action Mapping pass</div>
+        <div class="am-text">После сдачи участник может <strong>сам собрать и задеплоить простой web-проект через CC</strong> и применять 3 vibe-принципа в работе.</div>
+      </div>
+
+      <div class="block-label">Deliverable</div>
+      <div class="deliverable">
+        <strong>Живая ссылка</strong> на работающий mini-app или лендинг + git-репо. Опубликовано в Telegram-канале когорты — это публичный share как часть win moment.
+      </div>
+
+      <div class="block-label">Варианты</div>
+      <div class="variants-row">
+        <div class="variant"><strong>Лендинг</strong>под свой проект / услугу / идею</div>
+        <div class="variant"><strong>Mini-app</strong>простой инструмент / калькулятор / визуализация</div>
+        <div class="variant"><strong>Дашборд</strong>с фейковыми данными для демонстрации</div>
+      </div>
+
+      <div class="block-label">Skills</div>
+      <div class="skills-tags">
+        <span class="skill-tag">S03 L1→L2</span>
+        <span class="skill-tag">S02 L2</span>
+        <span class="skill-tag">S04 L1</span>
+      </div>
+
+      <div class="block-label">Чек-лист</div>
+      <ul class="checklist">
+        <li>Mini-app или лендинг открывается по живой ссылке (Vercel / Netlify / Cloudflare)</li>
+        <li>git-репо инициализирован, есть commit перед каждой агент-сессией</li>
+        <li>В коментарии к сдаче — какой из 3 vibe-принципов применили (минимум 1 из 3)</li>
+        <li>CLAUDE.md с минимум 5 строк есть в репо</li>
+        <li>Ссылка опубликована в общем канале — это митигация drop-on-W2</li>
+      </ul>
+
+      <div class="block-label">Рубрика</div>
+      <table class="rubric-table">
+        <thead>
+          <tr><th>Критерий</th><th>Needs Work</th><th>Meets</th><th>Exceeds</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Функциональность</td>
+            <td>Не открывается или критические ошибки</td>
+            <td>Работает по живой ссылке, базовый функционал</td>
+            <td>Стабильно + UX продуман + обработка ошибок</td>
+          </tr>
+          <tr>
+            <td>Vibe-принципы</td>
+            <td>Линейная итерация одного промпта</td>
+            <td>Применён 1 принцип, виден итеративный процесс</td>
+            <td>Применены 2-3 принципа, есть параллельные варианты</td>
+          </tr>
+          <tr>
+            <td>git-гигиена</td>
+            <td>Нет репо или 1 коммит "all changes"</td>
+            <td>Несколько коммитов, есть init перед агентом</td>
+            <td>Понятная история коммитов с осмысленными сообщениями</td>
+          </tr>
+          <tr>
+            <td>Публичный share</td>
+            <td>Не опубликован</td>
+            <td>Ссылка в общем канале</td>
+            <td>Опубликован + краткое описание + получены реакции</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- HW3 -->
+    <div class="hw-card">
+      <div class="hw-header">
+        <div>
+          <span class="hw-id-badge peer">HW3 · PEER REVIEW</span>
+          <span class="hw-name">Личная ОС в CLAUDE.md + 2 Skills</span>
+          <div class="hw-tagline">Собрать "личную ОС" в CLAUDE.md из 5 разделов и 2 рабочих Skill — один из них апгрейд W1-промпта (callback)</div>
+        </div>
+        <div class="hw-meta">
+          <div class="hw-meta-item"><div class="hw-meta-label">Неделя</div><div class="hw-meta-value">W3</div></div>
+          <div class="hw-meta-item"><div class="hw-meta-label">Дедлайн</div><div class="hw-meta-value">Вс 23:59</div></div>
+        </div>
+      </div>
+
+      <div class="action-mapping">
+        <div class="am-label">Action Mapping pass</div>
+        <div class="am-text">После сдачи участник <strong>имеет персистентный CLAUDE.md, который улучшает любую задачу</strong>, и переиспользуемые Skills для регулярных операций.</div>
+      </div>
+
+      <div class="block-label">Deliverable</div>
+      <div class="deliverable">
+        Ссылка на git-репо с <strong>CLAUDE.md (5 разделов)</strong> + <strong>2 рабочих Skill</strong>. Минимум 1 Skill — это апгрейд промпта из HW1.
+      </div>
+
+      <div class="block-label">Skills</div>
+      <div class="skills-tags">
+        <span class="skill-tag">S04 L1→L2</span>
+        <span class="skill-tag">S05 L1→L2</span>
+        <span class="skill-tag">S01 L3 (callback)</span>
+      </div>
+
+      <div class="block-label">Чек-лист</div>
+      <ul class="checklist">
+        <li>CLAUDE.md содержит все 5 разделов (минимум 2 строки на раздел): идентичность, проекты, правила, never-do, активные задачи</li>
+        <li>MCP audit пройден — лишние MCP отключены, есть скрин до/после</li>
+        <li>2 Skills реально работают: вызываются и дают результат</li>
+        <li><strong>Callback</strong>: ≥1 Skill — это апгрейд W1-промпта (видно в Skill, что это переиспользуемая версия рутины)</li>
+        <li>Дать peer review двум участникам из своей доменной тройки (см. шаблон ниже)</li>
+      </ul>
+
+      <div class="block-label">Рубрика</div>
+      <table class="rubric-table">
+        <thead>
+          <tr><th>Критерий</th><th>Needs Work</th><th>Meets</th><th>Exceeds</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>CLAUDE.md</td>
+            <td>Меньше 5 разделов или формальное заполнение</td>
+            <td>Все 5 разделов, осмысленное содержание</td>
+            <td>+ примеры use cases в каждом разделе + видна эволюция</td>
+          </tr>
+          <tr>
+            <td>Skills качество</td>
+            <td>Skills не работают или это просто промпт</td>
+            <td>2 Skills работают, имеют SKILL.md по шаблону</td>
+            <td>+ Skills используют slash commands внутри + понятные триггеры</td>
+          </tr>
+          <tr>
+            <td>Callback на W1</td>
+            <td>Связь с W1-промптом не прослеживается</td>
+            <td>1 Skill — апгрейд W1-промпта</td>
+            <td>Skill улучшает W1-промпт + работает на нескольких разных входах</td>
+          </tr>
+          <tr>
+            <td>Peer review (даны)</td>
+            <td>Не даны или копипаст</td>
+            <td>2 структурированных feedback</td>
+            <td>Конкретные actionable рекомендации в обоих review</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="peer-review-block">
+        <div class="pr-label">Peer Review #1</div>
+        <div class="pr-text">Назначаются 2 reviewer'а из доменной тройки. Срок: 3 дня после дедлайна сдачи. Шаблон feedback — внизу страницы.</div>
+      </div>
+    </div>
+
+    <!-- HW4 -->
+    <div class="hw-card">
+      <div class="hw-header">
+        <div>
+          <span class="hw-id-badge">HW4</span>
+          <span class="hw-name">Ресёрч-агент с MCP + RAG</span>
+          <div class="hw-tagline">Развернуть 24/7 ресёрч-агента с подключённым MCP и базой знаний по своим документам, уровень доверия read-only</div>
+        </div>
+        <div class="hw-meta">
+          <div class="hw-meta-item"><div class="hw-meta-label">Неделя</div><div class="hw-meta-value">W4</div></div>
+          <div class="hw-meta-item"><div class="hw-meta-label">Дедлайн</div><div class="hw-meta-value">Вс 23:59</div></div>
+        </div>
+      </div>
+
+      <div class="action-mapping">
+        <div class="am-label">Action Mapping pass</div>
+        <div class="am-text">После сдачи участник может <strong>подключить агента к своим источникам данных и базе знаний</strong> и получать ответы по своим документам.</div>
+      </div>
+
+      <div class="block-label">Deliverable</div>
+      <div class="deliverable">
+        <strong>1-минутное видео-демо</strong>, где агент отвечает на вопрос с использованием подключённой базы знаний + веб-поиска через MCP. Ссылка на git-репо.
+      </div>
+
+      <div class="block-label">Skills</div>
+      <div class="skills-tags">
+        <span class="skill-tag">S06 L1→L2</span>
+        <span class="skill-tag">S07 L1→L2</span>
+        <span class="skill-tag">S09 L1</span>
+      </div>
+
+      <div class="block-label">Чек-лист</div>
+      <ul class="checklist">
+        <li>Подключён ≥1 MCP (Brave / Firecrawl / Notion / другой) — рабочий, делает запросы</li>
+        <li>Подключена база знаний (свои документы / Notion / Drive / vector store)</li>
+        <li>Уровень доверия read-only — агент НЕ имеет hard writes</li>
+        <li>Видео-демо: задаём конкретный вопрос → агент отвечает по документам + web</li>
+        <li>В CLAUDE.md обновлён раздел "активные задачи" — отражает наличие нового агента</li>
+      </ul>
+
+      <div class="block-label">Рубрика</div>
+      <table class="rubric-table">
+        <thead>
+          <tr><th>Критерий</th><th>Needs Work</th><th>Meets</th><th>Exceeds</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>MCP-интеграция</td>
+            <td>MCP не подключён или не работает</td>
+            <td>1 MCP подключён, делает запросы</td>
+            <td>≥2 MCP, агент использует их под разные задачи</td>
+          </tr>
+          <tr>
+            <td>База знаний</td>
+            <td>Не подключена или агент не использует</td>
+            <td>Подключена, агент находит ответы</td>
+            <td>+ retrieval точный + есть фильтрация / категоризация</td>
+          </tr>
+          <tr>
+            <td>Уровень доверия</td>
+            <td>Hard writes без защиты</td>
+            <td>Read-only, безопасно</td>
+            <td>Read-only + чёткое описание границ агента</td>
+          </tr>
+          <tr>
+            <td>Демонстрация</td>
+            <td>Видео не показывает работу</td>
+            <td>Видео-демо с реальным запросом</td>
+            <td>+ показано несколько разных запросов + сложный кейс</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- HW5 -->
+    <div class="hw-card">
+      <div class="hw-header">
+        <div>
+          <span class="hw-id-badge peer">HW5 · PEER REVIEW</span>
+          <span class="hw-name">Доменный кейс</span>
+          <div class="hw-tagline">Развернуть 1 кейс из своей доменной зоны (маркетинг / продажи / продукт / аналитика) на собственных данных — это будет ядро финального демо</div>
+        </div>
+        <div class="hw-meta">
+          <div class="hw-meta-item"><div class="hw-meta-label">Неделя</div><div class="hw-meta-value">W5</div></div>
+          <div class="hw-meta-item"><div class="hw-meta-label">Дедлайн</div><div class="hw-meta-value">Вс 23:59</div></div>
+        </div>
+      </div>
+
+      <div class="action-mapping">
+        <div class="am-label">Action Mapping pass</div>
+        <div class="am-text">После сдачи у участника <strong>работает CC-агент в его реальной доменной зоне</strong> и даёт измеримый результат (отчёт / контент / лиды / транскрипт).</div>
+      </div>
+
+      <div class="block-label">Deliverable</div>
+      <div class="deliverable">
+        Ссылка на git-репо + <strong>видео-демо 2-3 минуты</strong> с реальным прогоном на собственных данных + результат в виде артефакта (отчёт PDF / список лидов / контент-план / транскрипт).
+      </div>
+
+      <div class="block-label">Варианты по доменам</div>
+      <div class="variants-row">
+        <div class="variant"><strong>Маркетинг</strong>контент-фабрика, SEO-агент, конкурент-ресёрч, креативы</div>
+        <div class="variant"><strong>Продажи</strong>cold outreach, агент-ресёрчер клиента, CRM-автоматизация</div>
+        <div class="variant"><strong>Продукт</strong>прототип, MVP, feature-разработка, A/B сценарии</div>
+      </div>
+      <div class="variants-row" style="margin-top: 8px;">
+        <div class="variant"><strong>Аналитика</strong>дашборд из CSV, аналитика звонков, рыночный отчёт</div>
+        <div class="variant"><strong>Custom</strong>свой кейс, согласованный с тренером до Вт W5</div>
+        <div class="variant"></div>
+      </div>
+
+      <div class="block-label">Skills</div>
+      <div class="skills-tags">
+        <span class="skill-tag">S08 L1→L2</span>
+        <span class="skill-tag">S03 L2</span>
+        <span class="skill-tag">S05 L2</span>
+        <span class="skill-tag">S06 L2</span>
+        <span class="skill-tag">S07 L2</span>
+      </div>
+
+      <div class="block-label">Чек-лист</div>
+      <ul class="checklist">
+        <li>Кейс работает на <strong>собственных данных</strong>, не учебных</li>
+        <li>Использует ≥1 MCP + ≥1 источник знаний (RAG / Notion / документы)</li>
+        <li>Есть видимый результат — артефакт, который можно показать</li>
+        <li><strong>Callback</strong>: видна связь с W2 mini-app или W4 ресёрч-агентом (или оба)</li>
+        <li>Дать peer review двум участникам из своей доменной тройки</li>
+      </ul>
+
+      <div class="block-label">Рубрика</div>
+      <table class="rubric-table">
+        <thead>
+          <tr><th>Критерий</th><th>Needs Work</th><th>Meets</th><th>Exceeds</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Применимость</td>
+            <td>Учебный кейс или копия примера</td>
+            <td>Адаптация под свою задачу на своих данных</td>
+            <td>Уникальная адаптация, комбинирует элементы из разных кейсов</td>
+          </tr>
+          <tr>
+            <td>Интеграции</td>
+            <td>Только базовый агент без внешних</td>
+            <td>1 MCP + 1 источник знаний</td>
+            <td>≥2 MCP + база знаний + продуманная архитектура</td>
+          </tr>
+          <tr>
+            <td>Результат</td>
+            <td>Нет осязаемого результата</td>
+            <td>Есть артефакт с реальной ценностью</td>
+            <td>Артефакт + участник заявил, что использует регулярно</td>
+          </tr>
+          <tr>
+            <td>Peer review (даны)</td>
+            <td>Не даны или формально</td>
+            <td>2 структурированных feedback</td>
+            <td>Конкретные предложения по улучшению + замеченные риски</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="peer-review-block">
+        <div class="pr-label">Peer Review #2 — доменные тройки</div>
+        <div class="pr-text">Reviewers — из той же доменной зоны (маркетологи смотрят маркетологов). Это даёт более глубокий и применимый feedback. Срок: 3 дня.</div>
+      </div>
+    </div>
+
+    <!-- HW6 -->
+    <div class="hw-card">
+      <div class="hw-header">
+        <div>
+          <span class="hw-id-badge demo">HW6 · DEMO DAY</span>
+          <span class="hw-name">Финальный проект + питч</span>
+          <div class="hw-tagline">Развить кейс из W5 до production-уровня: пройти security audit, поставить хуки, презентовать на Демо-дне за 5 мин</div>
+        </div>
+        <div class="hw-meta">
+          <div class="hw-meta-item"><div class="hw-meta-label">Неделя</div><div class="hw-meta-value">W6</div></div>
+          <div class="hw-meta-item"><div class="hw-meta-label">Дедлайн</div><div class="hw-meta-value">Чт · Demo Day</div></div>
+        </div>
+      </div>
+
+      <div class="action-mapping">
+        <div class="am-label">Action Mapping pass · END-STATE 30 ДНЕЙ</div>
+        <div class="am-text">После защиты участник <strong>имеет работающий, защищённый CC-агент в своей доменной зоне</strong> и готов использовать его 5+ раз/неделю в работе. Это и есть наша 30-day метрика.</div>
+      </div>
+
+      <div class="block-label">Deliverable</div>
+      <div class="deliverable">
+        <strong>Защищённая 5-минутная презентация</strong> + ссылка на работающий проект + согласие на 30-day check-in.
+      </div>
+
+      <div class="block-label">Структура питча</div>
+      <table class="rubric-table">
+        <thead>
+          <tr>
+            <th>Слайд</th>
+            <th>Длительность</th>
+            <th>Что показать</th>
+            <th>—</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1. Задача</td><td>1 мин</td><td>Проблема из реальной работы — что болит</td><td>—</td></tr>
+          <tr><td>2. Решение</td><td>1 мин</td><td>Архитектура агента: MCP, RAG, Skills</td><td>—</td></tr>
+          <tr><td>3. Демо</td><td>2 мин</td><td>Живой прогон: вход → работа агента → результат</td><td>—</td></tr>
+          <tr><td>4. Результат + что дальше</td><td>1 мин</td><td>Метрика "сколько экономит" / "что новое умеет" + план на 30 дней</td><td>—</td></tr>
+        </tbody>
+      </table>
+
+      <div class="block-label">Skills (финальный обзор)</div>
+      <div class="skills-tags">
+        <span class="skill-tag">S01 L3</span>
+        <span class="skill-tag">S03 L3</span>
+        <span class="skill-tag">S08 L2-L3</span>
+        <span class="skill-tag">S09 L1→L2</span>
+        <span class="skill-tag">S10 L1</span>
+        <span class="skill-tag">S04-S07 L2</span>
+      </div>
+
+      <div class="block-label">Чек-лист (комплексный)</div>
+      <ul class="checklist">
+        <li>Security audit пройден — все 4 вопроса (что видит / что может / какие API / что при ошибке)</li>
+        <li>2 хука установлены (guard.py + log.py) и работают: rm -rf блокируется, сессия логируется</li>
+        <li>Питч 5 мин подготовлен, репетировался хотя бы 1 раз</li>
+        <li>Зашёл в общий слот демо-дня, выступил</li>
+        <li>Q&A отработан — отвечает на вопросы участников и тренера</li>
+        <li>Согласие на 30-day check-in зафиксировано</li>
+      </ul>
+
+      <div class="block-label">Рубрика финальной защиты</div>
+      <table class="rubric-table">
+        <thead>
+          <tr><th>Критерий (вес)</th><th>Needs Work</th><th>Meets</th><th>Exceeds</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Problem-Solution Fit (25%)</td>
+            <td>Задача абстрактна, агент не решает</td>
+            <td>Решает заявленную задачу</td>
+            <td>Глубокое понимание задачи + чёткая ценность</td>
+          </tr>
+          <tr>
+            <td>Техническая реализация (25%)</td>
+            <td>Хаотичная архитектура, многое не работает</td>
+            <td>Чистая архитектура, всё работает</td>
+            <td>Best practices + продуманные edge cases</td>
+          </tr>
+          <tr>
+            <td>Безопасность (20%)</td>
+            <td>Audit не пройден, hooks не работают</td>
+            <td>Audit пройден, 2 хука установлены</td>
+            <td>+ адаптированные хуки под задачу</td>
+          </tr>
+          <tr>
+            <td>Демо (15%)</td>
+            <td>Не работает в реальном времени</td>
+            <td>Живой прогон проходит чисто</td>
+            <td>Демо + edge cases + recovery</td>
+          </tr>
+          <tr>
+            <td>Презентация и Q&A (15%)</td>
+            <td>Не уложился, путается в Q&A</td>
+            <td>Чёткая структура, отвечает по существу</td>
+            <td>Профессиональная презентация + глубокие ответы</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Skills overview -->
+  <section>
+    <div class="section-title">Связь HW × навыки (обзор)</div>
+    <table class="skills-overview-table">
+      <thead>
+        <tr>
+          <th>HW</th>
+          <th>Неделя</th>
+          <th>Активные навыки</th>
+          <th>Ключевая прогрессия</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>HW1</strong></td><td>W1</td><td>S01, S02</td><td>Базовый промптинг + Cowork</td></tr>
+        <tr><td><strong>HW2</strong></td><td>W2 · win</td><td>S03, S02, S04</td><td>Vibe coding до деплоя</td></tr>
+        <tr><td><strong>HW3</strong></td><td>W3 · peer</td><td>S04, S05, S01 callback</td><td>Context Engineering + Skills</td></tr>
+        <tr><td><strong>HW4</strong></td><td>W4</td><td>S06, S07, S09 L1</td><td>Расширение через MCP + RAG</td></tr>
+        <tr><td><strong>HW5</strong></td><td>W5 · peer</td><td>S08, S03/S05/S06/S07 L2</td><td>Применение в доменной зоне</td></tr>
+        <tr><td><strong>HW6</strong></td><td>W6 · demo</td><td>Все навыки + S09 L2 + S10 L1</td><td>Production + публичная защита</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Late policy -->
+  <section>
+    <div class="section-title">Late Policy + общие правила</div>
+    <table class="policy-table">
+      <thead>
+        <tr><th>Опоздание</th><th>Штраф</th><th>Комментарий</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>До 24 часов</td><td>−10% от оценки</td><td>Технический сбой, занятость — норма</td></tr>
+        <tr><td>24–48 часов</td><td>−25% от оценки</td><td>Триггер для re-engagement куратора</td></tr>
+        <tr><td>48–72 часа</td><td>−50% от оценки</td><td>Возможна потеря callback на следующей неделе</td></tr>
+        <tr><td>Более 72 часов</td><td>Не принимается</td><td>Исключения по согласованию (болезнь, форс-мажор)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Peer review template -->
+  <section>
+    <div class="section-title">Peer Review · шаблон feedback</div>
+    <div class="pr-template">## Peer Review: [Название проекта / автор]
+
+### 1. Общее впечатление (1–5)
+[ ] 1 — Не работает / много проблем
+[ ] 2 — Работает частично
+[ ] 3 — Работает, но есть улучшения
+[ ] 4 — Хорошо работает
+[ ] 5 — Отлично, можно использовать как пример
+
+### 2. Что сделано хорошо? (минимум 3 пункта)
+-
+-
+-
+
+### 3. Что можно улучшить? (минимум 2 пункта)
+-
+-
+
+### 4. Конкретные actionable предложения
+-
+-
+
+### 5. Вопросы к автору
+- </div>
+  </section>
+
+</div>
+</body>
+</html>

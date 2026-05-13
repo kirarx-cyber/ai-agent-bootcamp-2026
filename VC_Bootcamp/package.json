@@ -1,0 +1,9 @@
+{
+  "name": "bootcamp-v2",
+  "version": "1.0.0",
+  "description": "AI Agent Bootcamp v2 · static docs + task tracker with shared state",
+  "private": true,
+  "dependencies": {
+    "redis": "^4.7.0"
+  }
+}

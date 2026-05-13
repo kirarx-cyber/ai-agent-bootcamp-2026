@@ -1,0 +1,9 @@
+# Production-only артефакты — не коммитим
+auth/
+sources/
+output/
+scripts/node_modules/
+scripts/playwright-report/
+scripts/test-results/
+*.log
+.env

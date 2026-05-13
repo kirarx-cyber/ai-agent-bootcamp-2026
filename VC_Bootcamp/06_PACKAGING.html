@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Packaging v2 · Cohort + Self-Paced</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f8fafc; color: #1e293b; line-height: 1.6;
+    padding: 40px 20px 80px;
+  }
+  .container { max-width: 1280px; margin: 0 auto; }
+
+  .header { text-align: center; margin-bottom: 40px; }
+  .header h1 { font-size: 2rem; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+  .header .subtitle { color: #4f46e5; font-size: 1rem; font-weight: 500; }
+  .header .meta { font-size: 0.82rem; color: #94a3b8; margin-top: 6px; }
+
+  section { margin-bottom: 56px; }
+  .section-title {
+    font-size: 1.05rem; font-weight: 600; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: #cbd5e1; }
+
+  /* Positioning hero */
+  .positioning {
+    background: linear-gradient(135deg, #f5f3ff 0%, #f0fdf4 100%);
+    border: 1px solid #c7d2fe; border-radius: 12px;
+    padding: 22px 26px; margin-bottom: 24px;
+  }
+  .pos-quote { font-size: 1rem; color: #4338ca; line-height: 1.6; font-style: italic; }
+  .pos-quote::before { content: '"'; font-size: 2rem; color: #4338ca; line-height: 0; vertical-align: -0.4em; margin-right: 4px; }
+  .pos-quote::after { content: '"'; font-size: 2rem; color: #4338ca; line-height: 0; vertical-align: -0.4em; margin-left: 4px; }
+  .pos-pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
+  .pillar {
+    background: rgba(255, 255, 255, 0.7); border-radius: 8px; padding: 10px 12px;
+    text-align: center;
+  }
+  .pillar-label { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; }
+  .pillar-text { font-size: 0.84rem; color: #4f46e5; font-weight: 600; margin-top: 4px; }
+
+  /* Format cards */
+  .format-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .format-card {
+    background: #f1f5f9; border: 1px solid #e2e8f0;
+    border-radius: 12px; padding: 24px;
+  }
+  .format-card.cohort { border-top: 3px solid #818cf8; }
+  .format-card.sp { border-top: 3px solid #f59e0b; }
+  .format-name { font-size: 1.2rem; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+  .format-tagline { font-size: 0.86rem; color: #94a3b8; margin-bottom: 16px; }
+  .format-row {
+    display: flex; justify-content: space-between;
+    padding: 6px 0; font-size: 0.84rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .format-row:last-child { border-bottom: none; }
+  .fr-label { color: #94a3b8; }
+  .fr-value { color: #334155; font-weight: 500; text-align: right; max-width: 60%; }
+  .fr-value.completion { color: #15803d; font-weight: 700; }
+
+  /* Tiers */
+  .tiers-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .tier-card {
+    background: #f1f5f9; border: 1px solid #e2e8f0;
+    border-radius: 12px; padding: 18px 20px;
+    border-top: 3px solid;
+    position: relative;
+  }
+  .tier-card.basic { border-top-color: #4338ca; }
+  .tier-card.plus { border-top-color: #4f46e5; }
+  .tier-card.premium { border-top-color: #d97706; }
+  .tier-card.vip { border-top-color: #15803d; }
+  .tier-badge {
+    position: absolute; top: 12px; right: 12px;
+    background: #fef3c7; color: #b45309;
+    border-radius: 4px; padding: 2px 7px;
+    font-size: 0.68rem; font-weight: 700;
+  }
+  .tier-name { font-size: 1rem; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+  .tier-format { font-size: 0.74rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; }
+  .tier-price { font-size: 1.6rem; color: #0f172a; font-weight: 700; margin: 12px 0 4px; }
+  .tier-perhour { font-size: 0.74rem; color: #94a3b8; }
+  .tier-includes { margin-top: 14px; padding-top: 14px; border-top: 1px solid #e2e8f0; }
+  .tier-includes-label { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .tier-includes ul { list-style: none; padding-left: 0; }
+  .tier-includes li {
+    font-size: 0.78rem; color: #334155; line-height: 1.5;
+    padding: 3px 0 3px 16px; position: relative;
+  }
+  .tier-includes li::before { content: '+'; color: #15803d; position: absolute; left: 4px; font-weight: 700; }
+  .tier-position { font-size: 0.74rem; color: #94a3b8; font-style: italic; margin-top: 12px; padding-top: 10px; border-top: 1px solid #e2e8f0; line-height: 1.4; }
+
+  /* Comparison table */
+  .comp-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  .comp-table th {
+    padding: 10px 12px; text-align: center;
+    font-size: 0.72rem; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .comp-table th:first-child { text-align: left; }
+  .comp-table th:nth-child(2) { color: #4f46e5; }
+  .comp-table th:nth-child(3) { color: #d97706; }
+  .comp-table td {
+    padding: 9px 12px; text-align: center;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+  }
+  .comp-table td:first-child { text-align: left; }
+  .comp-table tr:last-child td { border-bottom: none; }
+  .yes { color: #15803d; font-weight: 700; }
+  .no { color: #94a3b8; }
+  .partial { color: #b45309; font-weight: 600; }
+
+  /* Operations table */
+  .info-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  .info-table th {
+    padding: 9px 12px; text-align: left;
+    font-size: 0.7rem; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .info-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+  }
+  .info-table tr:last-child td { border-bottom: none; }
+
+  /* Funnel */
+  .funnel { background: #ffffff; border-radius: 10px; padding: 18px 22px; }
+  .funnel-row {
+    display: grid; grid-template-columns: 250px 1fr;
+    gap: 14px; padding: 8px 0;
+    border-bottom: 1px solid #e2e8f0;
+    align-items: center;
+    font-size: 0.86rem;
+  }
+  .funnel-row:last-child { border-bottom: none; }
+  .funnel-stage { color: #334155; font-weight: 600; }
+  .funnel-arrow { color: #4f46e5; }
+
+  /* Targets */
+  .target-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .target-card {
+    background: #ffffff; border-radius: 10px; padding: 14px 16px;
+    border-left: 3px solid #4338ca;
+  }
+  .tg-format { font-size: 0.8rem; color: #4f46e5; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .tg-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 0.84rem; }
+  .tg-key { color: #94a3b8; }
+  .tg-val { color: #15803d; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Packaging v2</h1>
+    <div class="subtitle">Cohort + Self-Paced · 4 tier · позиционирование против Vibe Academy</div>
+    <div class="meta">2026-04-28 · Phase 7 of regeneration</div>
+  </div>
+
+  <!-- Positioning -->
+  <section>
+    <div class="section-title">Позиционирование</div>
+    <div class="positioning">
+      <div class="pos-quote">Vibe Academy — это 3 месяца по многим инструментам. Наш буткемп — это 6 недель глубокого погружения в Claude Code: от первого скрипта до production-ready агента с security layer и MCP/RAG-интеграциями. Вы выйдете с реальным работающим продуктом, а не набором навыков из разных инструментов.</div>
+      <div class="pos-pillars">
+        <div class="pillar">
+          <div class="pillar-label">Глубина</div>
+          <div class="pillar-text">Меньше инструментов<br>больше глубины</div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-label">Качество</div>
+          <div class="pillar-text">Production-ready<br>vs "работает на демо"</div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-label">Безопасность</div>
+          <div class="pillar-text">CC Hooks<br>которых нет нигде</div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-label">Применение</div>
+          <div class="pillar-text">Кейс на собственных<br>данных, не учебных</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Two formats -->
+  <section>
+    <div class="section-title">Два формата</div>
+    <div class="format-grid">
+      <div class="format-card cohort">
+        <div class="format-name">Cohort (когортный)</div>
+        <div class="format-tagline">Структурированное обучение в группе с фиксированным расписанием</div>
+        <div class="format-row"><span class="fr-label">Длительность</span><span class="fr-value">6 недель</span></div>
+        <div class="format-row"><span class="fr-label">Старт</span><span class="fr-value">Раз в квартал (фиксированные даты)</span></div>
+        <div class="format-row"><span class="fr-label">Группа</span><span class="fr-value">20-30 студентов</span></div>
+        <div class="format-row"><span class="fr-label">Live сессии</span><span class="fr-value">12 (Вт + Чт ×6)</span></div>
+        <div class="format-row"><span class="fr-label">Office Hours</span><span class="fr-value">5 (Ср W1-W5)</span></div>
+        <div class="format-row"><span class="fr-label">Peer Review</span><span class="fr-value">HW3 + HW5 (доменные тройки)</span></div>
+        <div class="format-row"><span class="fr-label">Demo Day</span><span class="fr-value">Чт W6, 120 мин + гости</span></div>
+        <div class="format-row"><span class="fr-label">30-day check-in</span><span class="fr-value">Через 30 дней (опрос + продолжение)</span></div>
+        <div class="format-row"><span class="fr-label">Completion target</span><span class="fr-value completion">80%+</span></div>
+      </div>
+      <div class="format-card sp">
+        <div class="format-name">Self-Paced (самостоятельный)</div>
+        <div class="format-tagline">Асинхронное обучение в своём темпе</div>
+        <div class="format-row"><span class="fr-label">Длительность</span><span class="fr-value">Неограниченно (рекомендуется 8 недель)</span></div>
+        <div class="format-row"><span class="fr-label">Старт</span><span class="fr-value">В любой момент</span></div>
+        <div class="format-row"><span class="fr-label">Live сессии</span><span class="fr-value">— (только записи)</span></div>
+        <div class="format-row"><span class="fr-label">Поддержка</span><span class="fr-value">Discord/TG community + FAQ</span></div>
+        <div class="format-row"><span class="fr-label">Peer Review</span><span class="fr-value">— (self-check rubrics)</span></div>
+        <div class="format-row"><span class="fr-label">Demo Day</span><span class="fr-value">— (record + получает feedback в Discord)</span></div>
+        <div class="format-row"><span class="fr-label">30-day check-in</span><span class="fr-value">Опционально</span></div>
+        <div class="format-row"><span class="fr-label">Completion target</span><span class="fr-value completion">25%+</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tiers -->
+  <section>
+    <div class="section-title">4 продуктовых tier</div>
+    <div class="tiers-grid">
+      <div class="tier-card basic">
+        <div class="tier-name">Self-Paced Basic</div>
+        <div class="tier-format">Self-Paced</div>
+        <div class="tier-price">$297</div>
+        <div class="tier-perhour">~$6 / час контента · ~50 ч</div>
+        <div class="tier-includes">
+          <div class="tier-includes-label">Включено</div>
+          <ul>
+            <li>Все записи 12 лайв-сессий</li>
+            <li>~25 коротких роликов</li>
+            <li>Все шаблоны (CLAUDE.md, hooks, SKILL.md, prompts)</li>
+            <li>6 HW + self-check rubrics</li>
+            <li>Discord (read-only)</li>
+            <li>Сертификат после прохождения</li>
+            <li>1 год доступа + updates</li>
+          </ul>
+        </div>
+        <div class="tier-position">Entry-level для self-motivated learners</div>
+      </div>
+      <div class="tier-card plus">
+        <div class="tier-name">Self-Paced Plus</div>
+        <div class="tier-format">Self-Paced+</div>
+        <div class="tier-price">$497</div>
+        <div class="tier-perhour">~$10 / час</div>
+        <div class="tier-includes">
+          <div class="tier-includes-label">Всё из Basic, плюс</div>
+          <ul>
+            <li>Записи Office Hours (архив)</li>
+            <li>Примеры разборов HW</li>
+            <li>Discord (write access)</li>
+            <li>Доступ к материалам старого буткемпа на n8n</li>
+            <li>2 года доступа</li>
+            <li>Приоритетные обновления</li>
+          </ul>
+        </div>
+        <div class="tier-position">Для тех, кто хочет community и больше примеров</div>
+      </div>
+      <div class="tier-card premium">
+        <div class="tier-name">Cohort Premium</div>
+        <div class="tier-format">Cohort</div>
+        <span class="tier-badge">Best Value</span>
+        <div class="tier-price">$997-1,497</div>
+        <div class="tier-perhour">~$15-22 / час · Early Bird</div>
+        <div class="tier-includes">
+          <div class="tier-includes-label">Всё из Plus, плюс</div>
+          <ul>
+            <li>12 live-сессий с тренером</li>
+            <li>Weekly Office Hours (5 шт.)</li>
+            <li>Peer Review (доменные тройки)</li>
+            <li>Personal feedback на HW</li>
+            <li>Demo Day защита</li>
+            <li>30-day check-in + alumni доступ</li>
+            <li>Lifetime Discord</li>
+          </ul>
+        </div>
+        <div class="tier-position">Полный опыт с accountability и community</div>
+      </div>
+      <div class="tier-card vip">
+        <div class="tier-name">Cohort VIP</div>
+        <div class="tier-format">Cohort+</div>
+        <div class="tier-price">$2,497+</div>
+        <div class="tier-perhour">~$35 / час</div>
+        <div class="tier-includes">
+          <div class="tier-includes-label">Всё из Premium, плюс</div>
+          <ul>
+            <li>3× 1-on-1 sessions с ментором</li>
+            <li>Code review для capstone</li>
+            <li>Персональный план развития</li>
+            <li>LinkedIn рекомендация</li>
+            <li>Приоритетный доступ к будущим когортам</li>
+            <li>Доступ к advanced материалам (Multi-agent деталь)</li>
+          </ul>
+        </div>
+        <div class="tier-position">Premium для серьёзных карьерных целей</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Content distribution -->
+  <section>
+    <div class="section-title">Что в каком tier (детально)</div>
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Контент</th>
+          <th>Self-Paced<br>Basic</th>
+          <th>Self-Paced<br>Plus</th>
+          <th>Cohort<br>Premium</th>
+          <th>Cohort<br>VIP</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Записи 12 лайв-сессий</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓ live</td><td class="yes">✓ live</td></tr>
+        <tr><td>~25 коротких роликов</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Шаблоны (CLAUDE.md, hooks, etc.)</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>6 HW + self-check rubrics</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>HW personal feedback от тренера</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Live Office Hours (5 сессий)</td><td class="no">—</td><td class="partial">записи</td><td class="yes">✓ live</td><td class="yes">✓ live</td></tr>
+        <tr><td>Peer Review (доменные тройки)</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Demo Day защита</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>1-on-1 sessions</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">3×</td></tr>
+        <tr><td>Code review капстона</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
+        <tr><td>30-day check-in</td><td class="no">опционально</td><td class="partial">опц.</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Сертификат</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓ + спецзнак</td></tr>
+        <tr><td>Discord/TG community</td><td class="partial">read-only</td><td class="yes">write</td><td class="yes">lifetime</td><td class="yes">lifetime</td></tr>
+        <tr><td>Материалы старого буткемпа n8n</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Advanced multi-agent материалы</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Conversion funnel -->
+  <section>
+    <div class="section-title">Conversion funnel</div>
+    <div class="funnel">
+      <div class="funnel-row"><div class="funnel-stage">Free Content (YouTube / Blog / TG)</div><div class="funnel-arrow">↓</div></div>
+      <div class="funnel-row"><div class="funnel-stage">Lead Magnet (mini-course "Cowork за 1 час")</div><div class="funnel-arrow">↓</div></div>
+      <div class="funnel-row"><div class="funnel-stage">Self-Paced Basic ($297)</div><div class="funnel-arrow">↓ Halfway upsell</div></div>
+      <div class="funnel-row"><div class="funnel-stage">Self-Paced Plus ($497)</div><div class="funnel-arrow">↓ Next cohort announce</div></div>
+      <div class="funnel-row"><div class="funnel-stage">Cohort Premium ($997-1,497)</div><div class="funnel-arrow">↓ During capstone</div></div>
+      <div class="funnel-row"><div class="funnel-stage">Cohort VIP ($2,497+)</div><div class="funnel-arrow">↓ Post-completion</div></div>
+      <div class="funnel-row"><div class="funnel-stage">Alumni / Referral Program</div><div class="funnel-arrow">→ обратно в воронку</div></div>
+    </div>
+  </section>
+
+  <!-- Operations -->
+  <section>
+    <div class="section-title">Operations · кто и сколько часов</div>
+    <table class="info-table">
+      <thead>
+        <tr><th>Формат</th><th>Роль</th><th>Кол-во</th><th>Часов / нед</th><th>Заметки</th></tr>
+      </thead>
+      <tbody>
+        <tr><td rowspan="4"><strong>Cohort</strong></td><td>Lead Instructor</td><td>1</td><td>6-8</td><td>Ведёт Вт-сессии + ключевые демо</td></tr>
+        <tr><td>Co-instructor</td><td>1</td><td>4-6</td><td>Чт-сессии + Office Hours</td></tr>
+        <tr><td>Community Manager</td><td>1</td><td>5-10</td><td>Telegram/Discord, re-engagement</td></tr>
+        <tr><td>TA (опционально)</td><td>1-2</td><td>3-5</td><td>HW feedback, peer-review модерация</td></tr>
+        <tr><td rowspan="2"><strong>Self-Paced</strong></td><td>Content maintainer</td><td>1</td><td>2-4</td><td>Обновления, Q&A в FAQ</td></tr>
+        <tr><td>Discord support</td><td>1</td><td>2-3</td><td>Async помощь</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Targets -->
+  <section>
+    <div class="section-title">Revenue & метрики цели (на когорту/квартал)</div>
+    <div class="target-grid">
+      <div class="target-card">
+        <div class="tg-format">Cohort Premium</div>
+        <div class="tg-row"><span class="tg-key">Студентов</span><span class="tg-val">25-30</span></div>
+        <div class="tg-row"><span class="tg-key">Revenue</span><span class="tg-val">$25K-45K</span></div>
+        <div class="tg-row"><span class="tg-key">Completion</span><span class="tg-val">80%+</span></div>
+      </div>
+      <div class="target-card">
+        <div class="tg-format">Cohort VIP</div>
+        <div class="tg-row"><span class="tg-key">Студентов</span><span class="tg-val">3-5</span></div>
+        <div class="tg-row"><span class="tg-key">Revenue</span><span class="tg-val">$7.5K-12.5K</span></div>
+        <div class="tg-row"><span class="tg-key">Completion</span><span class="tg-val">95%+</span></div>
+      </div>
+      <div class="target-card">
+        <div class="tg-format">Self-Paced Basic</div>
+        <div class="tg-row"><span class="tg-key">Студентов</span><span class="tg-val">50-100</span></div>
+        <div class="tg-row"><span class="tg-key">Revenue</span><span class="tg-val">$15K-30K</span></div>
+        <div class="tg-row"><span class="tg-key">Completion</span><span class="tg-val">25%+</span></div>
+      </div>
+      <div class="target-card">
+        <div class="tg-format">Self-Paced Plus</div>
+        <div class="tg-row"><span class="tg-key">Студентов</span><span class="tg-val">20-40</span></div>
+        <div class="tg-row"><span class="tg-key">Revenue</span><span class="tg-val">$10K-20K</span></div>
+        <div class="tg-row"><span class="tg-key">Completion</span><span class="tg-val">35%+</span></div>
+      </div>
+    </div>
+    <div style="margin-top: 16px; padding: 14px 18px; background: #f5f3ff; border-radius: 10px; font-size: 0.92rem; color: #4338ca; text-align: center;">
+      <strong>Total / квартал:</strong> $57.5K – $107.5K
+    </div>
+  </section>
+
+  <!-- Launch checklist -->
+  <section>
+    <div class="section-title">Launch checklist (старт когорты Q2-2026)</div>
+    <table class="info-table">
+      <thead>
+        <tr><th>Когда</th><th>Действие</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>T-8 нед</td><td>Финализировать программу, записать критические ролики (P0)</td></tr>
+        <tr><td>T-6 нед</td><td>Открытие записи (Early Bird -20%)</td></tr>
+        <tr><td>T-4 нед</td><td>Email campaign + social + бесплатный workshop</td></tr>
+        <tr><td>T-2 нед</td><td>Early Bird заканчивается, последний шанс записи</td></tr>
+        <tr><td>T-1 нед</td><td>Pre-course materials, проверка Cowork доступа у всех</td></tr>
+        <tr><td>T-0 (12 мая)</td><td>Kickoff session</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</div>
+</body>
+</html>
